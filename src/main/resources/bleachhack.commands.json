@@ -28,6 +28,7 @@
 	"CmdSpammer",
 	"CmdTerrain",
 	"CmdToggle",
-	"CmdWatermark"
+	"CmdWatermark",
+	"CmdModuleSettings"
   ]
 }

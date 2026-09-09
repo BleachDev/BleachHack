@@ -8,10 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import java.io.IOException;
-
 import org.bleachhack.BleachHack;
-import org.bleachhack.event.events.EventEntityRender;
 import org.bleachhack.event.events.EventWorldRender;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -21,14 +18,10 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
+import org.bleachhack.util.render.ShaderEspRenderer;
+import org.bleachhack.util.render.WireframeEntityRenderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.bleachhack.util.shader.BleachCoreShaders;
-import org.bleachhack.util.shader.ColorVertexConsumerProvider;
-import org.bleachhack.util.shader.ShaderEffectWrapper;
-import org.bleachhack.util.shader.ShaderLoader;
 import org.bleachhack.util.world.EntityUtils;
-
-import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -38,19 +31,27 @@ import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.util.Identifier;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class ESP extends Module {
 
-	private ShaderEffectWrapper shader;
-	private ColorVertexConsumerProvider colorVertexer;
-
 	public ESP() {
+		this(new SettingMode("Render", "Shader", "Box", "Wireframe").withDesc("The Render mode."));
+	}
+
+	// A visibleWhen(...) predicate can't call an instance method like getSetting(0) - "this" isn't
+	// allowed yet in a super(...) argument list, even inside a lambda. Building the Render mode
+	// setting as a constructor parameter first lets the predicates below capture that local
+	// variable instead.
+	private ESP(SettingMode renderMode) {
 		super("ESP", KEY_UNBOUND, ModuleCategory.RENDER, "Highlights Entities in the world.",
-				new SettingMode("Render", "Shader", "Box").withDesc("The Render mode."),
-				new SettingSlider("ShaderFill", 1, 255, 50, 0).withDesc("How opaque the fill on shader mode should be."),
-				new SettingSlider("Box", 0, 5, 2, 1).withDesc("How thick the box outline should be."),
-				new SettingSlider("BoxFill", 0, 255, 50, 0).withDesc("How opaque the fill on box mode should be."),
+				renderMode,
+				new SettingSlider("Box", 0, 5, 2, 1).withDesc("How thick the box/wireframe outline should be.")
+						.visibleWhen(() -> renderMode.getMode() != 0),
+				new SettingSlider("BoxFill", 0, 255, 50, 0).withDesc("How opaque the fill on box/wireframe mode should be.")
+						.visibleWhen(() -> renderMode.getMode() != 0),
 
 				new SettingToggle("Players", true).withDesc("Highlights Players.").withChildren(
 						new SettingColor("Player Color", 255, 75, 75).withDesc("Outline color for players."),
@@ -73,77 +74,71 @@ public class ESP extends Module {
 
 				new SettingToggle("Armorstands", false).withDesc("Highlights armor stands.").withChildren(
 						new SettingColor("Color", 160, 150, 50).withDesc("Outline color for armor stands.")));
-		
-		try {
-			shader = new ShaderEffectWrapper(
-					ShaderLoader.loadEffect(mc.getFramebuffer(), new Identifier("bleachhack", "shaders/post/entity_outline.json")));
-			
-			colorVertexer = new ColorVertexConsumerProvider(shader.getFramebuffer("main"), BleachCoreShaders::getColorOverlayShader);
-		} catch (JsonSyntaxException | IOException e) {
-			throw new RuntimeException("Failed to initialize ESP Shader! loaded too early?", e);
-		}
-	}
-
-	@BleachSubscribe
-	public void onWorldRender(EventWorldRender.Pre event) {
-		shader.prepare();
-		shader.clearFramebuffer("main");
-	}
-
-	@BleachSubscribe
-	public void onEntityRender(EventEntityRender.Single.Pre event) {
-		if (getSetting(0).asMode().getMode() != 0)
-			return;
-
-		int[] color = getColor(event.getEntity());
-
-		if (color != null) {
-			event.setVertex(colorVertexer.createDualProvider(event.getVertex(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
-		}
 	}
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		if (getSetting(0).asMode().getMode() == 0) {
-			colorVertexer.draw();
-			shader.render();
-			shader.drawFramebufferToMain("main");
-		} else {
-			float width = getSetting(2).asSlider().getValueFloat();
-			int fill = getSetting(3).asSlider().getValueInt();
+		int mode = getSetting(0).asMode().getMode();
+		float tickDelta = mc.getRenderTickCounter().getTickProgress(true);
 
+		if (mode == 0) {
+			// Shader - a real silhouette-framebuffer + Meteor glow shader, independent of vanilla's
+			// own Glowing-effect outline (see ShaderEspRenderer).
+			Map<Entity, int[]> matched = new LinkedHashMap<>();
 			for (Entity e: mc.world.getEntities()) {
 				int[] color = getColor(e);
-
 				if (color != null) {
-					if (width != 0)
-						Renderer.drawBoxOutline(e.getBoundingBox(), QuadColor.single(color[0], color[1], color[2], 255), width);
-
-					if (fill != 0)
-						Renderer.drawBoxFill(e.getBoundingBox(), QuadColor.single(color[0], color[1], color[2], fill));
+					matched.put(e, color);
 				}
 			}
+
+			ShaderEspRenderer.render(matched, tickDelta);
+			return;
+		}
+
+		float width = getSetting(1).asSlider().getValueFloat();
+		int fill = getSetting(2).asSlider().getValueInt();
+
+		for (Entity e: mc.world.getEntities()) {
+			int[] color = getColor(e);
+
+			if (color == null) {
+				continue;
+			}
+
+			if (mode == 2) {
+				// Wireframe - Meteor draws the entity's actual posed model as a wireframe here instead
+				// of a bounding box (see WireframeEntityRenderer), reusing the same width/fill sliders.
+				WireframeEntityRenderer.render(e, tickDelta, color[0], color[1], color[2], fill, width);
+				continue;
+			}
+
+			if (width != 0)
+				Renderer.drawBoxOutline(e.getBoundingBox(), QuadColor.single(color[0], color[1], color[2], 255), width);
+
+			if (fill != 0)
+				Renderer.drawBoxFill(e.getBoundingBox(), QuadColor.single(color[0], color[1], color[2], fill));
 		}
 	}
 
-	private int[] getColor(Entity e) {
+	public int[] getColor(Entity e) {
 		if (e == mc.player)
 			return null;
 
-		if (e instanceof PlayerEntity && getSetting(4).asToggle().getState()) {
-			return getSetting(4).asToggle().getChild(BleachHack.friendMang.has(e) ? 1 : 0).asColor().getRGBArray();
-		} else if (e instanceof Monster && getSetting(5).asToggle().getState()) {
+		if (e instanceof PlayerEntity && getSetting(3).asToggle().getState()) {
+			return getSetting(3).asToggle().getChild(BleachHack.friendMang.has(e) ? 1 : 0).asColor().getRGBArray();
+		} else if (e instanceof Monster && getSetting(4).asToggle().getState()) {
+			return getSetting(4).asToggle().getChild(0).asColor().getRGBArray();
+		} else if (EntityUtils.isAnimal(e) && getSetting(5).asToggle().getState()) {
 			return getSetting(5).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (EntityUtils.isAnimal(e) && getSetting(6).asToggle().getState()) {
+		} else if (e instanceof ItemEntity && getSetting(6).asToggle().getState()) {
 			return getSetting(6).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof ItemEntity && getSetting(7).asToggle().getState()) {
+		} else if (e instanceof EndCrystalEntity && getSetting(7).asToggle().getState()) {
 			return getSetting(7).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof EndCrystalEntity && getSetting(8).asToggle().getState()) {
+		} else if ((e instanceof BoatEntity || e instanceof AbstractMinecartEntity) && getSetting(8).asToggle().getState()) {
 			return getSetting(8).asToggle().getChild(0).asColor().getRGBArray();
-		} else if ((e instanceof BoatEntity || e instanceof AbstractMinecartEntity) && getSetting(9).asToggle().getState()) {
+		} else if (e instanceof ArmorStandEntity && getSetting(9).asToggle().getState()) {
 			return getSetting(9).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof ArmorStandEntity && getSetting(10).asToggle().getState()) {
-			return getSetting(10).asToggle().getChild(0).asColor().getRGBArray();
 		}
 
 		return null;

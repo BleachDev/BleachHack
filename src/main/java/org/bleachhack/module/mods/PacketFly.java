@@ -46,27 +46,39 @@ public class PacketFly extends Module {
 
 		super.onEnable(inWorld);
 
-		cachedPos = mc.player.getRootVehicle().getPos();
+		cachedPos = mc.player.getRootVehicle().getEntityPos();
 	}
 
 	@BleachSubscribe
 	public void onMovementPackets(EventSendMovementPackets event) {
+		// Packet mode moves via real velocity/collision (see onTick) and relies on Minecraft's own
+		// sendMovementPackets to report the resulting position, so it must not be cancelled here.
+		if (getSetting(0).asMode().getMode() == 1) {
+			return;
+		}
+
 		mc.player.setVelocity(Vec3d.ZERO);
 		event.setCancelled(true);
 	}
 
 	@BleachSubscribe
 	public void onClientMove(EventClientMove event) {
+		// Packet mode needs real, collision-resolved movement to actually go anywhere - only Phase
+		// mode (which repositions the entity directly every tick) needs vanilla movement suppressed.
+		if (getSetting(0).asMode().getMode() == 1) {
+			return;
+		}
+
 		event.setCancelled(true);
 	}
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
 		if (event.getPacket() instanceof PlayerPositionLookS2CPacket) {
+			// 1.21.11 merged yaw/pitch into a nested EntityPosition record ("change" field) - widened
+			// mutable via accesswidener, replaced via withRotation(...).
 			PlayerPositionLookS2CPacket p = (PlayerPositionLookS2CPacket) event.getPacket();
-
-			p.yaw = mc.player.getYaw();
-			p.pitch = mc.player.getPitch();
+			p.change = p.change().withRotation(mc.player.getYaw(), mc.player.getPitch());
 
 			if (getSetting(4).asToggle().getState()) {
 				event.setCancelled(true);
@@ -77,6 +89,13 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
+		// Only Phase mode hand-crafts its own position packets every tick and wants the automatic
+		// ones suppressed/simplified; Packet mode needs the normal Full packets (with real look data)
+		// to go out untouched.
+		if (getSetting(0).asMode().getMode() != 0) {
+			return;
+		}
+
 		if (event.getPacket() instanceof PlayerMoveC2SPacket.LookAndOnGround) {
 			event.setCancelled(true);
 			return;
@@ -85,7 +104,7 @@ public class PacketFly extends Module {
 		if (event.getPacket() instanceof PlayerMoveC2SPacket.Full) {
 			event.setCancelled(true);
 			PlayerMoveC2SPacket p = (PlayerMoveC2SPacket) event.getPacket();
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround(), false));
 		}
 	}
 
@@ -101,22 +120,24 @@ public class PacketFly extends Module {
 		Vec3d forward = new Vec3d(0, 0, hspeed).rotateY(-(float) Math.toRadians(mc.player.getYaw()));
 		Vec3d moveVec = Vec3d.ZERO;
 
-		if (mc.player.input.pressingForward) {
+		// 1.21.11 replaced Input's individual pressingForward/jumping/... booleans with a single
+		// PlayerInput record (input.playerInput).
+		if (mc.player.input.playerInput.forward()) {
 			moveVec = moveVec.add(forward);
 		}
-		if (mc.player.input.pressingBack) {
+		if (mc.player.input.playerInput.backward()) {
 			moveVec = moveVec.add(forward.negate());
 		}
-		if (mc.player.input.jumping) {
+		if (mc.player.input.playerInput.jump()) {
 			moveVec = moveVec.add(0, vspeed, 0);
 		}
-		if (mc.player.input.sneaking) {
+		if (mc.player.input.playerInput.sneak()) {
 			moveVec = moveVec.add(0, -vspeed, 0);
 		}
-		if (mc.player.input.pressingLeft) {
+		if (mc.player.input.playerInput.left()) {
 			moveVec = moveVec.add(forward.rotateY((float) Math.toRadians(90)));
 		}
-		if (mc.player.input.pressingRight) {
+		if (mc.player.input.playerInput.right()) {
 			moveVec = moveVec.add(forward.rotateY((float) -Math.toRadians(90)));
 		}
 
@@ -132,34 +153,24 @@ public class PacketFly extends Module {
 			//target.noClip = true;
 			target.updatePositionAndAngles(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYaw(), mc.player.getPitch());
 			if (target != mc.player) {
-				mc.player.networkHandler.sendPacket(new VehicleMoveC2SPacket(target));
+				mc.player.networkHandler.sendPacket(VehicleMoveC2SPacket.fromVehicle(target));
 			} else {
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
+				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false, false));
+				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true, false));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
-			//moveVec = Vec3d.ZERO;
-			/*if (mc.player.headYaw != mc.player.yaw) {
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookOnly(
-						mc.player.headYaw, mc.player.pitch, mc.player.isOnGround()));
-				return;
-			}*/
-
-			/*if (mc.options.jumpKey.isPressed())
-				mouseY = 0.062;
-			if (mc.options.sneakKey.isPressed())
-				mouseY = -0.062;*/
-
+			// Packet mode: rather than hand-crafting position packets from an origin that never
+			// advances (the old code recomputed moveVec from the player's real, unmoved position
+			// every tick, so it never actually went anywhere), drive real velocity/collision like
+			// Flight's Static mode does and let Minecraft's normal movement-packet code report the
+			// resulting position - this also means it respects collision (no wall clipping) and
+			// looks like ordinary movement to the server, unlike Phase's raw teleport packets.
 			if (timer > getSetting(3).asSlider().getValue()) {
-				moveVec = new Vec3d(0, -vspeed, 0);
+				moveVec = moveVec.add(0, -vspeed, 0);
 				timer = 0;
 			}
 
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
-					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false));
-
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
-					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true));
+			mc.player.setVelocity(moveVec);
 		}
 	}
 

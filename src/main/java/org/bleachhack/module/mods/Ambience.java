@@ -10,7 +10,6 @@ package org.bleachhack.module.mods;
 
 import org.bleachhack.event.events.EventBiomeColor;
 import org.bleachhack.event.events.EventPacket;
-import org.bleachhack.event.events.EventSkyRender;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -20,22 +19,30 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.client.render.DimensionEffects;
-import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
+import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 public class Ambience extends Module {
 
 	private final WeatherManager weatherManager = new WeatherManager();
 
 	public Ambience() {
+		this(new SettingMode("Weather", "Clear", "Rain").withDesc("What weather to use."));
+	}
+
+	// A visibleWhen(...) predicate can't call an instance method like getSetting(0) - "this" isn't
+	// allowed yet in a super(...) argument list, even inside a lambda. Building the Weather mode
+	// setting as a constructor parameter first lets the predicate below capture that local
+	// variable instead, even though it's nested inside Weather's children.
+	private Ambience(SettingMode weatherMode) {
 		super("Ambience", KEY_UNBOUND, ModuleCategory.WORLD, "Changes the world ambience.",
 				new SettingToggle("Weather", true).withDesc("Changes the world weather.").withChildren(
-						new SettingMode("Weather", "Clear", "Rain").withDesc("What weather to use."),
-						new SettingSlider("Rain", 0, 2, 0, 2).withDesc("How much it should rain in rain mode.")),
+						weatherMode,
+						new SettingSlider("Rain", 0, 2, 0, 2).withDesc("How much it should rain in rain mode.")
+								.visibleWhen(() -> weatherMode.getMode() == 1)),
 				new SettingToggle("Time", false).withDesc("Changes the world time.").withChildren(
 						new SettingSlider("Time", 0, 24000, 12500, 0).withDesc("What time to set the world to.")),
 				new SettingToggle("Overworld", true).withDesc("Changes the overworld ambience-").withChildren(
@@ -65,9 +72,25 @@ public class Ambience extends Module {
 	}
 
 	@Override
+	public void onEnable(boolean inWorld) {
+		super.onEnable(inWorld);
+
+		if (inWorld) {
+			// Grass/foliage/water color are baked into each chunk's mesh at build time, not looked
+			// up live every frame - already-built chunks keep whatever color they had before this
+			// toggled on until something rebuilds them, which makes the override look like it only
+			// works in "some" chunks (whichever happen to rebuild afterward). Forcing every loaded
+			// chunk to rebuild now makes it apply everywhere immediately, matching Xray's onEnable.
+			mc.worldRenderer.reload();
+		}
+	}
+
+	@Override
 	public void onDisable(boolean inWorld) {
-		if (inWorld)
+		if (inWorld) {
 			weatherManager.applyWeather(mc.world);
+			mc.worldRenderer.reload();
+		}
 
 		weatherManager.reset();
 
@@ -78,8 +101,8 @@ public class Ambience extends Module {
 	public void onTick(EventTick event) {
 		if (getSetting(0).asToggle().getState()) {
 			if (!weatherManager.isActive()) {
-				weatherManager.setRain(mc.world.getRainGradient(mc.getTickDelta()));
-				weatherManager.setThunder(mc.world.getThunderGradient(mc.getTickDelta()));
+				weatherManager.setRain(mc.world.getRainGradient(mc.getRenderTickCounter().getTickProgress(true)));
+				weatherManager.setThunder(mc.world.getThunderGradient(mc.getRenderTickCounter().getTickProgress(true)));
 			}
 
 			if (getSetting(0).asToggle().getChild(0).asMode().getMode() == 0) {
@@ -95,7 +118,7 @@ public class Ambience extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState()) {
-			mc.world.setTimeOfDay(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
+			mc.world.getLevelProperties().setTimeOfDay(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
 		}
 	}
 
@@ -132,37 +155,49 @@ public class Ambience extends Module {
 		}
 	}
 
-	@BleachSubscribe
-	public void onSkyColor(EventSkyRender.Color event) {
-		if (getCurrentDimSetting().getState() && getCurrentDimSetting().getChild(0).asToggle().getState()) {
-			int[] color = getCurrentDimSetting().getChild(0).asToggle().getChild(1).asColor().getRGBArray();
-			event.setColor(new Vec3d(color[0] / 255d, color[1] / 255d, color[2] / 255d));
-		}
-	}
-
-	@BleachSubscribe
-	public void onSkyProperties(EventSkyRender.Properties event) {
-		if (getCurrentDimSetting().getState() && getCurrentDimSetting().getChild(0).asToggle().getState()
-				&& getCurrentDimSetting().getChild(0).asToggle().getChild(0).asToggle().getState()) {
-			event.setSky(new DimensionEffects(event.getSky().getCloudsHeight(), false, DimensionEffects.SkyType.END, true, false) {
-
-				public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
-					return color.multiply(0.15000000596046448D);
-				}
-
-				public boolean useThickFog(int camouseX, int camouseY) {
-					return false;
-				}
-
-				public float[] getFogColorOverride(float skyAngle, float tickDelta) {
-					return null;
-				}
-			});
-		}
-	}
+	// 1.21.11 replaced the old per-property DimensionEffects subclassing model (getSkyColor/
+	// getCloudsColor/getDimensionEffects/getFogColorOverride) with a generic, position/biome-weighted
+	// EnvironmentAttributes system (World.getEnvironmentAttributes().getAttributeValue(...)). The old
+	// ClientWorld/DimensionEffects mixins that fired these hooks had to be removed since their target
+	// methods no longer exist. Sky color and skybox choice are now overridden directly at render time
+	// instead, from MixinSkyRendering (see getSkyColorOverride()/getSkyboxOverride()) rather than
+	// through the attribute system itself - SkyRendering.updateRenderState() is the single place that
+	// reads SKY_COLOR_VISUAL and the dimension's skybox type into the render state, so overwriting
+	// them there after the fact is simpler than modeling our override as another
+	// EnvironmentAttributeFunction. End Skybox forces DimensionType.Skybox.END regardless of the
+	// current dimension and disables the Sky Color override while active, since the End's own skybox
+	// rendering doesn't use skyColor at all.
 
 	private SettingToggle getCurrentDimSetting() {
 		return getSetting(mc.world.getRegistryKey() == World.END ? 4 : mc.world.getRegistryKey() == World.NETHER ? 3 : 2).asToggle();
+	}
+
+	// Used by MixinSkyRendering; null means "don't override".
+	public Integer getSkyColorOverride() {
+		if (mc.world == null || isEndSkyboxActive()) {
+			return null;
+		}
+
+		SettingToggle skyColor = getCurrentDimSetting().getChild(0).asToggle();
+		if (!getCurrentDimSetting().getState() || !skyColor.getState()) {
+			return null;
+		}
+
+		return skyColor.getChild(1).asColor().getRGB();
+	}
+
+	// Used by MixinSkyRendering; null means "don't override".
+	public DimensionType.Skybox getSkyboxOverride() {
+		return isEndSkyboxActive() ? DimensionType.Skybox.END : null;
+	}
+
+	private boolean isEndSkyboxActive() {
+		if (mc.world == null) {
+			return false;
+		}
+
+		SettingToggle skyColor = getCurrentDimSetting().getChild(0).asToggle();
+		return getCurrentDimSetting().getState() && skyColor.getState() && skyColor.getChild(0).asToggle().getState();
 	}
 
 	private static class WeatherManager {
@@ -195,7 +230,7 @@ public class Ambience extends Module {
 		}
 
 		public boolean isActive() {
-			return rain >= 0f || thunder >= 1f;
+			return rain >= 0f || thunder >= 0f;
 		}
 	}
 }

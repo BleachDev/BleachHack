@@ -8,7 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.fabricmc.loader.api.FabricLoader;
 import org.bleachhack.event.events.EventLightTex;
 import org.bleachhack.event.events.EventRenderBlock;
 import org.bleachhack.event.events.EventRenderFluid;
@@ -22,17 +22,34 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FernBlock;
+import net.minecraft.block.ShortPlantBlock;
 import net.minecraft.block.TallPlantBlock;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 
 public class Xray extends Module {
+
+	/*
+	 * Sodium replaces vanilla's entire chunk-meshing path, so MixinChunkRebuildTask - and with it the
+	 * Tesselate/ShouldDrawSide hooks Xray used to hide terrain - never runs. These flags drive three
+	 * renderer-agnostic BlockState hooks in MixinAbstractBlockState instead (invisible render type,
+	 * empty culling face, non-opaque-full-cube), which vanilla and Sodium both consult.
+	 *
+	 * Sodium exposes no way to swap the vertex consumer, so Opacity can't work there - blocks are
+	 * hidden outright instead. Fluids also can't be cancelled under Sodium; the "Fluids" setting is
+	 * vanilla-only.
+	 */
+	private static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
+
+	private static Xray instance;
+	private static boolean hiding;
 
 	private double gamma;
 
 	public Xray() {
-		super("Xray", KEY_UNBOUND, ModuleCategory.RENDER, "Baritone is for zoomers.",
+		super("Xray", KEY_UNBOUND, ModuleCategory.RENDER, "Makes chosen blocks (ores by default) visible through terrain.",
 				new SettingToggle("Fluids", false).withDesc("Show fluids."),
 				new SettingToggle("Opacity", true).withDesc("Toggles an adjustable alpha level for non-xray blocks.").withChildren(
 						new SettingSlider("Value", 0, 255, 64, 0).withDesc("Block alpha value."),
@@ -61,11 +78,20 @@ public class Xray extends Module {
 						Blocks.EMERALD_BLOCK,
 						Blocks.NETHER_GOLD_ORE,
 						Blocks.ANCIENT_DEBRIS).withDesc("Edit the xray blocks."));
+
+		instance = this;
+	}
+
+	/** True while the block should produce no geometry at all (hot path - keep the flag check first). */
+	public static boolean isHidden(BlockState state) {
+		return hiding && !instance.getSetting(2).asList(Block.class).contains(state.getBlock());
 	}
 
 	@Override
 	public void onEnable(boolean inWorld) {
 		super.onEnable(inWorld);
+
+		hiding = SODIUM || !getSetting(1).asToggle().getState();
 
 		mc.chunkCullingEnabled = false;
 		mc.worldRenderer.reload();
@@ -77,10 +103,16 @@ public class Xray extends Module {
 	public void onDisable(boolean inWorld) {
 		mc.options.getGamma().setValue(gamma);
 
+		hiding = false;
 		mc.chunkCullingEnabled = true;
 		mc.worldRenderer.reload();
 
 		super.onDisable(inWorld);
+	}
+
+	@BleachSubscribe
+	public void onTick(EventTick event) {
+		hiding = SODIUM || !getSetting(1).asToggle().getState();
 	}
 
 	@BleachSubscribe
@@ -100,10 +132,19 @@ public class Xray extends Module {
 
 	@BleachSubscribe
 	public void onRenderBlockDrawSide(EventRenderBlock.ShouldDrawSide event) {
-		if (getSetting(2).asList(Block.class).contains(event.getState().getBlock())) {
-			event.setDrawSide(true);
+		boolean isTarget = getSetting(2).asList(Block.class).contains(event.getState().getBlock());
+		boolean neighborIsTarget = getSetting(2).asList(Block.class).contains(event.getNeighborState().getBlock());
+
+		if (isTarget) {
+			// Always reveal target blocks (even fully enclosed in solid terrain), except the shared
+			// face between two touching target blocks of the same type - nothing to see there.
+			event.setDrawSide(!neighborIsTarget || event.getNeighborState().getBlock() != event.getState().getBlock());
 		} else if (!getSetting(1).asToggle().getState()) {
 			event.setDrawSide(false);
+		} else if (neighborIsTarget) {
+			// Also draw a non-target block's face where it directly touches a target block, so the
+			// target isn't sitting in a fully culled (invisible) socket of translucent terrain.
+			event.setDrawSide(true);
 		}
 	}
 
@@ -112,14 +153,14 @@ public class Xray extends Module {
 		if (!getSetting(2).asList(Block.class).contains(event.getState().getBlock())) {
 			if (getSetting(1).asToggle().getState()) {
 				if (getSetting(1).asToggle().getChild(1).asToggle().getState()
-						&& (event.getState().getBlock() instanceof FernBlock
+						&& (event.getState().getBlock() instanceof ShortPlantBlock
 								|| event.getState().getBlock() instanceof TallPlantBlock
 								|| WorldUtils.getTopBlockIgnoreLeaves(event.getPos().getX(), event.getPos().getZ()) == event.getPos().getY())) {
 					event.setCancelled(true);
 					return;
 				}
 
-				event.getVertexConsumer().fixedColor(-1, -1, -1, getSetting(1).asToggle().getChild(0).asSlider().getValueInt());
+				event.setVertexConsumer(new FixedAlphaVertexConsumer(event.getVertexConsumer(), getSetting(1).asToggle().getChild(0).asSlider().getValueInt()));
 			} else {
 				event.setCancelled(true);
 			}
@@ -129,7 +170,7 @@ public class Xray extends Module {
 	@BleachSubscribe
 	public void onRenderBlockLayer(EventRenderBlock.Layer event) {
 		if (getSetting(1).asToggle().getState() && !getSetting(2).asList(Block.class).contains(event.getState().getBlock())) {
-			event.setLayer(RenderLayer.getTranslucent());
+			event.setLayer(BlockRenderLayer.TRANSLUCENT);
 		}
 	}
 
@@ -137,6 +178,60 @@ public class Xray extends Module {
 	public void onRenderFluid(EventRenderFluid event) {
 		if (!getSetting(0).asToggle().getState()) {
 			event.setCancelled(true);
+		}
+	}
+
+	// 1.21.11 removed BufferBuilder's stateful fixedColor()/BufferVertexConsumer trick this module
+	// used to force block transparency - this wrapping decorator (swapped in via
+	// EventRenderBlock.Tesselate#setVertexConsumer) is the direct replacement: same effect, just an
+	// immutable wrapper instead of an in-place field flip.
+	private static class FixedAlphaVertexConsumer implements VertexConsumer {
+		private final VertexConsumer delegate;
+		private final int alpha;
+
+		private FixedAlphaVertexConsumer(VertexConsumer delegate, int alpha) {
+			this.delegate = delegate;
+			this.alpha = alpha;
+		}
+
+		@Override
+		public VertexConsumer vertex(float x, float y, float z) {
+			return delegate.vertex(x, y, z);
+		}
+
+		@Override
+		public VertexConsumer color(int red, int green, int blue, int alpha) {
+			return delegate.color(red, green, blue, this.alpha);
+		}
+
+		@Override
+		public VertexConsumer color(int argb) {
+			return delegate.color((argb & 0xFFFFFF) | (this.alpha << 24));
+		}
+
+		@Override
+		public VertexConsumer texture(float u, float v) {
+			return delegate.texture(u, v);
+		}
+
+		@Override
+		public VertexConsumer overlay(int u, int v) {
+			return delegate.overlay(u, v);
+		}
+
+		@Override
+		public VertexConsumer light(int u, int v) {
+			return delegate.light(u, v);
+		}
+
+		@Override
+		public VertexConsumer normal(float x, float y, float z) {
+			return delegate.normal(x, y, z);
+		}
+
+		@Override
+		public VertexConsumer lineWidth(float width) {
+			return delegate.lineWidth(width);
 		}
 	}
 }

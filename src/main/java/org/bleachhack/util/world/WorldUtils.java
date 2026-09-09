@@ -26,11 +26,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
+import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
+import net.minecraft.util.PlayerInput;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -41,6 +41,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Direction.Axis;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.RaycastContext;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class WorldUtils {
@@ -136,6 +137,68 @@ public class WorldUtils {
 		return false;
 	}
 
+	// Shared by the packet-teleport combat modules (Mace Kill, Spear Kill, Infinite Reach,
+	// Projectile Launcher) - a candidate landing spot is unsafe if it's in an unloaded chunk, would
+	// put the entity's hitbox in lava/collision, or would put it inside another entity.
+	public static boolean isTeleportUnsafe(Entity entity, Vec3d pos) {
+		BlockPos blockPos = BlockPos.ofFloored(pos);
+		if (mc.world == null || mc.world.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false) == null) {
+			return true;
+		}
+
+		Box box = entity.getBoundingBox().offset(pos.subtract(entity.getEntityPos()));
+
+		for (int x = (int) Math.floor(box.minX); x < Math.ceil(box.maxX); x++) {
+			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
+				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
+					if (mc.world.getBlockState(new BlockPos(x, y, z)).isOf(Blocks.LAVA)) {
+						return true;
+					}
+				}
+			}
+		}
+
+		if (doesBoxCollide(box)) {
+			return true;
+		}
+
+		for (Entity e : mc.world.getOtherEntities(entity, box)) {
+			if (e.isCollidable(entity)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	// Randomized small nudge away from a landing spot (breaks up an otherwise identical repeated
+	// teleport pattern), falling back to a vertical-only nudge or the exact position if every
+	// horizontal direction happens to be blocked.
+	public static Vec3d findSafeOffset(Entity entity, Vec3d base, double horizontal, double vertical) {
+		List<Vec3d> offsets = new ArrayList<>(List.of(
+				base.add(horizontal, vertical, 0), base.add(-horizontal, vertical, 0),
+				base.add(0, vertical, horizontal), base.add(0, vertical, -horizontal),
+				base.add(horizontal, vertical, horizontal), base.add(-horizontal, vertical, -horizontal),
+				base.add(-horizontal, vertical, horizontal), base.add(horizontal, vertical, -horizontal)));
+		java.util.Collections.shuffle(offsets);
+
+		for (Vec3d offset : offsets) {
+			if (!isTeleportUnsafe(entity, offset)) {
+				return offset;
+			}
+		}
+
+		Vec3d verticalOnly = base.add(0, vertical, 0);
+		return !isTeleportUnsafe(entity, verticalOnly) ? verticalOnly : base;
+	}
+
+	// Sends a bare position update - used by the packet-teleport modules to claim a new position
+	// server-side for a single tick without going through normal movement/collision.
+	public static void sendTeleport(Vec3d pos) {
+		mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+				pos.x, pos.y, pos.z, false, mc.player.horizontalCollision));
+	}
+
 	public static boolean placeBlock(BlockPos pos, int slot, SettingRotate sr, boolean forceLegit, boolean airPlace, boolean swingHand) {
 		return placeBlock(pos, slot, !sr.getState() ? 0 : sr.getRotateMode() + 1, forceLegit, airPlace, swingHand);
 	}
@@ -150,7 +213,7 @@ public class WorldUtils {
 
 			Block neighborBlock = mc.world.getBlockState(pos.offset(d)).getBlock();
 
-			if (!airPlace && neighborBlock.getDefaultState().getMaterial().isReplaceable())
+			if (!airPlace && neighborBlock.getDefaultState().isReplaceable())
 				continue;
 
 			Vec3d vec = getLegitLookPos(pos.offset(d), d.getOpposite(), true, 5);
@@ -167,7 +230,7 @@ public class WorldUtils {
 				}
 			}
 
-			int prevSlot = mc.player.getInventory().selectedSlot;
+			int prevSlot = mc.player.getInventory().getSelectedSlot();
 			Hand hand = InventoryUtils.selectSlot(slot);
 
 			if (hand == null) {
@@ -181,7 +244,7 @@ public class WorldUtils {
 			}
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock)) {
-				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.PRESS_SHIFT_KEY));
+				mc.player.networkHandler.sendPacket(new PlayerInputC2SPacket(new PlayerInput(false, false, false, false, false, true, false)));
 			}
 
 			if (swingHand) {
@@ -194,9 +257,9 @@ public class WorldUtils {
 					new BlockHitResult(Vec3d.ofCenter(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
-				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
+				mc.player.networkHandler.sendPacket(new PlayerInputC2SPacket(PlayerInput.DEFAULT));
 
-			mc.player.getInventory().selectedSlot = prevSlot;
+			mc.player.getInventory().setSelectedSlot(prevSlot);
 
 			return true;
 		}
@@ -211,16 +274,16 @@ public class WorldUtils {
 	public static Vec3d getLegitLookPos(Box box, Direction dir, boolean raycast, int res, double extrude) {
 		Vec3d eyePos = mc.player.getEyePos();
 		Vec3d blockPos = new Vec3d(box.minX, box.minY, box.minZ).add(
-				(dir == Direction.WEST ? -extrude : dir.getOffsetX() * box.getXLength() + extrude),
-				(dir == Direction.DOWN ? -extrude : dir.getOffsetY() * box.getYLength() + extrude),
-				(dir == Direction.NORTH ? -extrude : dir.getOffsetZ() * box.getZLength() + extrude));
+				(dir == Direction.WEST ? -extrude : dir.getOffsetX() * box.getLengthX() + extrude),
+				(dir == Direction.DOWN ? -extrude : dir.getOffsetY() * box.getLengthY() + extrude),
+				(dir == Direction.NORTH ? -extrude : dir.getOffsetZ() * box.getLengthZ() + extrude));
 
 		for (double i = 0; i <= 1; i += 1d / (double) res) {
 			for (double j = 0; j <= 1; j += 1d / (double) res) {
 				Vec3d lookPos = blockPos.add(
-						(dir.getAxis() == Axis.X ? 0 : i * box.getXLength()),
-						(dir.getAxis() == Axis.Y ? 0 : dir.getAxis() == Axis.Z ? j * box.getYLength() : i * box.getYLength()),
-						(dir.getAxis() == Axis.Z ? 0 : j * box.getZLength()));
+						(dir.getAxis() == Axis.X ? 0 : i * box.getLengthX()),
+						(dir.getAxis() == Axis.Y ? 0 : dir.getAxis() == Axis.Z ? j * box.getLengthY() : i * box.getLengthY()),
+						(dir.getAxis() == Axis.Z ? 0 : j * box.getLengthZ()));
 
 				if (eyePos.distanceTo(lookPos) > 4.55)
 					continue;
@@ -240,7 +303,7 @@ public class WorldUtils {
 	}
 
 	public static boolean isBlockEmpty(BlockPos pos) {
-		if (!mc.world.getBlockState(pos).getMaterial().isReplaceable()) {
+		if (!mc.world.getBlockState(pos).isReplaceable()) {
 			return false;
 		}
 
@@ -281,7 +344,7 @@ public class WorldUtils {
 		mc.player.networkHandler.sendPacket(
 				new PlayerMoveC2SPacket.LookAndOnGround(
 						mc.player.getYaw() + MathHelper.wrapDegrees(rot[0] - mc.player.getYaw()),
-						mc.player.getPitch() + MathHelper.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround()));
+						mc.player.getPitch() + MathHelper.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround(), mc.player.horizontalCollision));
 	}
 	
 	public static float[] getViewingRotation(Entity entity, double x, double y, double z) {

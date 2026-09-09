@@ -8,65 +8,69 @@
  */
 package org.bleachhack.module.mods;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import net.minecraft.client.gl.PostEffectProcessor;
+import net.minecraft.client.render.DefaultFramebufferSet;
 import org.bleachhack.event.events.EventRenderShader;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 
-import com.google.gson.JsonSyntaxException;
-
 import net.minecraft.util.Identifier;
 
 public class ShaderRender extends Module {
 
-	private Identifier lastId = null;
-	private PostEffectProcessor lastShader = null;
-	private int lastWidth;
-	private int lastHeight;
+	// 1.21.11 removed most of the old "Super Secret Settings" post-effect shaders from the vanilla
+	// jar - Invert/Creeper/Spider are the only 3 of the original 24 modes that still ship as real
+	// assets/minecraft/post_effect/json files. The rest have been ported from Minecraft 1.19.4's
+	// own (Mojang) GLSL/JSON assets against the new post-effect pipeline - see
+	// src/main/resources/assets/bleachhack/{post_effect,shaders/post}. Art/Flip/NTSC/Outline/
+	// Phosphor are still missing (multi-pass chains with frame-feedback targets or a custom vertex
+	// shader - not ported yet). Wobble crashed the client with "Buffer already closed" during a
+	// later, unrelated renderBlur() call and was pulled without a confirmed root cause - possibly
+	// the same issue as Blur below, possibly something else; not re-added without being able to
+	// verify it.
+	//
+	// Blur is its own bleachhack:blur post_effect (reusing vanilla's box_blur.fsh) instead of
+	// vanilla's minecraft:blur - GameRenderer.renderBlur() (menu/inventory background blur) loads
+	// that exact ID too, and ShaderLoader caches processors by ID, so this mixin's per-frame
+	// render() call and vanilla's own renderBlur() call were driving the *same* PostEffectProcessor
+	// instance through two different render() overloads. That's what was actually crashing, not
+	// blur's own shader logic.
+	private static final Set<String> VANILLA_STILL_AVAILABLE = Set.of("invert", "creeper", "spider");
+	private static final Set<String> PORTED = Set.of("notch", "fxaa", "bumpy", "blobs", "blobs2", "pencil", "vibrant",
+			"deconverge", "scanline", "sobel", "bits", "desaturate", "green", "antialias", "blur");
 
-	private List<Identifier> shaders = new ArrayList<>();
+	private String lastMode = null;
+	private PostEffectProcessor lastShader = null;
 
 	public ShaderRender() {
-		super("ShaderRender", KEY_UNBOUND, ModuleCategory.RENDER, "1.7 Super secret settings.",
+		super("ShaderRender", KEY_UNBOUND, ModuleCategory.RENDER, "Applies a full-screen shader effect to the game (Minecraft's old vanilla shader packs).",
 				new SettingMode("Shader", "Notch", "FXAA", "Art", "Bumpy", "Blobs", "Blobs2", "Pencil", "Vibrant",
 						"Deconverge", "Flip", "Invert", "NTSC", "Outline", "Phosphor", "Scanline", "Sobel",
 						"Bits", "Desaturate", "Green", "Blur", "Wobble", "Antialias", "Creeper", "Spider").withDesc("Shader to use."));
-		
-		for (String s: getSetting(0).asMode().modes) {
-			if (s.equals("Vibrant")) {
-				shaders.add(new Identifier("shaders/post/color_convolve.json"));
-			} else if (s.equals("Scanline")) {
-				shaders.add(new Identifier("shaders/post/scan_pincushion.json"));
-			} else {
-				shaders.add(new Identifier("shaders/post/" + s.toLowerCase(Locale.ENGLISH) + ".json"));
-			}
-		}
 	}
 
 	@BleachSubscribe
 	public void onWorldRender(EventRenderShader event) {
-		if (lastShader == null || lastWidth != mc.getWindow().getFramebufferWidth() || lastHeight != mc.getWindow().getFramebufferHeight()
-				|| !shaders.get(getSetting(0).asMode().getMode()).equals(lastId)) {
-			lastId = shaders.get(getSetting(0).asMode().getMode());
-			lastWidth = mc.getWindow().getFramebufferWidth();
-			lastHeight = mc.getWindow().getFramebufferHeight();
+		String[] modes = getSetting(0).asMode().modes;
+		String mode = modes[getSetting(0).asMode().getMode()].toLowerCase(Locale.ENGLISH);
 
-			try {
-				if (lastShader != null) {
-					lastShader.close();
-				}
+		if (!mode.equals(lastMode)) {
+			lastMode = mode;
 
-				lastShader = new PostEffectProcessor(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), lastId);
-				lastShader.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
-			} catch (JsonSyntaxException | IOException e) {
-				e.printStackTrace();
+			if (lastShader != null) {
+				lastShader.close();
+				lastShader = null;
+			}
+
+			if (VANILLA_STILL_AVAILABLE.contains(mode)) {
+				lastShader = mc.getShaderLoader().loadPostEffect(Identifier.of("minecraft", mode), DefaultFramebufferSet.MAIN_ONLY);
+			} else if (PORTED.contains(mode)) {
+				lastShader = mc.getShaderLoader().loadPostEffect(Identifier.of("bleachhack", mode), DefaultFramebufferSet.MAIN_ONLY);
 			}
 		}
 

@@ -13,7 +13,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
+import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.util.math.BlockPos;
@@ -62,7 +62,7 @@ public class Search extends Module {
 
 				SettingList<Block> list = getSetting(5).asList(Block.class);
 				for (int x = 0; x < 16; x++) {
-					for (int y = mc.world.getBottomY(); y < mc.world.getTopY(); y++) {
+					for (int y = mc.world.getBottomY(); y <= mc.world.getTopYInclusive(); y++) {
 						for (int z = 0; z < 16; z++) {
 							BlockPos pos = new BlockPos(cp.getStartX() + x, y, cp.getStartZ() + z);
 							BlockState state = chunk.getBlockState(pos);
@@ -80,7 +80,7 @@ public class Search extends Module {
 									if (be != null) {
 										logBuilder
 										.append(" BlockEntity")
-										.append(be.createNbt().asString());
+										.append(be.createNbt(mc.world.getRegistryManager()).asString());
 									}
 
 									logBuilder.append('\n');
@@ -113,10 +113,20 @@ public class Search extends Module {
 	private int oldViewDistance = -1;
 
 	public Search() {
+		this(new SettingMode("Render", "Box+Fill", "Box", "Fill").withDesc("The rendering method."));
+	}
+
+	// A visibleWhen(...) predicate can't call an instance method like getSetting(0) - "this" isn't
+	// allowed yet in a super(...) argument list, even inside a lambda. Building the Render mode
+	// setting as a constructor parameter first lets the predicates below capture that local
+	// variable instead.
+	private Search(SettingMode renderMode) {
 		super("Search", KEY_UNBOUND, ModuleCategory.RENDER, "Highlights certain blocks.",
-				new SettingMode("Render", "Box+Fill", "Box", "Fill").withDesc("The rendering method."),
-				new SettingSlider("Box", 0.1, 4, 2, 1).withDesc("The thickness of the box lines."),
-				new SettingSlider("Fill", 0, 1, 0.3, 2).withDesc("The opacity of the fill."),
+				renderMode,
+				new SettingSlider("Box", 0.1, 4, 2, 1).withDesc("The thickness of the box lines.")
+						.visibleWhen(() -> renderMode.getMode() != 2),
+				new SettingSlider("Fill", 0, 1, 0.3, 2).withDesc("The opacity of the fill.")
+						.visibleWhen(() -> renderMode.getMode() != 1),
 				new SettingToggle("Tracers", false).withDesc("Renders a line from the player to all found blocks.").withChildren(
 						new SettingSlider("Width", 0.1, 5, 1.5, 1).withDesc("Thickness of the tracers."),
 						new SettingSlider("Opacity", 0, 1, 0.75, 2).withDesc("Opacity of the tracers.")),
@@ -211,7 +221,7 @@ public class Search extends Module {
 				Vec3d lookVec = new Vec3d(0, 0, 75)
 						.rotateX(-(float) Math.toRadians(mc.gameRenderer.getCamera().getPitch()))
 						.rotateY(-(float) Math.toRadians(mc.gameRenderer.getCamera().getYaw()))
-						.add(mc.cameraEntity.getEyePos());
+						.add(mc.getCameraEntity().getEyePos());
 
 				Renderer.drawLine(
 						lookVec.x, lookVec.y, lookVec.z,

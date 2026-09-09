@@ -25,12 +25,23 @@ public class Speed extends Module {
 	private boolean jumping;
 
 	public Speed() {
+		this(new SettingMode("Mode", "StrafeHop", "Strafe", "OnGround", "MiniHop", "Bhop").withDesc("Speed mode."));
+	}
+
+	// A visibleWhen(...) predicate can't call an instance method like getSetting(0) - "this" isn't
+	// allowed yet in a super(...) argument list, even inside a lambda. Building the Mode setting as
+	// a constructor parameter first lets the predicates below capture that local variable instead.
+	private Speed(SettingMode mode) {
 		super("Speed", KEY_UNBOUND, ModuleCategory.MOVEMENT, "Allows you to go faster, what did you expect?",
-				new SettingMode("Mode", "StrafeHop", "Strafe", "OnGround", "MiniHop", "Bhop").withDesc("Speed mode."),
-				new SettingSlider("Strafe", 0.15, 0.55, 0.27, 2).withDesc("Strafe speed."),
-				new SettingSlider("OnGround", 0.1, 10, 2, 1).withDesc("OnGround speed."),
-				new SettingSlider("MiniHop", 0.1, 10, 2, 1).withDesc("MiniHop speed."),
-				new SettingSlider("Bhop", 0.1, 10, 2, 1).withDesc("Bhop speed."),
+				mode,
+				new SettingSlider("Strafe", 0.15, 0.55, 0.27, 2).withDesc("Strafe speed.")
+						.visibleWhen(() -> mode.getMode() <= 1),
+				new SettingSlider("OnGround", 0.1, 10, 2, 1).withDesc("OnGround speed.")
+						.visibleWhen(() -> mode.getMode() == 2),
+				new SettingSlider("MiniHop", 0.1, 10, 2, 1).withDesc("MiniHop speed.")
+						.visibleWhen(() -> mode.getMode() == 3),
+				new SettingSlider("Bhop", 0.1, 10, 2, 1).withDesc("Bhop speed.")
+						.visibleWhen(() -> mode.getMode() == 4),
 				new SettingToggle("NoInertia", false).withDesc("Prevents you from moving forcefully."));
 	}
 
@@ -66,9 +77,9 @@ public class Speed extends Module {
 			
 			double speeds = 0.85 + getSetting(2).asSlider().getValue() / 30;
 
-			if (jumping && mc.player.getY() >= mc.player.prevY + 0.399994D) {
+			if (jumping && mc.player.getY() >= mc.player.lastY + 0.399994D) {
 				mc.player.setVelocity(mc.player.getVelocity().x, -0.9, mc.player.getVelocity().z);
-				mc.player.setPos(mc.player.getX(), mc.player.prevY, mc.player.getZ());
+				mc.player.setPos(mc.player.getX(), mc.player.lastY, mc.player.getZ());
 				jumping = false;
 			}
 
@@ -80,7 +91,7 @@ public class Speed extends Module {
 					// 1.0379
 				}
 
-				if (jumping && mc.player.getY() >= mc.player.prevY + 0.399994D) {
+				if (jumping && mc.player.getY() >= mc.player.lastY + 0.399994D) {
 					mc.player.setVelocity(mc.player.getVelocity().x, -100, mc.player.getVelocity().z);
 					jumping = false;
 				}
@@ -98,7 +109,7 @@ public class Speed extends Module {
 				mc.player.jump();
 			} else if (mc.player.getVelocity().y > 0) {
 				mc.player.setVelocity(mc.player.getVelocity().x * speeds, -1, mc.player.getVelocity().z * speeds);
-				mc.player.input.movementSideways += 1.5F;
+				mc.player.sidewaysSpeed += 1.5F;
 			}
 
 			/* Bhop */

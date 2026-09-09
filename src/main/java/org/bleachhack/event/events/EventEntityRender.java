@@ -10,7 +10,7 @@ package org.bleachhack.event.events;
 
 import org.bleachhack.event.Event;
 
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 
@@ -19,64 +19,49 @@ public class EventEntityRender extends Event {
 	public static class Single extends EventEntityRender {
 
 		protected Entity entity;
-		protected MatrixStack matrices;
-		protected VertexConsumerProvider vertex;
 
 		public Entity getEntity() {
 			return entity;
 		}
 
-		public MatrixStack getMatrix() {
-			return matrices;
-		}
-
-		public VertexConsumerProvider getVertex() {
-			return vertex;
-		}
-
+		// 1.21.11: entity rendering no longer takes a MatrixStack/VertexConsumerProvider directly (it
+		// now builds an EntityRenderState up front and submits draws through an OrderedRenderCommandQueue
+		// - see task #3/#4 notes), so Pre only supports cancelling a specific entity's render now, at the
+		// visibility-check stage - nothing ever used getMatrix()/getVertex() on it besides the mixin itself.
 		public static class Pre extends Single {
 
-			public Pre(Entity entity, MatrixStack matrices, VertexConsumerProvider vertex) {
-				this.entity = entity;
-				this.matrices = matrices;
-				this.vertex = vertex;
-			}
-
-			public void setMatrix(MatrixStack matrices) {
-				this.matrices = matrices;
-			}
-
-			public void setVertex(VertexConsumerProvider vertex) {
-				this.vertex = vertex;
-			}
-
-			public void setEntity(Entity entity) {
+			public Pre(Entity entity) {
 				this.entity = entity;
 			}
 		}
 
-		public static class Post extends Single {
-
-			public Post(Entity entity, MatrixStack matrices, VertexConsumerProvider vertex) {
-				this.entity = entity;
-				this.matrices = matrices;
-				this.vertex = vertex;
-			}
-		}
-
+		// Label rendering (nametags) still gets a MatrixStack, but the VertexConsumerProvider was
+		// replaced by an OrderedRenderCommandQueue (submit-based batching instead of direct vertex
+		// buffers) - and the label Text itself is no longer passed in directly, so it's dropped.
 		public static class Label extends Single {
 
-			public Label(Entity entity, MatrixStack matrices, VertexConsumerProvider vertex) {
+			protected MatrixStack matrices;
+			protected OrderedRenderCommandQueue vertex;
+
+			public Label(Entity entity, MatrixStack matrices, OrderedRenderCommandQueue vertex) {
 				this.entity = entity;
 				this.matrices = matrices;
 				this.vertex = vertex;
+			}
+
+			public MatrixStack getMatrix() {
+				return matrices;
+			}
+
+			public OrderedRenderCommandQueue getVertex() {
+				return vertex;
 			}
 
 			public void setMatrix(MatrixStack matrices) {
 				this.matrices = matrices;
 			}
 
-			public void setVertex(VertexConsumerProvider vertex) {
+			public void setVertex(OrderedRenderCommandQueue vertex) {
 				this.vertex = vertex;
 			}
 		}

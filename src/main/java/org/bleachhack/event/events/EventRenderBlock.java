@@ -11,10 +11,11 @@ package org.bleachhack.event.events;
 import org.bleachhack.event.Event;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 public class EventRenderBlock extends Event {
 
@@ -64,10 +65,22 @@ public class EventRenderBlock extends Event {
 
 	public static class ShouldDrawSide extends EventRenderBlock {
 
+		private final BlockState neighborState;
+		private final Direction side;
 		private Boolean drawSide;
 
-		public ShouldDrawSide(BlockState state) {
+		public ShouldDrawSide(BlockState state, BlockState neighborState, Direction side) {
 			super(state);
+			this.neighborState = neighborState;
+			this.side = side;
+		}
+
+		public BlockState getNeighborState() {
+			return neighborState;
+		}
+
+		public Direction getSide() {
+			return side;
 		}
 
 		public Boolean shouldDrawSide() {
@@ -103,21 +116,28 @@ public class EventRenderBlock extends Event {
 		public VertexConsumer getVertexConsumer() {
 			return vertexConsumer;
 		}
+
+		// 1.21.11 removed BufferBuilder's stateful fixedColor()/BufferVertexConsumer trick (see
+		// MixinBufferBuilder removal notes) - subscribers now replace the vertex consumer with their
+		// own wrapping decorator instead, and the caller re-reads getVertexConsumer() after posting.
+		public void setVertexConsumer(VertexConsumer vertexConsumer) {
+			this.vertexConsumer = vertexConsumer;
+		}
 	}
 
 	public static class Layer extends EventRenderBlock {
 
-		private RenderLayer layer;
+		private BlockRenderLayer layer;
 
 		public Layer(BlockState state) {
 			super(state);
 		}
 
-		public RenderLayer getLayer() {
+		public BlockRenderLayer getLayer() {
 			return layer;
 		}
 
-		public void setLayer(RenderLayer layer) {
+		public void setLayer(BlockRenderLayer layer) {
 			this.layer = layer;
 		}
 	}
