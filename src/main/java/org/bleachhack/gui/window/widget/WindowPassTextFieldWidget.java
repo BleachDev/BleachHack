@@ -1,22 +1,22 @@
 package org.bleachhack.gui.window.widget;
 
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.renderer.VertexConsumerProvider;
+import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 
 public class WindowPassTextFieldWidget extends WindowTextFieldWidget {
 
 	public WindowPassTextFieldWidget(int x, int y, int width, int height, String text) {
 		super(x, y, width, height);
-		this.textField = new TextFieldWidget(createTextRenderer(), x, y, width, height, Text.empty());
+		this.textField = new EditBox(createTextRenderer(), x, y, width, height, Component.empty());
 		this.textField.setText(text);
 		this.textField.setMaxLength(32767);
 	}
 
-	private TextRenderer createTextRenderer() {
-		return new TextRenderer(mc.textRenderer.fontStorageAccessor, false) {
+	private Font createTextRenderer() {
+		return new Font(mc.textRenderer.fontStorageAccessor, false) {
 			@Override
 			public int draw(String text, float x, float y, int color, boolean shadow, Matrix4f matrix, VertexConsumerProvider vertexConsumers, TextLayerType textLayerType, int backgroundColor, int light, boolean rightToLeft) {
 				return super.draw(hide(text), x, y, color, shadow, matrix, vertexConsumers, textLayerType, backgroundColor, light, rightToLeft);

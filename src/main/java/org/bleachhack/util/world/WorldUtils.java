@@ -11,7 +11,7 @@ package org.bleachhack.util.world;
 import com.google.common.collect.Sets;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
@@ -35,7 +35,7 @@ import java.util.Set;
 
 public class WorldUtils {
 
-	protected static final MinecraftClient mc = MinecraftClient.getInstance();
+	protected static final Minecraft mc = Minecraft.getInstance();
 
 	public static final Set<Block> RIGHTCLICKABLE_BLOCKS = Sets.newHashSet(
 			Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.ENDER_CHEST,
@@ -255,23 +255,23 @@ public class WorldUtils {
 	public static void facePos(double x, double y, double z) {
 		float[] rot = getViewingRotation(mc.player, x, y, z);
 
-		mc.player.setYaw(mc.player.getYaw() + MathHelper.wrapDegrees(rot[0] - mc.player.getYaw()));
-		mc.player.setPitch(mc.player.getPitch() + MathHelper.wrapDegrees(rot[1] - mc.player.getPitch()));
+		mc.player.setYaw(mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw()));
+		mc.player.setPitch(mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch()));
 	}
 
 	public static void facePosPacket(double x, double y, double z) {
 		float[] rot = getViewingRotation(mc.player, x, y, z);
 
 		if (!mc.player.hasVehicle()) {
-			mc.player.headYaw = mc.player.getYaw() + MathHelper.wrapDegrees(rot[0] - mc.player.getYaw());
+			mc.player.headYaw = mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw());
 			mc.player.bodyYaw = mc.player.headYaw;
-			mc.player.renderPitch = mc.player.getPitch() + MathHelper.wrapDegrees(rot[1] - mc.player.getPitch());
+			mc.player.renderPitch = mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch());
 		}
 
 		mc.player.networkHandler.sendPacket(
 				new PlayerMoveC2SPacket.LookAndOnGround(
-						mc.player.getYaw() + MathHelper.wrapDegrees(rot[0] - mc.player.getYaw()),
-						mc.player.getPitch() + MathHelper.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround()));
+						mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw()),
+						mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround()));
 	}
 	
 	public static float[] getViewingRotation(Entity entity, double x, double y, double z) {

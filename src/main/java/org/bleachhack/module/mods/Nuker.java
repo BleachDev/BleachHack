@@ -85,13 +85,13 @@ public class Nuker extends Module {
 
 		// Add blocks around player
 		SettingToggle filterToggler = getSetting(6).asToggle();
-		for (int x = MathHelper.ceil(range); x >= MathHelper.floor(-range); x--) {
-			for (int y = MathHelper.ceil(range); y >= (getSetting(8).asToggle().getState() ? -mc.player.getEyeHeight(mc.player.getPose()) + 0.2 : MathHelper.floor(-range)); y--) {
-				for (int z = MathHelper.ceil(range); z >= MathHelper.floor(-range); z--) {
+		for (int x = Mth.ceil(range); x >= Mth.floor(-range); x--) {
+			for (int y = Mth.ceil(range); y >= (getSetting(8).asToggle().getState() ? -mc.player.getEyeHeight(mc.player.getPose()) + 0.2 : Mth.floor(-range)); y--) {
+				for (int z = Mth.ceil(range); z >= Mth.floor(-range); z--) {
 					BlockPos pos = BlockPos.ofFloored(mc.player.getEyePos().add(x, y, z));
 
 					double distTo = getSetting(3).asMode().getMode() == 0
-							? MathHelper.absMax(MathHelper.absMax(mc.player.getX() - (pos.getX() + 0.5), mc.player.getEyeY() - (pos.getY() + 0.5)), mc.player.getZ() - (pos.getZ() + 0.5))
+							? Mth.absMax(Mth.absMax(mc.player.getX() - (pos.getX() + 0.5), mc.player.getEyeY() - (pos.getY() + 0.5)), mc.player.getZ() - (pos.getZ() + 0.5))
 									: mc.player.getPos().distanceTo(Vec3d.ofCenter(pos));
 
 					BlockState state = mc.world.getBlockState(pos);
@@ -191,8 +191,8 @@ public class Nuker extends Module {
 				double lastX = 0;
 				double lastZ = range;
 				for (int angle = 0; angle <= 360; angle += 6) {
-					float cos = MathHelper.cos((float) Math.toRadians(angle));
-					float sin = MathHelper.sin((float) Math.toRadians(angle));
+					float cos = Mth.cos((float) Math.toRadians(angle));
+					float sin = Mth.sin((float) Math.toRadians(angle));
 
 					double x = range * sin;
 					double z = range * cos;

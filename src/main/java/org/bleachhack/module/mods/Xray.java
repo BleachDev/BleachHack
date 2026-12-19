@@ -22,7 +22,7 @@ import org.bleachhack.util.world.WorldUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallPlantBlock;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.renderer.RenderLayer;
 
 public class Xray extends Module {
 

@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.renderer.LightmapTextureManager;
 import net.minecraft.world.dimension.DimensionType;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventLightTex;

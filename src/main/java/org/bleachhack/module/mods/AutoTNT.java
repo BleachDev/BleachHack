@@ -8,7 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.item.Items;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.math.BlockPos;
 
 import org.bleachhack.event.events.EventTick;

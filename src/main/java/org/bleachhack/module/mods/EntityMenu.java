@@ -25,7 +25,7 @@ import org.lwjgl.glfw.GLFW;
 
 import com.google.gson.JsonElement;
 
-import net.minecraft.client.render.debug.DebugRenderer;
+import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;

@@ -18,7 +18,7 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 import org.lwjgl.glfw.GLFW;
 
-import net.minecraft.client.render.debug.DebugRenderer;
+import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 

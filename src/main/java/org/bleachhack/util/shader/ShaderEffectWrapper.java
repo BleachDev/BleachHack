@@ -2,15 +2,15 @@ package org.bleachhack.util.shader;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.render.*;
+import net.minecraft.client.renderer.*;
 
 public class ShaderEffectWrapper {
 
-	private static MinecraftClient mc = MinecraftClient.getInstance();
+	private static Minecraft mc = Minecraft.getInstance();
 
 	private PostEffectProcessor shader;
 	private int lastWidth = -1;
@@ -35,7 +35,7 @@ public class ShaderEffectWrapper {
 	}
 
 	public void clearFramebuffer(String framebuffer) {
-		getFramebuffer(framebuffer).clear(MinecraftClient.IS_SYSTEM_MAC);
+		getFramebuffer(framebuffer).clear(Minecraft.IS_SYSTEM_MAC);
 		mc.getFramebuffer().beginWrite(false);
 	}
 
@@ -58,7 +58,7 @@ public class ShaderEffectWrapper {
 		GlStateManager._viewport(0, 0, (int) w, (int) h);
 
 		blitshader.bind();
-		Tessellator tessellator = RenderSystem.renderThreadTesselator();
+		Tesselator tessellator = RenderSystem.renderThreadTesselator();
 		BufferBuilder bufferBuilder = tessellator.getBuffer();
 		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 		bufferBuilder.vertex(0, h, 0).texture(0f, 0f).color(255, 255, 255, 255).next();

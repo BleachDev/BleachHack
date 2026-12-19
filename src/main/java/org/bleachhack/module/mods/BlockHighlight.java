@@ -21,10 +21,10 @@ import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.renderer.LightmapTextureManager;
+import net.minecraft.client.renderer.OverlayTexture;
+import net.minecraft.client.renderer.RenderLayers;
+import net.minecraft.client.renderer.block.entity.BlockEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;

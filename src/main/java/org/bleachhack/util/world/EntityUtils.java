@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util.world;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.AmbientEntity;
@@ -42,15 +42,15 @@ public class EntityUtils {
 
 	public static boolean isOtherServerPlayer(Entity e) {
 		return e instanceof PlayerEntity
-				&& e != MinecraftClient.getInstance().player
+				&& e != Minecraft.getInstance().player
 				&& !(e instanceof PlayerCopyEntity);
 	}
 
 	public static boolean isAttackable(Entity e, boolean ignoreFriends) {
 		return (e instanceof LivingEntity || e instanceof ShulkerBulletEntity || e instanceof AbstractFireballEntity)
 				&& e.isAlive()
-				&& e != MinecraftClient.getInstance().player
-				&& !e.isConnectedThroughVehicle(MinecraftClient.getInstance().player)
+				&& e != Minecraft.getInstance().player
+				&& !e.isConnectedThroughVehicle(Minecraft.getInstance().player)
 				&& !(e instanceof PlayerCopyEntity)
 				&& (!ignoreFriends || !BleachHack.friendMang.has(e));
 	}

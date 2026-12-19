@@ -1,7 +1,7 @@
 package org.bleachhack.util.shader;
 
 import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.renderer.VertexFormats;
 import net.minecraft.util.Identifier;
 
 import java.io.IOException;

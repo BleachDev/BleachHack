@@ -6,7 +6,7 @@ import org.bleachhack.gui.window.widget.WindowTextFieldWidget;
 import org.bleachhack.gui.window.widget.WindowWidget;
 import org.bleachhack.setting.SettingDataHandlers;
 
-import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.components.EditBox;
 
 public class OptionString extends Option<String> {
 
@@ -42,7 +42,7 @@ public class OptionString extends Option<String> {
 			}
 
 		}.withRenderEvent((w, ms, wx, wy) -> {
-			TextFieldWidget textField = ((WindowTextFieldWidget) w).textField;
+			EditBox textField = ((WindowTextFieldWidget) w).textField;
 			if (!textField.getText().equals(getRealValue()))
 				textField.setText(getRealValue());
 

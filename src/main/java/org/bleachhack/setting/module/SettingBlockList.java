@@ -12,17 +12,17 @@ import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.registry.Registries;
 import org.bleachhack.setting.SettingDataHandlers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.block.Block;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Items;
+import net.minecraft.network.chat.Component;
 
 public class SettingBlockList extends SettingList<Block> {
 
@@ -41,7 +41,7 @@ public class SettingBlockList extends SettingList<Block> {
 	}
 
 	@Override
-	public void renderItem(MinecraftClient mc, DrawContext drawContext, Block item, int x, int y, int w, int h) {
+	public void renderItem(Minecraft mc, GuiGraphics drawContext, Block item, int x, int y, int w, int h) {
 		if (item == null || item.asItem() == Items.AIR) {
 			super.renderItem(mc, drawContext, item, x, y, w, h);
 		} else {
@@ -60,7 +60,7 @@ public class SettingBlockList extends SettingList<Block> {
 	}
 
 	@Override
-	public Text getName(Block item) {
+	public Component getName(Block item) {
 		return item.getName();
 	}
 }

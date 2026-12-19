@@ -17,8 +17,8 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.InventoryUtils;
 
 import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.item.FoodComponent;
-import net.minecraft.item.FoodComponents;
+import net.minecraft.world.item.FoodComponent;
+import net.minecraft.world.item.FoodComponents;
 import net.minecraft.util.Hand;
 
 public class AutoEat extends Module {

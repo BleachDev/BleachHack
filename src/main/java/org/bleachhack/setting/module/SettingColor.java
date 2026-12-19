@@ -8,18 +8,18 @@
  */
 package org.bleachhack.setting.module;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import org.bleachhack.gui.clickgui.window.ModuleWindow;
 import org.bleachhack.gui.window.Window;
 import org.bleachhack.setting.SettingDataHandlers;
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.Tesselator;
+import net.minecraft.client.renderer.VertexFormat;
+import net.minecraft.client.renderer.VertexFormats;
 
 public class SettingColor extends ModuleSetting<float[]> {
 
@@ -27,7 +27,7 @@ public class SettingColor extends ModuleSetting<float[]> {
 		super(text, rgbToHsv(r, g, b), float[]::clone, SettingDataHandlers.FLOAT_ARRAY);
 	}
 
-	public void render(ModuleWindow window, DrawContext drawContext, int x, int y, int len) {
+	public void render(ModuleWindow window, GuiGraphics drawContext, int x, int y, int len) {
 		int sx = x + 3;
 		int sy = y + 2;
 		int ex = x + len - 18;
@@ -45,8 +45,8 @@ public class SettingColor extends ModuleSetting<float[]> {
 		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
 
 		// Color square
-		Tessellator tessellator = Tessellator.getInstance();
-		BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
+		Tesselator tessellator = Tesselator.getInstance();
+		BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
 		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 		bufferBuilder.vertex(ex, sy, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
 		bufferBuilder.vertex(sx, sy, 0).color(255, 255, 255, 255).next();
@@ -79,7 +79,7 @@ public class SettingColor extends ModuleSetting<float[]> {
 
 		drawContext.getMatrices().push();
 		drawContext.getMatrices().scale(0.75f, 0.75f, 1f);
-		drawContext.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
+		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
 		drawContext.getMatrices().pop();
 
 		// Hue bar

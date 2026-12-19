@@ -14,8 +14,8 @@ import org.bleachhack.util.InventoryUtils;
 
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.Hand;
 
 public class AutoFish extends Module {

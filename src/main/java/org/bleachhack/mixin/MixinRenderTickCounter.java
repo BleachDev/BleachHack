@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.renderer.RenderTickCounter;
 
 @Mixin(RenderTickCounter.class)
 public class MixinRenderTickCounter {

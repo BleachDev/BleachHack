@@ -31,13 +31,13 @@ import net.minecraft.entity.projectile.ShulkerBulletEntity;
 
 import com.google.common.collect.Streams;
 
-import net.minecraft.client.render.debug.DebugRenderer;
+import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 
 public class Killaura extends Module {
@@ -129,7 +129,7 @@ public class Killaura extends Module {
 				float yaw = (float) Math.toDegrees(Math.atan2(diffZ, diffX)) - 90F;
 				float pitch = (float) -Math.toDegrees(Math.atan2(diffY, diffXZ));
 
-				return Math.abs(MathHelper.wrapDegrees(yaw - mc.player.getYaw())) + Math.abs(MathHelper.wrapDegrees(pitch - mc.player.getPitch()));
+				return Math.abs(Mth.wrapDegrees(yaw - mc.player.getYaw())) + Math.abs(Mth.wrapDegrees(pitch - mc.player.getPitch()));
 			});
 		} else {
 			comparator = Comparator.comparing(mc.player::distanceTo);

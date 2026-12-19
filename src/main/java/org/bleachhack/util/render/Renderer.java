@@ -9,8 +9,8 @@
 package org.bleachhack.util.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.*;
@@ -57,7 +57,7 @@ public class Renderer {
 
 		MatrixStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
 
 		// Fill
@@ -85,7 +85,7 @@ public class Renderer {
 
 		MatrixStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
 
 		// Outline
@@ -114,7 +114,7 @@ public class Renderer {
 
 		MatrixStack matrices = matrixFrom(x1, y1, z1);
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
 
 		// Fill
@@ -142,7 +142,7 @@ public class Renderer {
 
 		MatrixStack matrices = matrixFrom(x1, y1, z1);
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
 
 		int[] colors = color.getAllColors();
@@ -174,7 +174,7 @@ public class Renderer {
 
 		MatrixStack matrices = matrixFrom(x1, y1, z1);
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
 
 		// Line
@@ -197,7 +197,7 @@ public class Renderer {
 	public static MatrixStack matrixFrom(double x, double y, double z) {
 		MatrixStack matrices = new MatrixStack();
 
-		Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+		Camera camera = Minecraft.getInstance().gameRenderer.getCamera();
 		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
 
@@ -207,15 +207,15 @@ public class Renderer {
 	}
 
 	public static Vec3d getInterpolationOffset(Entity e) {
-		if (MinecraftClient.getInstance().isPaused()) {
+		if (Minecraft.getInstance().isPaused()) {
 			return Vec3d.ZERO;
 		}
 
-		double tickDelta = MinecraftClient.getInstance().getTickDelta();
+		double tickDelta = Minecraft.getInstance().getTickDelta();
 		return new Vec3d(
-				e.getX() - MathHelper.lerp(tickDelta, e.lastRenderX, e.getX()),
-				e.getY() - MathHelper.lerp(tickDelta, e.lastRenderY, e.getY()),
-				e.getZ() - MathHelper.lerp(tickDelta, e.lastRenderZ, e.getZ()));
+				e.getX() - Mth.lerp(tickDelta, e.lastRenderX, e.getX()),
+				e.getY() - Mth.lerp(tickDelta, e.lastRenderY, e.getY()),
+				e.getZ() - Mth.lerp(tickDelta, e.lastRenderZ, e.getZ()));
 	}
 
 	public static void setup() {

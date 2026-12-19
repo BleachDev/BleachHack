@@ -8,12 +8,12 @@
  */
 package org.bleachhack.util;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,7 +47,7 @@ public class ItemContentUtils {
 				if (item.getItem() == Items.WRITABLE_BOOK) {
 					pages.add(nbt2.getString(i));
 				} else {
-					Text text = Text.of(nbt2.getString(i));
+					Component text = Component.of(nbt2.getString(i));
 
 					pages.add(text != null ? text.getString() : nbt2.getString(i));
 				}
@@ -61,7 +61,7 @@ public class ItemContentUtils {
 			List<String> pageBuffer = new ArrayList<>();
 
 			for (char c : s.toCharArray()) {
-				if (MinecraftClient.getInstance().textRenderer.getWidth(buffer) > 114 || buffer.endsWith("\n")) {
+				if (Minecraft.getInstance().textRenderer.getWidth(buffer) > 114 || buffer.endsWith("\n")) {
 					pageBuffer.add(buffer.replace("\n", ""));
 					buffer = "";
 				}

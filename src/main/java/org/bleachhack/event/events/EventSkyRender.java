@@ -8,7 +8,7 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.render.DimensionEffects;
+import net.minecraft.client.renderer.DimensionEffects;
 import net.minecraft.util.math.Vec3d;
 import org.bleachhack.event.Event;
 

@@ -2,7 +2,7 @@ package org.bleachhack.util.world;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.*;
 import net.minecraft.util.math.BlockPos;
@@ -61,7 +61,7 @@ public class ChunkProcessor {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (MinecraftClient.getInstance().world == null)
+		if (Minecraft.getInstance().world == null)
 			return;
 		
 		if (updateBlockConsumer != null && event.getPacket() instanceof BlockUpdateS2CPacket) {
@@ -85,7 +85,7 @@ public class ChunkProcessor {
 			ChunkDataS2CPacket packet = (ChunkDataS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.getChunkX(), packet.getChunkZ());
-			WorldChunk chunk = new WorldChunk(MinecraftClient.getInstance().world, cp);
+			WorldChunk chunk = new WorldChunk(Minecraft.getInstance().world, cp);
 			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new NbtCompound(), packet.getChunkData().getBlockEntities(packet.getChunkX(), packet.getChunkZ()));
 
 			executor.execute(() -> loadChunkConsumer.accept(cp, chunk));
@@ -93,7 +93,7 @@ public class ChunkProcessor {
 			UnloadChunkS2CPacket packet = (UnloadChunkS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.pos().x, packet.pos().z);
-			WorldChunk chunk = MinecraftClient.getInstance().world.getChunk(cp.x, cp.z);
+			WorldChunk chunk = Minecraft.getInstance().world.getChunk(cp.x, cp.z);
 
 			executor.execute(() -> unloadChunkConsumer.accept(cp, chunk));
 		}

@@ -8,15 +8,15 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.util.math.MatrixStack;
 import org.bleachhack.event.Event;
 
 public class EventRenderScreenBackground extends Event {
 	
-	public DrawContext context;
+	public GuiGraphics context;
 
-	public EventRenderScreenBackground(DrawContext context) {
+	public EventRenderScreenBackground(GuiGraphics context) {
 		this.context = context;
 	}
 

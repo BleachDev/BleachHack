@@ -9,20 +9,20 @@
 package org.bleachhack.util.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.*;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.math.RotationAxis;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.joml.Vector3f;
 
 public class WorldRenderer {
 
-	private static final MinecraftClient mc = MinecraftClient.getInstance();
+	private static final Minecraft mc = Minecraft.getInstance();
 
 	// A Pointer to RenderSystem.shaderLightDirections
 	private static final Vector3f[] shaderLight;
@@ -36,12 +36,12 @@ public class WorldRenderer {
 	}
 
 	/** Draws text in the world. **/
-	public static void drawText(Text text, double x, double y, double z, double scale, boolean shadow) {
+	public static void drawText(Component text, double x, double y, double z, double scale, boolean shadow) {
 		drawText(text, x, y, z, 0, 0, scale, shadow);
 	}
 
 	/** Draws text in the world. **/
-	public static void drawText(Text text, double x, double y, double z, double offX, double offY, double scale, boolean fill) {
+	public static void drawText(Component text, double x, double y, double z, double offX, double offY, double scale, boolean fill) {
 		MatrixStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getCamera();
@@ -56,21 +56,21 @@ public class WorldRenderer {
 
 		int halfWidth = mc.textRenderer.getWidth(text) / 2;
 
-		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
+		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 
 		if (fill) {
-			int opacity = (int) (MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
-			mc.textRenderer.draw(text, -halfWidth, 0f, 553648127, false, matrices.peek().getPositionMatrix(), immediate, TextRenderer.TextLayerType.NORMAL, opacity, 0xf000f0);
+			int opacity = (int) (Minecraft.getInstance().options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
+			mc.textRenderer.draw(text, -halfWidth, 0f, 553648127, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, opacity, 0xf000f0);
 			immediate.draw();
 		} else {
 			matrices.push();
 			matrices.translate(1, 1, 0);
-			mc.textRenderer.draw(text.copy(), -halfWidth, 0f, 0x202020, false, matrices.peek().getPositionMatrix(), immediate, TextRenderer.TextLayerType.NORMAL, 0, 0xf000f0);
+			mc.textRenderer.draw(text.copy(), -halfWidth, 0f, 0x202020, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 			immediate.draw();
 			matrices.pop();
 		}
 
-		mc.textRenderer.draw(text, -halfWidth, 0f, -1, false, matrices.peek().getPositionMatrix(), immediate, TextRenderer.TextLayerType.NORMAL, 0, 0xf000f0);
+		mc.textRenderer.draw(text, -halfWidth, 0f, -1, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 		immediate.draw();
 
 		RenderSystem.disableBlend();

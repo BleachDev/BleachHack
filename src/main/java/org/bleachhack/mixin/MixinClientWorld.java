@@ -8,8 +8,8 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.DimensionEffects;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.DimensionEffects;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
 import org.bleachhack.BleachHack;
@@ -66,7 +66,7 @@ public class MixinClientWorld {
 
 	@Overwrite
 	public DimensionEffects getDimensionEffects() {
-		if (MinecraftClient.getInstance().world == null) {
+		if (Minecraft.getInstance().world == null) {
 			return dimensionEffects;
 		}
 

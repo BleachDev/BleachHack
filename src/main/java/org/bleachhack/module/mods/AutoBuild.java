@@ -29,7 +29,7 @@ import org.bleachhack.util.operation.RemoveOperation;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
 
-import net.minecraft.item.Items;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;

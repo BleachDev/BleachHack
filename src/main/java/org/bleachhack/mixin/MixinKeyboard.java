@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.Keyboard;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 
 @Mixin(Keyboard.class)
 public class MixinKeyboard {
@@ -43,12 +43,12 @@ public class MixinKeyboard {
 		}
 	}
 
-	@Inject(method = "onKey", at = @At(value = "INVOKE", target = "net/minecraft/client/util/InputUtil.isKeyPressed(JI)Z", ordinal = 2), cancellable = true)
+	@Inject(method = "onKey", at = @At(value = "INVOKE", target = "net/minecraft/client/util/InputConstants.isKeyPressed(JI)Z", ordinal = 2), cancellable = true)
 	private void onKeyEvent_1(long windowPointer, int key, int scanCode, int action, int modifiers, CallbackInfo callbackInfo) {
 		if (action == 2) action = 1;
 
 		if (Option.CHAT_QUICK_PREFIX.getValue() && Command.getPrefix().length() == 1 && key == Command.getPrefix().charAt(0)) {
-			MinecraftClient.getInstance().setScreen(new ChatScreen(Command.getPrefix()));
+			Minecraft.getInstance().setScreen(new ChatScreen(Command.getPrefix()));
 		}
 
 		ModuleManager.handleKey(key);

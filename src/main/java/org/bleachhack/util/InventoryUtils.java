@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Hand;
@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 
 public class InventoryUtils {
 	
-	private static final MinecraftClient mc = MinecraftClient.getInstance();
+	private static final Minecraft mc = Minecraft.getInstance();
 
 	/** Returns the slot with the <b>lowest</b> comparator value **/
 	public static int getSlot(boolean offhand, boolean reverse, Comparator<Integer> comparator) {

@@ -8,7 +8,7 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.renderer.VertexConsumer;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.util.math.BlockPos;
 import org.bleachhack.event.Event;

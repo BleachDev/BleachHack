@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util.world;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 
@@ -19,7 +19,7 @@ public class PlayerCopyEntity extends OtherClientPlayerEntity {
 	private boolean ghost;
 
 	public PlayerCopyEntity() {
-		this(MinecraftClient.getInstance().player);
+		this(Minecraft.getInstance().player);
 	}
 
 	public PlayerCopyEntity(PlayerEntity player) {
@@ -27,7 +27,7 @@ public class PlayerCopyEntity extends OtherClientPlayerEntity {
 	}
 
 	public PlayerCopyEntity(PlayerEntity player, double x, double y, double z) {
-		super(MinecraftClient.getInstance().world, player.getGameProfile());
+		super(Minecraft.getInstance().world, player.getGameProfile());
 
 		copyFrom(player);
 
@@ -40,11 +40,11 @@ public class PlayerCopyEntity extends OtherClientPlayerEntity {
 
 	public void spawn() {
 		unsetRemoved();
-		MinecraftClient.getInstance().world.addEntity(this);
+		Minecraft.getInstance().world.addEntity(this);
 	}
 
 	public void despawn() {
-		MinecraftClient.getInstance().world.removeEntity(this.getId(), RemovalReason.DISCARDED);
+		Minecraft.getInstance().world.removeEntity(this.getId(), RemovalReason.DISCARDED);
 	}
 
 	public void setGhost(boolean ghost) {

@@ -27,8 +27,8 @@ import org.bleachhack.util.world.WorldUtils;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.LavaFluid;
 import net.minecraft.fluid.WaterFluid;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.util.math.BlockPos;
 
 public class LiquidFiller extends Module {

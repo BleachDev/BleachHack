@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockRenderView;
@@ -25,7 +25,7 @@ public class MixinBiomeColors {
 
 	@Inject(method = "getColor(Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/biome/ColorResolver;)I", at = @At("RETURN"), cancellable = true)
 	private static void getColor(BlockRenderView world, BlockPos pos, ColorResolver resolver, CallbackInfoReturnable<Integer> callback) {
-		if (MinecraftClient.getInstance().world != null) {
+		if (Minecraft.getInstance().world != null) {
 			EventBiomeColor event = 
 					resolver == BiomeColors.FOLIAGE_COLOR ? new EventBiomeColor.Foilage(world, pos, callback.getReturnValueI()) :
 						resolver == BiomeColors.GRASS_COLOR ? new EventBiomeColor.Grass(world, pos, callback.getReturnValueI()) :

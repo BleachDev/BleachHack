@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util.world;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -19,13 +19,13 @@ import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.entity.projectile.thrown.ThrownEntity;
-import net.minecraft.item.*;
+import net.minecraft.world.item.*;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import org.apache.commons.lang3.tuple.Triple;
@@ -35,7 +35,7 @@ import java.util.List;
 
 public class ProjectileSimulator {
 
-	private static MinecraftClient mc = MinecraftClient.getInstance();
+	private static Minecraft mc = Minecraft.getInstance();
 
 	public static Entity summonProjectile(PlayerEntity thrower, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
 		ItemStack hand = (isThrowable(thrower.getInventory().getMainHandStack().getItem(), allowThrowables, allowXp, allowPotions)
@@ -90,15 +90,15 @@ public class ProjectileSimulator {
 	}
 
 	private static void initProjectile(Entity e, Entity thrower, float addPitch, float strength) {
-		float velX = -MathHelper.sin(thrower.getYaw() * 0.017453292F) * MathHelper.cos(thrower.getPitch() * 0.017453292F);
-		float velY = -MathHelper.sin((thrower.getPitch() + addPitch) * 0.017453292F);
-		float velZ = MathHelper.cos(thrower.getYaw() * 0.017453292F) * MathHelper.cos(thrower.getPitch() * 0.017453292F);
+		float velX = -Mth.sin(thrower.getYaw() * 0.017453292F) * Mth.cos(thrower.getPitch() * 0.017453292F);
+		float velY = -Mth.sin((thrower.getPitch() + addPitch) * 0.017453292F);
+		float velZ = Mth.cos(thrower.getYaw() * 0.017453292F) * Mth.cos(thrower.getPitch() * 0.017453292F);
 
 		Vec3d velVec = new Vec3d(velX, velY, velZ).normalize().multiply(strength);
 		e.setVelocity(velVec);
-		float float_3 = MathHelper.sqrt((float) velVec.horizontalLengthSquared());
-		e.setYaw((float) (MathHelper.atan2(velVec.x, velVec.z) * 57.2957763671875));
-		e.setPitch((float) (MathHelper.atan2(velVec.y, float_3) * 57.2957763671875));
+		float float_3 = Mth.sqrt((float) velVec.horizontalLengthSquared());
+		e.setYaw((float) (Mth.atan2(velVec.x, velVec.z) * 57.2957763671875));
+		e.setPitch((float) (Mth.atan2(velVec.y, float_3) * 57.2957763671875));
 		e.prevYaw = e.getYaw();
 		e.prevPitch = e.getPitch();
 
@@ -129,7 +129,7 @@ public class ProjectileSimulator {
 			}
 
 			float prevPitch = spoofE.pitch;
-			spoofE.pitch = MathHelper.lerp(0.2F, spoofE.prevPitch, spoofE.pitch);
+			spoofE.pitch = Mth.lerp(0.2F, spoofE.prevPitch, spoofE.pitch);
 			spoofE.prevPitch = prevPitch;
 
 			double gravity = e instanceof PotionEntity ? 0.05

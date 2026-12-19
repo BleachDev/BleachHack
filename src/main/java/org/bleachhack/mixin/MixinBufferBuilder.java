@@ -1,8 +1,8 @@
 package org.bleachhack.mixin;
 
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferVertexConsumer;
-import net.minecraft.client.render.FixedColorVertexConsumer;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.BufferVertexConsumer;
+import net.minecraft.client.renderer.FixedColorVertexConsumer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;

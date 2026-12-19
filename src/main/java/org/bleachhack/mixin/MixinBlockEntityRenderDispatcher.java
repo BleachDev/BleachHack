@@ -18,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.renderer.VertexConsumerProvider;
+import net.minecraft.client.renderer.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.block.entity.BlockEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 
 @Mixin(BlockEntityRenderDispatcher.class)

@@ -8,18 +8,18 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import org.bleachhack.event.Event;
 
 public class EventRenderInGameHud extends Event {
 
-	private DrawContext context;
+	private GuiGraphics context;
 
-	public EventRenderInGameHud(DrawContext context) {
+	public EventRenderInGameHud(GuiGraphics context) {
 		this.context = context;
 	}
 
-	public DrawContext getContext() {
+	public GuiGraphics getContext() {
 		return context;
 	}
 }

@@ -8,15 +8,15 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.screen.ingame.BeaconScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screens.ingame.BeaconScreen;
+import net.minecraft.client.gui.screens.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.BeaconScreenHandler;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,18 +28,18 @@ public abstract class MixinBeaconScreen extends HandledScreen<BeaconScreenHandle
 
 	@Unique private boolean unlocked = false;
 
-	private MixinBeaconScreen(BeaconScreenHandler handler, PlayerInventory inventory, Text title) {
+	private MixinBeaconScreen(BeaconScreenHandler handler, PlayerInventory inventory, Component title) {
 		super(handler, inventory, title);
 	}
 
 	@Inject(method = "init", at = @At("RETURN"))
 	private void init(CallbackInfo callback) {
-		addDrawableChild(ButtonWidget.builder(Text.literal("Unlock"), button -> unlocked = true)
+		addDrawableChild(ButtonWidget.builder(Component.literal("Unlock"), button -> unlocked = true)
 				.position((width - backgroundWidth) / 2 + 2, (height - backgroundHeight) / 2 - 15).size(46, 14).build());
 	}
 
 	@Inject(method = "render", at = @At("HEAD"))
-	private void render(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	private void render(GuiGraphics context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
 		if (unlocked) {
 			for (Drawable b: ((AccessorScreen) this).getDrawables()) {
 				if (b instanceof ClickableWidget) {

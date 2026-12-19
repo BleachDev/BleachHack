@@ -20,22 +20,22 @@ import org.bleachhack.util.world.WorldUtils;
 import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.AnvilScreen;
-import net.minecraft.client.gui.screen.ingame.BookEditScreen;
-import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
-import net.minecraft.client.gui.screen.ingame.JigsawBlockScreen;
-import net.minecraft.client.gui.screen.ingame.SignEditScreen;
-import net.minecraft.client.gui.screen.ingame.StructureBlockScreen;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.ingame.AnvilScreen;
+import net.minecraft.client.gui.screens.ingame.BookEditScreen;
+import net.minecraft.client.gui.screens.ingame.CreativeInventoryScreen;
+import net.minecraft.client.gui.screens.ingame.JigsawBlockScreen;
+import net.minecraft.client.gui.screens.ingame.SignEditScreen;
+import net.minecraft.client.gui.screens.ingame.StructureBlockScreen;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 
 public class NoSlow extends Module {
@@ -113,13 +113,13 @@ public class NoSlow extends Module {
 
 			for (KeyBinding k : new KeyBinding[] { mc.options.forwardKey, mc.options.backKey,
 					mc.options.leftKey, mc.options.rightKey, mc.options.jumpKey, mc.options.sprintKey }) {
-				k.setPressed(InputUtil.isKeyPressed(mc.getWindow().getHandle(),
-						InputUtil.fromTranslationKey(k.getBoundKeyTranslationKey()).getCode()));
+				k.setPressed(InputConstants.isKeyPressed(mc.getWindow().getHandle(),
+						InputConstants.fromTranslationKey(k.getBoundKeyTranslationKey()).getCode()));
 			}
 
 			if (getSetting(6).asToggle().asToggle().getChild(0).asToggle().getState()) {
-				mc.options.sneakKey.setPressed(InputUtil.isKeyPressed(mc.getWindow().getHandle(),
-						InputUtil.fromTranslationKey(mc.options.sneakKey.getBoundKeyTranslationKey()).getCode()));
+				mc.options.sneakKey.setPressed(InputConstants.isKeyPressed(mc.getWindow().getHandle(),
+						InputConstants.fromTranslationKey(mc.options.sneakKey.getBoundKeyTranslationKey()).getCode()));
 			}
 
 
@@ -142,13 +142,13 @@ public class NoSlow extends Module {
 			float amount = (System.currentTimeMillis() - lastTime) / 10f;
 			lastTime = System.currentTimeMillis();
 
-			if (InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_LEFT))
+			if (InputConstants.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_LEFT))
 				yaw -= amount;
-			if (InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT))
+			if (InputConstants.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT))
 				yaw += amount;
-			if (InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_UP))
+			if (InputConstants.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_UP))
 				pitch -= amount;
-			if (InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_DOWN))
+			if (InputConstants.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_DOWN))
 				pitch += amount;
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(1).asToggle().getState()) {
@@ -169,7 +169,7 @@ public class NoSlow extends Module {
 			mc.player.setYaw(mc.player.getYaw() + yaw);
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(0).asToggle().getState()) {
-				mc.player.setPitch(MathHelper.clamp(mc.player.getPitch() + pitch, -90f, 90f));
+				mc.player.setPitch(Mth.clamp(mc.player.getPitch() + pitch, -90f, 90f));
 			} else {
 				mc.player.setPitch(mc.player.getPitch() + pitch);
 			}

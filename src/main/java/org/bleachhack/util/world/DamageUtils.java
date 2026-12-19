@@ -8,23 +8,23 @@
  */
 package org.bleachhack.util.world;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.explosion.Explosion;
 
 public class DamageUtils {
 
-	private static final MinecraftClient mc = MinecraftClient.getInstance();
+	private static final Minecraft mc = Minecraft.getInstance();
 
 	public static float getItemAttackDamage(ItemStack stack) {
 		float damage = 1f
@@ -100,12 +100,12 @@ public class DamageUtils {
 
 		double maxDist = power * 2;
 		if (!mc.world.getOtherEntities(null, new Box(
-				MathHelper.floor(explosionPos.x - maxDist - 1.0),
-				MathHelper.floor(explosionPos.y - maxDist - 1.0),
-				MathHelper.floor(explosionPos.z - maxDist - 1.0),
-				MathHelper.floor(explosionPos.x + maxDist + 1.0),
-				MathHelper.floor(explosionPos.y + maxDist + 1.0),
-				MathHelper.floor(explosionPos.z + maxDist + 1.0))).contains(target)) {
+				Mth.floor(explosionPos.x - maxDist - 1.0),
+				Mth.floor(explosionPos.y - maxDist - 1.0),
+				Mth.floor(explosionPos.z - maxDist - 1.0),
+				Mth.floor(explosionPos.x + maxDist + 1.0),
+				Mth.floor(explosionPos.y + maxDist + 1.0),
+				Mth.floor(explosionPos.z + maxDist + 1.0))).contains(target)) {
 			return 0f;
 		}
 

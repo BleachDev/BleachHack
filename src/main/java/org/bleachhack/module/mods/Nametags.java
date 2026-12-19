@@ -27,10 +27,10 @@ import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.*;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import org.apache.commons.lang3.StringUtils;
@@ -168,7 +168,7 @@ public class Nametags extends Module {
 			if (entity instanceof PlayerEntity && getSetting(1).asToggle().getState()) {
 				double scale = Math.max(getSetting(1).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
 
-				List<Text> lines = getPlayerLines((PlayerEntity) entity);
+				List<Component> lines = getPlayerLines((PlayerEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
 
 				if (getSetting(1).asToggle().getChild(1).asToggle().getState()) {
@@ -177,7 +177,7 @@ public class Nametags extends Module {
 			} else if (EntityUtils.isAnimal(entity) && getSetting(2).asToggle().getState()) {
 				double scale = Math.max(getSetting(2).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
 
-				List<Text> lines = getAnimalLines((LivingEntity) entity);
+				List<Component> lines = getAnimalLines((LivingEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
 
 				if (getSetting(2).asToggle().getChild(1).asToggle().getState() && entity instanceof FoxEntity) {
@@ -186,7 +186,7 @@ public class Nametags extends Module {
 			} else if (entity instanceof Monster && getSetting(3).asToggle().getState()) {
 				double scale = Math.max(getSetting(3).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
 
-				List<Text> lines = getMobLines((LivingEntity) entity);
+				List<Component> lines = getMobLines((LivingEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
 
 				if (getSetting(3).asToggle().getChild(1).asToggle().getState()) {
@@ -195,7 +195,7 @@ public class Nametags extends Module {
 			} else if (entity instanceof ItemEntity && getSetting(4).asToggle().getState()) {
 				double scale = Math.max(getSetting(4).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
 
-				List<Text> lines = getItemLines((ItemEntity) entity);
+				List<Component> lines = getItemLines((ItemEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
 			} else if (entity instanceof ArmorStandEntity && getSetting(5).asToggle().getState()) {
 				double scale = Math.max(getSetting(5).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
@@ -205,10 +205,10 @@ public class Nametags extends Module {
 		}
 	}
 
-	private void drawLines(double x, double y, double z, double scale, List<Text> lines) {
+	private void drawLines(double x, double y, double z, double scale, List<Component> lines) {
 		double offset = lines.size() * 0.25 * scale;
 
-		for (Text t: lines) {
+		for (Component t: lines) {
 			WorldRenderer.drawText(t, x, y + offset, z, scale, true);
 			offset -= 0.25 * scale;
 		}
@@ -229,7 +229,7 @@ public class Nametags extends Module {
 		WorldRenderer.drawGuiItem(x, y, z, offX * scale, offY * scale, scale, item);
 
 		double w = mc.textRenderer.getWidth("x" + item.getCount()) / 52d;
-		WorldRenderer.drawText(Text.literal("x" + item.getCount()),
+		WorldRenderer.drawText(Component.literal("x" + item.getCount()),
 				x, y, z, (offX - w) * scale, (offY - 0.07) * scale, scale * 1.75, false);
 
 		int c = 0;
@@ -243,7 +243,7 @@ public class Nametags extends Module {
 
 			String subText = text.substring(0, Math.min(text.length(), 2)) + m.getValue();
 
-			WorldRenderer.drawText(Text.literal(subText).styled(s -> s.withColor(TextColor.fromRgb(m.getKey().isCursed() ? 0xff5050 : 0xffb0e0))),
+			WorldRenderer.drawText(Component.literal(subText).styled(s -> s.withColor(TextColor.fromRgb(m.getKey().isCursed() ? 0xff5050 : 0xffb0e0))),
 					x, y, z, (offX + 0.02) * scale, (offY + 0.75 - c * 0.34) * scale, scale * 1.4, false);
 			c--;
 		}
@@ -255,14 +255,14 @@ public class Nametags extends Module {
 		return list;
 	}
 
-	public List<Text> getPlayerLines(PlayerEntity player) {
-		List<Text> lines = new ArrayList<>();
-		List<Text> mainText = new ArrayList<>();
+	public List<Component> getPlayerLines(PlayerEntity player) {
+		List<Component> lines = new ArrayList<>();
+		List<Component> mainText = new ArrayList<>();
 
 		PlayerListEntry playerEntry = mc.player.networkHandler.getPlayerListEntry(player.getGameProfile().getId());
 
 		if (getSetting(1).asToggle().getChild(4).asToggle().getState() && playerEntry != null) { // Ping
-			mainText.add(Text.literal(playerEntry.getLatency() + "ms").formatted(Formatting.GRAY));
+			mainText.add(Component.literal(playerEntry.getLatency() + "ms").formatted(Formatting.GRAY));
 		}
 
 		if (getSetting(1).asToggle().getChild(2).asToggle().getState()) { // Name
@@ -278,17 +278,17 @@ public class Nametags extends Module {
 		}
 
 		if (getSetting(1).asToggle().getChild(5).asToggle().getState() && playerEntry != null) { // GM
-			mainText.add(Text.literal("[" + playerEntry.getGameMode().toString().substring(0, playerEntry.getGameMode() == GameMode.SPECTATOR ? 2 : 1) + "]").formatted(Formatting.GOLD));
+			mainText.add(Component.literal("[" + playerEntry.getGameMode().toString().substring(0, playerEntry.getGameMode() == GameMode.SPECTATOR ? 2 : 1) + "]").formatted(Formatting.GOLD));
 		}
 
 		if (!mainText.isEmpty())
-			lines.add(Texts.join(mainText, Text.literal(" ")));
+			lines.add(Texts.join(mainText, Component.literal(" ")));
 
 		return lines;
 	}
 
-	public List<Text> getAnimalLines(LivingEntity animal) {
-		List<Text> lines = new ArrayList<>();
+	public List<Component> getAnimalLines(LivingEntity animal) {
+		List<Component> lines = new ArrayList<>();
 
 		if (animal instanceof AbstractHorseEntity || animal instanceof TameableEntity) {
 			boolean tame = animal instanceof AbstractHorseEntity
@@ -299,14 +299,14 @@ public class Nametags extends Module {
 
 			if (getSetting(2).asToggle().getChild(4).asToggle().getState() && !animal.isBaby()
 					&& (getSetting(2).asToggle().getChild(4).asToggle().getChild(0).asMode().getMode() != 1 || tame)) {
-				lines.add(0, Text.literal(tame ? "Tamed: Yes" : "Tamed: No").formatted(tame ? Formatting.GREEN : Formatting.RED));
+				lines.add(0, Component.literal(tame ? "Tamed: Yes" : "Tamed: No").formatted(tame ? Formatting.GREEN : Formatting.RED));
 			}
 
 			if (getSetting(2).asToggle().getChild(5).asToggle().getState() && ownerUUID != null) {
 				if (uuidCache.containsKey(ownerUUID)) {
-					lines.add(0, Text.literal("Owner: " + uuidCache.get(ownerUUID)).formatted(Formatting.GREEN));
+					lines.add(0, Component.literal("Owner: " + uuidCache.get(ownerUUID)).formatted(Formatting.GREEN));
 				} else if (failedUUIDs.contains(ownerUUID)) {
-					lines.add(0, Text.literal("Owner: " + Formatting.GRAY + "Invalid UUID!").formatted(Formatting.GREEN));
+					lines.add(0, Component.literal("Owner: " + Formatting.GRAY + "Invalid UUID!").formatted(Formatting.GREEN));
 				} else {
 					// Try to see if the owner is online on the server before calling the mojang api
 					Optional<GameProfile> owner = mc.player.networkHandler.getPlayerList().stream()
@@ -320,20 +320,20 @@ public class Nametags extends Module {
 						uuidQueue.add(ownerUUID);
 					}
 
-					lines.add(0, Text.literal("Owner: " + Formatting.GRAY + "Loading...").formatted(Formatting.GREEN));
+					lines.add(0, Component.literal("Owner: " + Formatting.GRAY + "Loading...").formatted(Formatting.GREEN));
 				}
 			}
 
 			if (getSetting(2).asToggle().getChild(6).asToggle().getState() && animal instanceof AbstractHorseEntity) {
 				AbstractHorseEntity he = (AbstractHorseEntity) animal;
 
-				lines.add(0, Text.literal(
+				lines.add(0, Component.literal(
 						CmdEntityStats.getSpeed(he) + " m/s" + Formatting.GRAY + " | " + Formatting.RESET + CmdEntityStats.getJumpHeight(he) + " Jump")
 						.formatted(Formatting.GREEN));
 			}
 		}
 		
-		List<Text> mainText = new ArrayList<>();
+		List<Component> mainText = new ArrayList<>();
 
 		if (getSetting(2).asToggle().getChild(2).asToggle().getState()) { // Name
 			mainText.add(((MutableText) animal.getName()).formatted(Formatting.GREEN));
@@ -348,14 +348,14 @@ public class Nametags extends Module {
 		}
 		
 		if (!mainText.isEmpty())
-			lines.add(Texts.join(mainText, Text.literal(" ")));
+			lines.add(Texts.join(mainText, Component.literal(" ")));
 
 		return lines;
 	}
 
-	public List<Text> getMobLines(LivingEntity mob) {
-		List<Text> lines = new ArrayList<>();
-		List<Text> mainText = new ArrayList<>();
+	public List<Component> getMobLines(LivingEntity mob) {
+		List<Component> lines = new ArrayList<>();
+		List<Component> mainText = new ArrayList<>();
 
 		if (getSetting(3).asToggle().getChild(2).asToggle().getState()) { // Name
 			mainText.add(((MutableText) mob.getName()).formatted(Formatting.DARK_PURPLE));
@@ -370,19 +370,19 @@ public class Nametags extends Module {
 		}
 
 		if (!mainText.isEmpty())
-			lines.add(Texts.join(mainText, Text.literal(" ")));
+			lines.add(Texts.join(mainText, Component.literal(" ")));
 
 		return lines;
 	}
 
-	public List<Text> getItemLines(ItemEntity item) {
-		List<Text> lines = new ArrayList<>();
+	public List<Component> getItemLines(ItemEntity item) {
+		List<Component> lines = new ArrayList<>();
 
 		if (!item.getName().getString().equals(item.getStack().getName().getString()) && getSetting(4).asToggle().getChild(1).asToggle().getState()) {
 			lines.add(
-					Text.literal("\"").formatted(Formatting.GOLD)
+					Component.literal("\"").formatted(Formatting.GOLD)
 					.append(((MutableText) item.getStack().getName()).formatted(Formatting.YELLOW))
-					.append(Text.literal("\"").formatted(Formatting.GOLD)));
+					.append(Component.literal("\"").formatted(Formatting.GOLD)));
 		}
 
 		lines.add(((MutableText) item.getName()).formatted(Formatting.GOLD).append(getSetting(4).asToggle().getChild(2).asToggle().getState() ? Formatting.YELLOW + " [x" + item.getStack().getCount() + "]" : ""));
@@ -390,13 +390,13 @@ public class Nametags extends Module {
 		return lines;
 	}
 
-	private Text getHealthText(LivingEntity e) {
+	private Component getHealthText(LivingEntity e) {
 		int totalHealth = (int) (e.getHealth() + e.getAbsorptionAmount());
 
 		if (getSetting(0).asMode().getMode() == 0) {
-			return Text.literal(Integer.toString(totalHealth)).styled(s -> s.withColor(getHealthColor(e)));
+			return Component.literal(Integer.toString(totalHealth)).styled(s -> s.withColor(getHealthColor(e)));
 		} else if (getSetting(0).asMode().getMode() == 1) {
-			return Text.literal(Integer.toString(totalHealth) + Formatting.GREEN + "/" + (int) e.getMaxHealth()).styled(s -> s.withColor(getHealthColor(e)));
+			return Component.literal(Integer.toString(totalHealth) + Formatting.GREEN + "/" + (int) e.getMaxHealth()).styled(s -> s.withColor(getHealthColor(e)));
 		} else if (getSetting(0).asMode().getMode() == 2) {
 			// Health bar
 			String health = "";
@@ -415,9 +415,9 @@ public class Nametags extends Module {
 				health += Formatting.YELLOW + " +" + (totalHealth - (int) e.getMaxHealth());
 			}
 
-			return Text.literal(health);
+			return Component.literal(health);
 		} else {
-			return Text.literal((int) (totalHealth / e.getMaxHealth() * 100) + "%").styled(s -> s.withColor(getHealthColor(e)));
+			return Component.literal((int) (totalHealth / e.getMaxHealth() * 100) + "%").styled(s -> s.withColor(getHealthColor(e)));
 		}
 	}
 
@@ -425,7 +425,7 @@ public class Nametags extends Module {
 		if (entity.getHealth() + entity.getAbsorptionAmount() > entity.getMaxHealth()) {
 			return Formatting.YELLOW.getColorValue();
 		} else {
-			return MathHelper.hsvToRgb((entity.getHealth() + entity.getAbsorptionAmount()) / (entity.getMaxHealth() * 3), 1f, 1f);
+			return Mth.hsvToRgb((entity.getHealth() + entity.getAbsorptionAmount()) / (entity.getMaxHealth() * 3), 1f, 1f);
 		}
 	}
 

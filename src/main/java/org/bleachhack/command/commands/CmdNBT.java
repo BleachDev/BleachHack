@@ -18,14 +18,14 @@ import org.bleachhack.util.BleachLogger;
 import org.bleachhack.util.io.BleachJsonHelper;
 
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
 
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -51,16 +51,16 @@ public class CmdNBT extends Command {
 			NbtCompound nbt = getNbt(args[1]);
 
 			if (nbt != null) {
-				Text textNbt = NbtHelper.toPrettyPrintedText(nbt);
+				Component textNbt = NbtHelper.toPrettyPrintedText(nbt);
 
-				Text copy = Text.literal("§e§l<COPY>")
+				Component copy = Component.literal("§e§l<COPY>")
 						.styled(s ->
 						s.withClickEvent(
 								new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, textNbt.getString()))
 						.withHoverEvent(
-								new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("Copy the nbt of this item to your clipboard"))));
+								new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Copy the nbt of this item to your clipboard"))));
 
-				BleachLogger.info(Text.literal("§6§lNBT: ").append(copy).append("§6\n" + textNbt));
+				BleachLogger.info(Component.literal("§6§lNBT: ").append(copy).append("§6\n" + textNbt));
 			}
 		} else if (args[0].equalsIgnoreCase("copy")) {
 			if (args.length != 2) {

@@ -29,8 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.mojang.authlib.GameProfile;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -46,7 +46,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 	@Shadow private float mountJumpStrength;
 
 	@Shadow private ClientPlayNetworkHandler networkHandler;
-	@Shadow private MinecraftClient client;
+	@Shadow private Minecraft client;
 
 	private MixinClientPlayerEntity(ClientWorld world, GameProfile profile) {
 		super(world, profile);
@@ -105,9 +105,9 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 		}
 	}
 
-	@Redirect(method = "updateNausea", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/MinecraftClient;setScreen(Lnet/minecraft/client/gui/screen/Screen;)V", ordinal = 0),
+	@Redirect(method = "updateNausea", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screen/Screen;)V", ordinal = 0),
 			require = 0 /* TODO: inertia compatibility */)
-	private void updateNausea_setScreen(MinecraftClient client, Screen screen) {
+	private void updateNausea_setScreen(Minecraft client, Screen screen) {
 		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
 				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
 			client.setScreen(screen);

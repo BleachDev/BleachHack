@@ -9,9 +9,9 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.block.*;
-import net.minecraft.item.HoeItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Hand;
@@ -75,7 +75,7 @@ public class AutoFarm extends Module {
 		mossMap.entrySet().removeIf(e -> e.setValue(e.getValue() - 1) == 0);
 
 		double range = getSetting(0).asSlider().getValue();
-		int ceilRange = MathHelper.ceil(range);
+		int ceilRange = Mth.ceil(range);
 		SettingToggle tillSetting = getSetting(1).asToggle();
 		SettingToggle harvestSetting = getSetting(2).asToggle();
 		SettingToggle plantSetting = getSetting(3).asToggle();

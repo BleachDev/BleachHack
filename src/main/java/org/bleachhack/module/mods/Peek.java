@@ -11,7 +11,7 @@ package org.bleachhack.module.mods;
 import java.util.Arrays;
 import java.util.List;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphics;
 import org.bleachhack.event.events.EventRenderTooltip;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -30,25 +30,25 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.client.gui.screen.ingame.BookScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screens.ingame.BookScreen;
+import net.minecraft.client.gui.screens.ingame.HandledScreen;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.map.MapState;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.BufferRenderer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderLayer;
+import net.minecraft.client.renderer.Tesselator;
+import net.minecraft.client.renderer.VertexConsumer;
+import net.minecraft.client.renderer.VertexConsumerProvider;
+import net.minecraft.client.renderer.VertexFormat;
+import net.minecraft.client.renderer.VertexFormats;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.FilledMapItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.map.MapState;
 import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 
@@ -109,7 +109,7 @@ public class Peek extends Module {
 		event.drawContext().getMatrices().pop();
 	}
 
-	public List<TooltipComponent> drawShulkerToolTip(DrawContext context, Slot slot, int mouseX, int mouseY) {
+	public List<TooltipComponent> drawShulkerToolTip(GuiGraphics context, Slot slot, int mouseX, int mouseY) {
 		if (!(slot.getStack().getItem() instanceof BlockItem)) {
 			return null;
 		}
@@ -164,7 +164,7 @@ public class Peek extends Module {
 		return null;
 	}
 
-	public void drawBookToolTip(DrawContext drawContext, Slot slot, int mouseX, int mouseY) {
+	public void drawBookToolTip(GuiGraphics drawContext, Slot slot, int mouseX, int mouseY) {
 		if (slot.getStack().getItem() != Items.WRITABLE_BOOK && slot.getStack().getItem() != Items.WRITTEN_BOOK)
 			return;
 
@@ -196,14 +196,14 @@ public class Peek extends Module {
 				134, 134,
 				179, 179);
 
-		Text pageIndexText = Text.translatable("book.pageIndicator", pageCount + 1, pages.size());
+		Component pageIndexText = Component.translatable("book.pageIndicator", pageCount + 1, pages.size());
 		int pageIndexLength = mc.textRenderer.getWidth(pageIndexText);
 
 		drawContext.getMatrices().push();
 		drawContext.getMatrices().scale(0.7f, 0.7f, 1f);
 
-		//VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
-		//mc.textRenderer.draw(pageIndexText.toString(), (mouseX + 123 - pageIndexLength) * 1.43f, (mouseY - 133) * 1.43f, 0x000000, false, drawContext.getMatrices(), immediate, TextRenderer.TextLayerType.NORMAL, 0, 0);
+		//VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
+		//mc.textRenderer.draw(pageIndexText.toString(), (mouseX + 123 - pageIndexLength) * 1.43f, (mouseY - 133) * 1.43f, 0x000000, false, drawContext.getMatrices(), immediate, Font.TextLayerType.NORMAL, 0, 0);
 
 
 		/*int count = 0;
@@ -222,7 +222,7 @@ public class Peek extends Module {
 
 	}
 
-	public void drawMapToolTip(DrawContext drawContext, Slot slot, int mouseX, int mouseY) {
+	public void drawMapToolTip(GuiGraphics drawContext, Slot slot, int mouseX, int mouseY) {
 		if (slot.getStack().getItem() != Items.FILLED_MAP) {
 			return;
 		}
@@ -240,7 +240,7 @@ public class Peek extends Module {
 		drawContext.getMatrices().translate(mouseX + 14, mouseY - 18 - 135 * scale, 0);
 		drawContext.getMatrices().scale(scale, scale, 0.0078125f);
 
-		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
+		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 		VertexConsumer backgroundVertexer = immediate.getBuffer(MAP_BACKGROUND_CHECKERBOARD);
 		Matrix4f matrix4f = drawContext.getMatrices().peek().getPositionMatrix();
 		backgroundVertexer.vertex(matrix4f, -7f, 135f, -10f).color(255, 255, 255, 255).texture(0f, 1f).light(0xf000f0).next();
@@ -255,7 +255,7 @@ public class Peek extends Module {
 
 	}
 
-	private void renderTooltipBox(DrawContext drawContext, int x1, int y1, int x2, int y2, boolean wrap) {
+	private void renderTooltipBox(GuiGraphics drawContext, int x1, int y1, int x2, int y2, boolean wrap) {
 		int xStart = x1 + 12;
 		int yStart = y1 - 12;
 		if (wrap) {
@@ -265,7 +265,7 @@ public class Peek extends Module {
 				yStart = mc.currentScreen.height - y2 - 6;
 		}
 
-		Tessellator tessellator = Tessellator.getInstance();
+		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder bufferBuilder = tessellator.getBuffer();
 		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 

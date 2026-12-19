@@ -9,9 +9,9 @@
 package org.bleachhack.module.mods;
 
 import com.google.common.collect.Sets;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.bleachhack.event.events.EventTick;
@@ -101,7 +101,7 @@ public class Scaffold extends Module {
 						: getSpiral(mode, BlockPos.ofFloored(placeVec));
 
 		if (getSetting(6).asToggle().getState()
-				&& InputUtil.isKeyPressed(mc.getWindow().getHandle(), InputUtil.fromTranslationKey(mc.options.jumpKey.getBoundKeyTranslationKey()).getCode())) {
+				&& InputConstants.isKeyPressed(mc.getWindow().getHandle(), InputConstants.fromTranslationKey(mc.options.jumpKey.getBoundKeyTranslationKey()).getCode())) {
 
 			if (mc.world.getBlockState(mc.player.getBlockPos().down()).isReplaceable()
 					&& !mc.world.getBlockState(mc.player.getBlockPos().down(2)).isReplaceable()

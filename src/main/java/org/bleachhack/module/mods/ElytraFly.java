@@ -19,12 +19,12 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 
-import net.minecraft.item.Items;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.Vec3d;
 
 public class ElytraFly extends Module {
@@ -66,9 +66,9 @@ public class ElytraFly extends Module {
 			case 0:
 				if (mc.player.isFallFlying() && currentVel <= getSetting(2).asSlider().getValue()) {
 					if (mc.options.backKey.isPressed()) {
-						mc.player.addVelocity(MathHelper.sin(radianYaw) * boost, 0, MathHelper.cos(radianYaw) * -boost);
+						mc.player.addVelocity(Mth.sin(radianYaw) * boost, 0, Mth.cos(radianYaw) * -boost);
 					} else if (mc.player.getPitch() > 0) {
-						mc.player.addVelocity(MathHelper.sin(radianYaw) * -boost, 0, MathHelper.cos(radianYaw) * boost);
+						mc.player.addVelocity(Mth.sin(radianYaw) * -boost, 0, Mth.cos(radianYaw) * boost);
 					}
 				}
 
@@ -76,9 +76,9 @@ public class ElytraFly extends Module {
 			case 1:
 				if (mc.player.isFallFlying() && currentVel <= getSetting(2).asSlider().getValue()) {
 					if (mc.options.forwardKey.isPressed()) {
-						mc.player.addVelocity(MathHelper.sin(radianYaw) * -boost, 0, MathHelper.cos(radianYaw) * boost);
+						mc.player.addVelocity(Mth.sin(radianYaw) * -boost, 0, Mth.cos(radianYaw) * boost);
 					} else if (mc.options.backKey.isPressed()) {
-						mc.player.addVelocity(MathHelper.sin(radianYaw) * boost, 0, MathHelper.cos(radianYaw) * -boost);
+						mc.player.addVelocity(Mth.sin(radianYaw) * boost, 0, Mth.cos(radianYaw) * -boost);
 					}
 				}
 

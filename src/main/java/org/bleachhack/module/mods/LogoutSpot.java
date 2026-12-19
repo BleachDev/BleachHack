@@ -1,8 +1,8 @@
 package org.bleachhack.module.mods;
 
-import net.minecraft.client.gui.screen.DisconnectedScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.math.Vec3d;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -38,7 +38,7 @@ public class LogoutSpot extends Module {
 								new SettingSlider("Duration", 1, 1800, 120, 0).withDesc("Duration after which a logged out players gets removed (in seconds).")), // 0-1-0
 						new SettingToggle("Disconnect", true).withDesc("Removes all logout spots when disconnecting."), // 0-2
 						new SettingToggle("Disable", true).withDesc("Removes all logout spots when disabling LogoutSpot.")), // 0-3
-				new SettingToggle("Text", true).withDesc("Adds text next to players.").withChildren( // 1
+				new SettingToggle("Component", true).withDesc("Adds text next to players.").withChildren( // 1
 						new SettingToggle("Name", true).withDesc("Shows the name of the logged player."), // 1-0
 						new SettingToggle("Coords", false).withDesc("Shows the coords of the logged player."), // 1-1
 						new SettingToggle("Health", true).withDesc("Shows the health of the logged player."), // 1-2
@@ -160,7 +160,7 @@ public class LogoutSpot extends Module {
 					lines.add("§c" + getTimeElapsed(playerPair.getRight()));
 
 				for (int i = 0; i < lines.size(); i++) {
-					WorldRenderer.drawText(Text.literal(lines.get(i)), rVec.x + offset.x, rVec.y + 0.1 - i * 0.25, rVec.z + offset.z, 1, true);
+					WorldRenderer.drawText(Component.literal(lines.get(i)), rVec.x + offset.x, rVec.y + 0.1 - i * 0.25, rVec.z + offset.z, 1, true);
 				}
 			}
 		}

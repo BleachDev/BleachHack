@@ -1,11 +1,11 @@
 package org.bleachhack.util.shader;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.render.*;
-import net.minecraft.client.render.RenderPhase.TextureBase;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.RenderPhase.TextureBase;
 import net.minecraft.util.Identifier;
 
 import java.util.HashMap;
@@ -64,7 +64,7 @@ public class ColorVertexConsumerProvider {
 					RenderSystem.setShader(shader);
 					framebuffer.beginWrite(false);
 				},
-				() -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false)) {});
+				() -> Minecraft.getInstance().getFramebuffer().beginWrite(false)) {});
 	}
 
 	private Function<TextureBase, RenderLayer> memoizeTexture(Function<TextureBase, RenderLayer> function) {
