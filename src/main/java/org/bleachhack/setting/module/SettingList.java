@@ -48,14 +48,14 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
+		drawContext.drawString(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
+		drawContext.drawString(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);
-			Minecraft.getInstance().currentScreen.mouseReleased(window.mouseX, window.mouseY, 0);
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
-			Minecraft.getInstance().setScreen(new ListWidowScreen(Minecraft.getInstance().currentScreen));
+			Minecraft.getInstance().this$0.mouseReleased(window.mouseX, window.mouseY, 0);
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+			Minecraft.getInstance().setScreen(new ListWidowScreen(Minecraft.getInstance().this$0));
 		}
 	}
 
@@ -71,9 +71,9 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 		drawContext.pose().scale(scale, scale, 1f);
 
-		drawContext.drawTextWithShadow(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
+		drawContext.drawString(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
 
-		drawContext.pose().pop();
+		drawContext.pose().popPose();
 	}
 
 	/**
@@ -190,7 +190,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 					}
 
 					int curY = y1 + inputField.y1 - 4 - toDraw.size() * 17;
-					int longest = toDraw.stream().mapToInt(e -> textRenderer.getWidth(getName(e))).max().orElse(0);
+					int longest = toDraw.stream().mapToInt(e -> font.getWidth(getName(e))).max().orElse(0);
 
 					RenderSystem.getModelViewStack().push();
 					RenderSystem.getModelViewStack().translate(0, 0, 150);
@@ -203,8 +203,8 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 						curY += 17;
 					}
 
-					drawContext.pose().pop();
-					RenderSystem.getModelViewStack().pop();
+					drawContext.pose().popPose();
+					RenderSystem.getModelViewStack().popPose();
 					RenderSystem.applyModelViewMatrix();
 				}
 			}
@@ -220,8 +220,8 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 			renderItem(client, drawContext, item, x, y, height, height);
 
-			drawContext.drawTextWithShadow(textRenderer, getName(item), x + height + 4, y + 4, -1);
-			drawContext.drawTextWithShadow(textRenderer, "§cx", x + width - 10, y + 5, -1);
+			drawContext.drawString(font, getName(item), x + height + 4, y + 4, -1);
+			drawContext.drawString(font, "§cx", x + width - 10, y + 5, -1);
 		}
 
 		private void drawSearchEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
@@ -233,7 +233,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			}
 
 			renderItem(client, drawContext, item, x, y, height, height);
-			drawContext.drawTextWithShadow(textRenderer, getName(item), x + height + 4, y + 4, -1);
+			drawContext.drawString(font, getName(item), x + height + 4, y + 4, -1);
 		}
 
 		@Override
@@ -250,12 +250,12 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			if (toAddItem != null) {
 				getValue().add(toAddItem);
 				inputField.textField.setFocused(true);
-				client.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 				BleachFileHelper.SCHEDULE_SAVE_MODULES.set(true);
 				return false;
 			} else if (toDeleteItem != null) {
 				getValue().remove(toDeleteItem);
-				client.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 				BleachFileHelper.SCHEDULE_SAVE_MODULES.set(true);
 			}
 

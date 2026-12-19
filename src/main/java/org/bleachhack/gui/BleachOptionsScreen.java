@@ -84,7 +84,7 @@ public class BleachOptionsScreen extends WindowScreen {
 
 			// Name text (at the end because of... reasons)
 			getWindow(window).addWidget(new WindowTextWidget(
-					Component.literal(entry.getName()).styled(s -> s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(entry.getTooltip())))),
+					Component.literal(entry.getName()).withStyle(s -> s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(entry.getTooltip())))),
 					true, x - 107, y, 0xffffff));
 
 
@@ -118,6 +118,6 @@ public class BleachOptionsScreen extends WindowScreen {
 
 	@Override
 	public void close() {
-		client.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 }

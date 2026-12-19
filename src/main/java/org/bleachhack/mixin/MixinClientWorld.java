@@ -66,7 +66,7 @@ public class MixinClientWorld {
 
 	@Overwrite
 	public DimensionSpecialEffects getDimensionEffects() {
-		if (Minecraft.getInstance().world == null) {
+		if (Minecraft.getInstance().level == null) {
 			return dimensionEffects;
 		}
 

@@ -72,12 +72,12 @@ public class BlockHighlight extends Module {
 	public void onWorldRender(EventWorldRender.Post event) {
 		int mode = getSetting(0).asMode().getMode();
 
-		if (!(mc.crosshairTarget instanceof BlockHitResult))
+		if (!(mc.hitResult instanceof BlockHitResult))
 			return;
 
-		BlockPos pos = ((BlockHitResult) mc.crosshairTarget).getBlockPos();
+		BlockPos pos = ((BlockHitResult) mc.hitResult).getBlockPos();
 		BlockState state = mc.level.getBlockState(pos);
-		if (!state.isSolidBlock(mc.level, pos) || !mc.level.getWorldBorder().contains(pos)) {
+		if (!state.isRedstoneConductor(mc.level, pos) || !mc.level.getWorldBorder().contains(pos)) {
 			return;
 		}
 
@@ -86,7 +86,7 @@ public class BlockHighlight extends Module {
 			shader.prepare();
 			shader.clearFramebuffer("main");
 
-			Vec3 offset = state.getModelOffset(mc.level, pos);
+			Vec3 offset = state.getOffset(mc.level, pos);
 			PoseStack matrices = Renderer.matrixFrom(pos.getX() + offset.x, pos.getY() + offset.y, pos.getZ() + offset.z);
 
 			BlockEntity be = mc.level.getBlockEntity(pos);
@@ -94,13 +94,13 @@ public class BlockHighlight extends Module {
 			try {
 				if (renderer != null) {
 					renderer.render(be, mc.getTickDelta(), matrices,
-							colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
-							0xF000F0, OverlayTexture.DEFAULT_UV);
+							colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
+							0xF000F0, OverlayTexture.NO_OVERLAY);
 				} else {
-					mc.getBlockRenderManager().getModelRenderer().renderFlat(
-							mc.level, mc.getBlockRenderManager().getModel(state), state, pos, matrices,
-							colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockLayer(state)),
-							false, Random.create(0), 0L, OverlayTexture.DEFAULT_UV);
+					mc.getBlockRenderer().getModelRenderer().renderFlat(
+							mc.level, mc.getBlockRenderer().getModel(state), state, pos, matrices,
+							colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockRenderType(state)),
+							false, Random.create(0), 0L, OverlayTexture.NO_OVERLAY);
 				}
 			} catch (Exception e) {
 				BleachLogger.error("Disabling BlockHighlight, another mod conflicting with shader mode?");
@@ -113,7 +113,7 @@ public class BlockHighlight extends Module {
 			shader.render();
 			shader.drawFramebufferToMain("main");
 		} else {
-			AABB box = state.getOutlineShape(mc.level, pos).getBoundingBox().offset(pos);
+			AABB box = state.getShape(mc.level, pos).getBoundingBox().offset(pos);
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 

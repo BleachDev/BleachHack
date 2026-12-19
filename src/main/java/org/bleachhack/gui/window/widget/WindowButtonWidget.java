@@ -48,7 +48,7 @@ public class WindowButtonWidget extends WindowWidget {
 				colorTop, colorBottom,
 				isInBounds(windowX, windowY, mouseX, mouseY) ? colorHoverFill : colorFill);
 
-		drawContext.drawTextWithShadow(mc.font, text, bx1 + (bx2 - bx1) / 2 - mc.font.width(text) / 2, by1 + (by2 - by1) / 2 - 4, -1);
+		drawContext.drawString(mc.font, text, bx1 + (bx2 - bx1) / 2 - mc.font.width(text) / 2, by1 + (by2 - by1) / 2 - 4, -1);
 	}
 
 	@Override
@@ -57,7 +57,7 @@ public class WindowButtonWidget extends WindowWidget {
 
 		if (isInBounds(windowX, windowY, mouseX, mouseY)) {
 			action.run();
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 		}
 	}
 }

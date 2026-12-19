@@ -101,7 +101,7 @@ public class UpdateScreen extends WindowScreen {
 
 		getWindow(0).addWidget(
 				new WindowButtonWidget(3, h - 21, w / 2 - 2, h - 3, "Website", () ->
-				Util.getOperatingSystem().open(URI.create("https://bleachhack.org/"))
+				Util.getPlatform().openUrl(URI.create("https://bleachhack.org/"))
 						));
 
 		getWindow(0).addWidget(
@@ -149,7 +149,7 @@ public class UpdateScreen extends WindowScreen {
 								+ " "
 								+ installerJson.get("url").getAsString());
 
-						client.scheduleStop();
+						minecraft.stop();
 					} catch (Exception e) {
 						updateResult = "Unknown error!";
 						selectWindow(1);
@@ -185,6 +185,6 @@ public class UpdateScreen extends WindowScreen {
 
 	@Override
 	public void close() {
-		client.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 }

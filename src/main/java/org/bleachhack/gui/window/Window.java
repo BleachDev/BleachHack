@@ -93,11 +93,11 @@ public class Window {
 			//DiffuseLighting.enableGuiDepthLighting();
 
 			drawContext.drawItem(icon, 0, 0);
-			drawContext.pose().pop();
+			drawContext.pose().popPose();
 		}
 
 		/* window title */
-		drawContext.drawTextWithShadow(textRend, title,
+		drawContext.drawString(textRend, title,
 				x1 + (icon == null || icon.getItem() == Items.AIR ? 4 : (blockItem ? 15 : 14)), y1 + 3, -1);
 	}
 

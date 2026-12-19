@@ -47,7 +47,7 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 		if (!children.isEmpty()) {
 			if (window.rmDown && window.mouseOver(x, y, x + len, y + 12)) {
 				expanded = !expanded;
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 			}
 
 			if (expanded) {
@@ -62,24 +62,24 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 			}
 
 			if (expanded) {
-				drawContext.drawTextWithShadow(Minecraft.getInstance().font, color2 + "∨",
+				drawContext.drawString(Minecraft.getInstance().font, color2 + "∨",
 						x + len - 8, y + 3, -1);
 			} else {
 				drawContext.pose().push();
 
 				drawContext.pose().scale(0.75f, 0.75f, 1f);
-				drawContext.drawTextWithShadow(Minecraft.getInstance().font, color2 + "§l>",
+				drawContext.drawString(Minecraft.getInstance().font, color2 + "§l>",
 						(int) ((x + len - 7) * 1 / 0.75), (int) ((y + 4) * 1 / 0.75), -1);
 
-				drawContext.pose().pop();
+				drawContext.pose().popPose();
 			}
 		}
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, 0xffffff);
+		drawContext.drawString(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, 0xffffff);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			setValue(!getValue());
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 		}
 	}
 

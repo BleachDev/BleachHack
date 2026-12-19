@@ -52,11 +52,11 @@ public class ShaderRender extends Module {
 
 	@BleachSubscribe
 	public void onWorldRender(EventRenderShader event) {
-		if (lastShader == null || lastWidth != mc.getWindow().getFramebufferWidth() || lastHeight != mc.getWindow().getFramebufferHeight()
+		if (lastShader == null || lastWidth != mc.getWindow().getWidth() || lastHeight != mc.getWindow().getHeight()
 				|| !shaders.get(getSetting(0).asMode().getMode()).equals(lastId)) {
 			lastId = shaders.get(getSetting(0).asMode().getMode());
-			lastWidth = mc.getWindow().getFramebufferWidth();
-			lastHeight = mc.getWindow().getFramebufferHeight();
+			lastWidth = mc.getWindow().getWidth();
+			lastHeight = mc.getWindow().getHeight();
 
 			try {
 				if (lastShader != null) {
@@ -64,7 +64,7 @@ public class ShaderRender extends Module {
 				}
 
 				lastShader = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), lastId);
-				lastShader.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
+				lastShader.grow(mc.getWindow().getWidth(), mc.getWindow().getHeight());
 			} catch (JsonSyntaxException | IOException e) {
 				e.printStackTrace();
 			}

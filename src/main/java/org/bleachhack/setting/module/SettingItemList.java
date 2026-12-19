@@ -54,7 +54,7 @@ public class SettingItemList extends SettingList<Item> {
 
 			drawContext.drawItem(new ItemStack(item), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
 
-			RenderSystem.getModelViewStack().pop();
+			RenderSystem.getModelViewStack().popPose();
 			RenderSystem.applyModelViewMatrix();
 		}
 	}

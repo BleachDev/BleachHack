@@ -34,17 +34,17 @@ public class SettingKey extends ModuleSetting<Integer> {
 		if (window.keyDown >= 0 && window.keyDown != GLFW.GLFW_KEY_ESCAPE && window.mouseOver(x, y, x + len, y + 12)) {
 			setValue(window.keyDown == GLFW.GLFW_KEY_DELETE ? Module.KEY_UNBOUND : window.keyDown);
 			Minecraft.getInstance().getSoundManager().play(
-					SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+					SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 		}
 
 		int key = getValue();
-		String name = key < 0 ? "NONE" : InputConstants.fromKeyCode(key, -1).getLocalizedText().getString();
+		String name = key < 0 ? "NONE" : InputConstants.getKey(key, -1).getLocalizedText().getString();
 		if (name == null)
 			name = "KEY" + key;
 		else if (name.isEmpty())
 			name = "NONE";
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, "Bind: " + name + (window.mouseOver(x, y, x + len, y + 12) ? "..." : ""), x + 3, y + 2, 0xcfe0cf);
+		drawContext.drawString(Minecraft.getInstance().font, "Bind: " + name + (window.mouseOver(x, y, x + len, y + 12) ? "..." : ""), x + 3, y + 2, 0xcfe0cf);
 	}
 
 	public SettingKey withDesc(String desc) {

@@ -10,7 +10,7 @@ import org.bleachhack.mixin.AccessorWorldRenderer;
 public class FrustumUtils {
 
 	public static Frustum getFrustum() {
-		return ((AccessorWorldRenderer) Minecraft.getInstance().worldRenderer).getFrustum();
+		return ((AccessorWorldRenderer) Minecraft.getInstance().levelRenderer).getFrustum();
 	}
 
 	public static boolean isBoxVisible(AABB box) {

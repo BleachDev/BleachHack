@@ -86,13 +86,13 @@ public class Killaura extends Module {
 				boolean wasSprinting = mc.player.isSprinting();
 
 				if (wasSprinting)
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 
-				mc.interactionManager.attackEntity(mc.player, e);
+				mc.gameMode.attack(mc.player, e);
 				mc.player.swingHand(InteractionHand.MAIN_HAND);
 
 				if (wasSprinting)
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
 
 				delay = 0;
 			}
@@ -129,7 +129,7 @@ public class Killaura extends Module {
 				float yaw = (float) Math.toDegrees(Math.atan2(diffZ, diffX)) - 90F;
 				float pitch = (float) -Math.toDegrees(Math.atan2(diffY, diffXZ));
 
-				return Math.abs(Mth.wrapDegrees(yaw - mc.player.getYaw())) + Math.abs(Mth.wrapDegrees(pitch - mc.player.getPitch()));
+				return Math.abs(Mth.wrapDegrees(yaw - mc.player.getYRot())) + Math.abs(Mth.wrapDegrees(pitch - mc.player.getXRot()));
 			});
 		} else {
 			comparator = Comparator.comparing(mc.player::distanceTo);
@@ -138,7 +138,7 @@ public class Killaura extends Module {
 		return targets
 				.filter(e -> EntityUtils.isAttackable(e, true)
 						&& mc.player.distanceTo(e) <= getSetting(11).asSlider().getValue()
-						&& (mc.player.canSee(e) || !getSetting(9).asToggle().getState()))
+						&& (mc.player.hasLineOfSight(e) || !getSetting(9).asToggle().getState()))
 				.filter(e -> (EntityUtils.isPlayer(e) && getSetting(1).asToggle().getState())
 						|| (EntityUtils.isMob(e) && getSetting(2).asToggle().getState())
 						|| (EntityUtils.isAnimal(e) && getSetting(3).asToggle().getState())

@@ -33,23 +33,23 @@ public class AutoGrind extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (!(mc.player.currentScreenHandler instanceof GrindstoneMenu))
+		if (!(mc.player.containerMenu instanceof GrindstoneMenu))
 			return;
 
-		GrindstoneMenu handler = (GrindstoneMenu) mc.player.currentScreenHandler;
+		GrindstoneMenu handler = (GrindstoneMenu) mc.player.containerMenu;
 
 		// if there's already an item in the grindstone, don't do anything
-		if (!(handler.getSlot(0).getStack().isEmpty() && handler.getSlot(1).getStack().isEmpty()))
+		if (!(handler.getSlot(0).getItem().isEmpty() && handler.getSlot(1).getItem().isEmpty()))
 			return;
 
 		for (int slot = 3; slot <= 38; slot++) {
-			ItemStack stack = handler.getSlot(slot).getStack();
+			ItemStack stack = handler.getSlot(slot).getItem();
 			// if this is one of the items on our list
 			if (shouldGrind(stack)) {
 				// if item has grindable enchants
 				if (canGrind(stack)) {
 					// shift-click item into gridstone slot
-					mc.interactionManager.clickSlot(handler.syncId, slot, 0, ClickAction.QUICK_MOVE, mc.player);
+					mc.gameMode.clickSlot(handler.containerId, slot, 0, ClickAction.QUICK_MOVE, mc.player);
 					// grind
 					doGrind(handler, slot);
 					// wait til next tick before grinding another one
@@ -72,9 +72,9 @@ public class AutoGrind extends Module {
 
 	private void doGrind(GrindstoneMenu handler, int destinationSlot) {
 		// pick up from grindstone output slot (2)
-		mc.interactionManager.clickSlot(handler.syncId, 2, 0, ClickAction.PICKUP, mc.player);
+		mc.gameMode.clickSlot(handler.containerId, 2, 0, ClickAction.PICKUP, mc.player);
 		// click the original slot to put the de-enchanted item back
-		mc.interactionManager.clickSlot(handler.syncId, destinationSlot, 0, ClickAction.PICKUP, mc.player);
+		mc.gameMode.clickSlot(handler.containerId, destinationSlot, 0, ClickAction.PICKUP, mc.player);
 	}
 
 	private int getEnchantCount(ItemStack stack) {

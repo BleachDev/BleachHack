@@ -77,7 +77,7 @@ public class Peek extends Module {
 			return;
 		}
 
-		Slot slot = ((AbstractContainerScreen<?>) event.getScreen()).focusedSlot;
+		Slot slot = ((AbstractContainerScreen<?>) event.getScreen()).hoveredSlot;
 		if (slot == null)
 			return;
 
@@ -106,15 +106,15 @@ public class Peek extends Module {
 		if (getSetting(1).asToggle().getState()) drawBookToolTip(event.drawContext(), slot, event.getMouseX(), event.getMouseY());
 		if (getSetting(2).asToggle().getState()) drawMapToolTip(event.drawContext(), slot, event.getMouseX(), event.getMouseY());
 
-		event.drawContext().pose().pop();
+		event.drawContext().pose().popPose();
 	}
 
 	public List<TooltipComponent> drawShulkerToolTip(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY) {
-		if (!(slot.getStack().getItem() instanceof BlockItem)) {
+		if (!(slot.getItem().getItem() instanceof BlockItem)) {
 			return null;
 		}
 
-		Block block = ((BlockItem) slot.getStack().getItem()).getBlock();
+		Block block = ((BlockItem) slot.getItem().getItem()).getBlock();
 
 		if (!(block instanceof ShulkerBoxBlock)
 				&& !(block instanceof ChestBlock)
@@ -125,7 +125,7 @@ public class Peek extends Module {
 			return null;
 		}
 
-		List<ItemStack> items = ItemContentUtils.getItemsInContainer(slot.getStack());
+		List<ItemStack> items = ItemContentUtils.getItemsInContainer(slot.getItem());
 
 		if (items.stream().allMatch(ItemStack::isEmpty)) {
 			return null;
@@ -150,13 +150,13 @@ public class Peek extends Module {
 
 			// mc.getItemRenderer().zOffset = 400;
 			context.drawItem(i, x, y);
-			context.drawItemTooltip(mc.font, i, x, y);
+			context.renderToolTip(mc.font, i, x, y);
 			// mc.getItemRenderer().zOffset = 300;
 			count++;
 		}
 
 		if (mode == 1) {
-			return Arrays.asList(TooltipComponent.of(slot.getStack().getName().asOrderedText()));
+			return Arrays.asList(TooltipComponent.of(slot.getItem().getName().asOrderedText()));
 		} else if (mode == 2) {
 			return List.of();
 		}
@@ -165,11 +165,11 @@ public class Peek extends Module {
 	}
 
 	public void drawBookToolTip(GuiGraphicsExtractor drawContext, Slot slot, int mouseX, int mouseY) {
-		if (slot.getStack().getItem() != Items.WRITABLE_BOOK && slot.getStack().getItem() != Items.WRITTEN_BOOK)
+		if (slot.getItem().getItem() != Items.WRITABLE_BOOK && slot.getItem().getItem() != Items.WRITTEN_BOOK)
 			return;
 
 		if (pages == null) {
-			pages = ItemContentUtils.getTextInBook(slot.getStack());
+			pages = ItemContentUtils.getTextInBook(slot.getItem());
 		}
 
 		if (pages.isEmpty()) {
@@ -177,21 +177,21 @@ public class Peek extends Module {
 		}
 
 		/* Cycle through pages */
-		if (mc.player.age % 80 == 0 && !shown) {
+		if (mc.player.tickCount % 80 == 0 && !shown) {
 			shown = true;
 			if (pageCount == pages.size() - 1) {
 				pageCount = 0;
 			} else {
 				pageCount++;
 			}
-		} else if (mc.player.age % 80 != 0) {
+		} else if (mc.player.tickCount % 80 != 0) {
 			shown = false;
 		}
 
 		RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_TEXTURE);
-		drawContext.drawTexture(BookViewScreen.BOOK_TEXTURE, mouseX, mouseY - 143, 0,
+		RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
+		drawContext.blit(BookViewScreen.BOOK_LOCATION, mouseX, mouseY - 143, 0,
 				0, 0,
 				134, 134,
 				179, 179);
@@ -218,17 +218,17 @@ public class Peek extends Module {
 			count++;
 		}*/
 
-		drawContext.pose().pop();
+		drawContext.pose().popPose();
 
 	}
 
 	public void drawMapToolTip(GuiGraphicsExtractor drawContext, Slot slot, int mouseX, int mouseY) {
-		if (slot.getStack().getItem() != Items.FILLED_MAP) {
+		if (slot.getItem().getItem() != Items.FILLED_MAP) {
 			return;
 		}
 
-		Integer id = MapItem.getMapId(slot.getStack());
-		MapItemSavedData mapState = MapItem.getMapState(id, mc.level);
+		Integer id = MapItem.getFramedMapId(slot.getItem());
+		MapItemSavedData mapState = MapItem.getSavedData(id, mc.level);
 
 		if (mapState == null) {
 			return;
@@ -242,16 +242,16 @@ public class Peek extends Module {
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 		VertexConsumer backgroundVertexer = immediate.getBuffer(MAP_BACKGROUND_CHECKERBOARD);
-		Matrix4f matrix4f = drawContext.pose().peek().getPositionMatrix();
-		backgroundVertexer.vertex(matrix4f, -7f, 135f, -10f).color(255, 255, 255, 255).texture(0f, 1f).light(0xf000f0).next();
-		backgroundVertexer.vertex(matrix4f, 135f, 135f, -10f).color(255, 255, 255, 255).texture(1f, 1f).light(0xf000f0).next();
-		backgroundVertexer.vertex(matrix4f, 135f, -7f, -10f).color(255, 255, 255, 255).texture(1f, 0f).light(0xf000f0).next();
-		backgroundVertexer.vertex(matrix4f, -7f, -7f, -10f).color(255, 255, 255, 255).texture(0f, 0f).light(0xf000f0).next();
+		Matrix4f matrix4f = drawContext.pose().last().getPositionMatrix();
+		backgroundVertexer.makeCornerVertex(matrix4f, -7f, 135f, -10f).color(255, 255, 255, 255).texture(0f, 1f).light(0xf000f0).next();
+		backgroundVertexer.makeCornerVertex(matrix4f, 135f, 135f, -10f).color(255, 255, 255, 255).texture(1f, 1f).light(0xf000f0).next();
+		backgroundVertexer.makeCornerVertex(matrix4f, 135f, -7f, -10f).color(255, 255, 255, 255).texture(1f, 0f).light(0xf000f0).next();
+		backgroundVertexer.makeCornerVertex(matrix4f, -7f, -7f, -10f).color(255, 255, 255, 255).texture(0f, 0f).light(0xf000f0).next();
 
 		mc.gameRenderer.getMapRenderer().draw(drawContext.pose(), immediate, id, mapState, false, 0xf000f0);
 		immediate.draw();
 
-		drawContext.pose().pop();
+		drawContext.pose().popPose();
 
 	}
 
@@ -259,17 +259,17 @@ public class Peek extends Module {
 		int xStart = x1 + 12;
 		int yStart = y1 - 12;
 		if (wrap) {
-			if (xStart + x2 > mc.currentScreen.width)
+			if (xStart + x2 > mc.this$0.width)
 				xStart -= 28 + x2;
-			if (yStart + y2 + 6 > mc.currentScreen.height)
-				yStart = mc.currentScreen.height - y2 - 6;
+			if (yStart + y2 + 6 > mc.this$0.height)
+				yStart = mc.this$0.height - y2 - 6;
 		}
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder bufferBuilder = tessellator.getBuffer();
 		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-		Matrix4f matrix4f = drawContext.pose().peek().getPositionMatrix();
+		Matrix4f matrix4f = drawContext.pose().last().getPositionMatrix();
 		fillGradient(matrix4f, bufferBuilder, xStart - 3, yStart - 4, xStart + x2 + 3, yStart - 3, -267386864, -267386864);
 		fillGradient(matrix4f, bufferBuilder, xStart - 3, yStart + y2 + 3, xStart + x2 + 3, yStart + y2 + 4, -267386864, -267386864);
 		fillGradient(matrix4f, bufferBuilder, xStart - 3, yStart - 3, xStart + x2 + 3, yStart + y2 + 3, -267386864, -267386864);
@@ -296,9 +296,9 @@ public class Peek extends Module {
 		float k = (float)(colorEnd >> 16 & 255) / 255.0F;
 		float l = (float)(colorEnd >> 8 & 255) / 255.0F;
 		float m = (float)(colorEnd & 255) / 255.0F;
-		bufferBuilder.vertex(matrices, (float) xEnd, (float) yStart, 0f).color(g, h, i, f).next();
-		bufferBuilder.vertex(matrices, (float) xStart, (float) yStart, 0f).color(g, h, i, f).next();
-		bufferBuilder.vertex(matrices, (float) xStart, (float) yEnd, 0f).color(k, l, m, j).next();
-		bufferBuilder.vertex(matrices, (float) xEnd, (float) yEnd, 0f).color(k, l, m, j).next();
+		bufferBuilder.makeCornerVertex(matrices, (float) xEnd, (float) yStart, 0f).color(g, h, i, f).next();
+		bufferBuilder.makeCornerVertex(matrices, (float) xStart, (float) yStart, 0f).color(g, h, i, f).next();
+		bufferBuilder.makeCornerVertex(matrices, (float) xStart, (float) yEnd, 0f).color(k, l, m, j).next();
+		bufferBuilder.makeCornerVertex(matrices, (float) xEnd, (float) yEnd, 0f).color(k, l, m, j).next();
 	}
 }

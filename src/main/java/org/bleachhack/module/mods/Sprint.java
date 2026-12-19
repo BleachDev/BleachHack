@@ -23,12 +23,12 @@ public class Sprint extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (getSetting(0).asToggle().getState() && mc.player.getHungerManager().getFoodLevel() <= 6)
+		if (getSetting(0).asToggle().getState() && mc.player.getFoodData().getFoodLevel() <= 6)
 			return;
 
 		mc.player.setSprinting(
-				mc.player.input.movementForward > 0 && 
-				(mc.player.input.movementSideways != 0 ||mc.player.input.movementForward > 0) &&
-				!mc.player.isSneaking());
+				mc.player.input.forwardImpulse > 0 && 
+				(mc.player.input.leftImpulse != 0 ||mc.player.input.forwardImpulse > 0) &&
+				!mc.player.isShiftKeyDown());
 	}
 }

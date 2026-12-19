@@ -39,15 +39,15 @@ public class PlaceOperation extends Operation {
 
 	@Override
 	public boolean canExecute() {
-		if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) > 4.5)
+		if (mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > 4.5)
 			return false;
 
-		return InventoryUtils.getSlot(true, i -> ArrayUtils.contains(items, mc.player.getInventory().getStack(i).getItem())) != -1;
+		return InventoryUtils.getSlot(true, i -> ArrayUtils.contains(items, mc.player.getInventory().getItem(i).getItem())) != -1;
 	}
 
 	@Override
 	public boolean execute() {
-		int slot = InventoryUtils.getSlot(true, i -> ArrayUtils.contains(items, mc.player.getInventory().getStack(i).getItem()));
+		int slot = InventoryUtils.getSlot(true, i -> ArrayUtils.contains(items, mc.player.getInventory().getItem(i).getItem()));
 
 		return WorldUtils.placeBlock(pos, slot, 0, false, false, true);
 	}
@@ -67,16 +67,16 @@ public class PlaceOperation extends Operation {
 		if (item instanceof BlockItem) {
 			PoseStack matrices = WorldRenderer.matrixFrom(pos.getX(), pos.getY(), pos.getZ());
 
-			BlockState state = ((BlockItem) item).getBlock().getDefaultState();
+			BlockState state = ((BlockItem) item).getBlock().defaultBlockState();
 
-			mc.getBlockRenderManager().renderBlock(state, pos, mc.level, matrices,
-					mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderType.getMovingBlockLayer(state)),
+			mc.getBlockRenderer().renderBlock(state, pos, mc.level, matrices,
+					mc.renderBuffers().getEntityVertexConsumers().getBuffer(RenderType.getMovingBlockRenderType(state)),
 					false, Random.create(0L));
 
-			mc.getBufferBuilders().getEntityVertexConsumers().draw(RenderType.getMovingBlockLayer(state));
+			mc.renderBuffers().getEntityVertexConsumers().draw(RenderType.getMovingBlockRenderType(state));
 
-			for (AABB box: state.getOutlineShape(mc.level, pos).getBoundingBoxes()) {
-				Renderer.drawBoxFill(box.offset(pos), QuadColor.single(0.45f, 0.7f, 1f, 0.4f));
+			for (AABB box: state.getShape(mc.level, pos).toAabbs()) {
+				Renderer.drawBoxFill(box.move(pos), QuadColor.single(0.45f, 0.7f, 1f, 0.4f));
 			}
 		} else {
 			Renderer.drawBoxBoth(pos, QuadColor.single(1f, 1f, 0f, 0.3f), 2.5f);

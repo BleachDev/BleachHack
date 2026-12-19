@@ -32,7 +32,7 @@ public class Ghosthand extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (!mc.options.useKey.isPressed() || mc.player.isSneaking())
+		if (!mc.options.keyUse.isDown() || mc.player.isShiftKeyDown())
 			return;
 
 		// Return if we are looking at any block entities
@@ -46,8 +46,8 @@ public class Ghosthand extends Module {
 		Set<BlockPos> posList = new HashSet<>();
 
 		Vec3 nextPos = new Vec3(0, 0, 0.1)
-				.rotateX(-(float) Math.toRadians(mc.player.getPitch()))
-				.rotateY(-(float) Math.toRadians(mc.player.getYaw()));
+				.xRot(-(float) Math.toRadians(mc.player.getXRot()))
+				.yRot(-(float) Math.toRadians(mc.player.getYRot()));
 
 		for (int i = 1; i < 50; i++) {
 			BlockPos curPos = BlockPos.ofFloored(mc.player.getCameraPosVec(mc.getTickDelta()).add(nextPos.multiply(i)));
@@ -56,8 +56,8 @@ public class Ghosthand extends Module {
 	
 				for (BlockEntity b : WorldUtils.getBlockEntities()) {
 					if (b.getPos().equals(curPos)) {
-						mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND,
-								new BlockHitResult(Vec3.ofCenter(curPos, 1), Direction.UP, curPos, true));
+						mc.gameMode.interactBlock(mc.player, InteractionHand.MAIN_HAND,
+								new BlockHitResult(Vec3.atCenterOf(curPos, 1), Direction.UP, curPos, true));
 						return;
 					}
 				}

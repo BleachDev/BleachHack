@@ -33,7 +33,7 @@ public class CmdGive extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws CmdSyntaxException, CommandSyntaxException {
-		if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+		if (!mc.gameMode.getPlayerMode().isCreative()) {
 			BleachLogger.error("Not In Creative Mode!");
 			return;
 		}
@@ -202,12 +202,12 @@ public class CmdGive extends Command {
 				ct.put("EntityTag", TagParser.parse("{Time:1,id:\"minecraft:falling_block\",BlockState:{Name:\"minecraft:chest\"}}"));
 				((CompoundTag) ct.get("EntityTag")).put("TileEntityData", tag.get("BlockEntityTag"));
 
-				item.setNbt(ct);
+				item.setTag(ct);
 			} else {
-				item.setNbt(tag);
+				item.setTag(tag);
 			}
 
-			mc.player.getInventory().insertStack(item);
+			mc.player.getInventory().add(item);
 			return;
 		}
 
@@ -220,14 +220,14 @@ public class CmdGive extends Command {
 		if (args.length >= 2 && NumberUtils.isCreatable(args[1]))
 			item.setCount(NumberUtils.createNumber(args[1]).intValue());
 		if (args.length >= 3 && NumberUtils.isCreatable(args[2]))
-			item.setDamage(NumberUtils.createNumber(args[2]).intValue());
+			item.setDamageValue(NumberUtils.createNumber(args[2]).intValue());
 		if (args.length >= 4)
 			try {
 				item.setNbt(TagParser.parse(args[3]));
 			} catch (CommandSyntaxException ignored) {
 			}
 
-		mc.player.getInventory().insertStack(item);
+		mc.player.getInventory().add(item);
 	}
 
 	private String getBookbanTag() {

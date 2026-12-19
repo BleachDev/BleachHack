@@ -32,17 +32,17 @@ public class Jesus extends Module {
 	public void onTick(EventTick event) {
 		Entity e = mc.player.getRootVehicle();
 
-		if (e.isSneaking() || e.fallDistance > 3f) 
+		if (e.isShiftKeyDown() || e.fallDistance > 3f) 
 			return;
 
 		if (isSubmerged(e.getPos().add(0, 0.3, 0))) {
-			e.setVelocity(e.getVelocity().x, 0.08, e.getVelocity().z);
+			e.setDeltaMovement(e.getDeltaMovement().x, 0.08, e.getDeltaMovement().z);
 		} else if (isSubmerged(e.getPos().add(0, 0.1, 0))) {
-			e.setVelocity(e.getVelocity().x, 0.05, e.getVelocity().z);
+			e.setDeltaMovement(e.getDeltaMovement().x, 0.05, e.getDeltaMovement().z);
 		} else if (isSubmerged(e.getPos().add(0, 0.05, 0))) {
-			e.setVelocity(e.getVelocity().x, 0.01, e.getVelocity().z);
+			e.setDeltaMovement(e.getDeltaMovement().x, 0.01, e.getDeltaMovement().z);
 		} else if (isSubmerged(e.getPos())) {
-			e.setVelocity(e.getVelocity().x, -0.005, e.getVelocity().z);
+			e.setDeltaMovement(e.getDeltaMovement().x, -0.005, e.getDeltaMovement().z);
 			e.setOnGround(true);
 		}
 	}
@@ -51,15 +51,15 @@ public class Jesus extends Module {
 	public void onBlockShape(EventBlockShape event) {
 		if (getSetting(0).asMode().getMode() == 1
 				&& !mc.level.getFluidState(event.getPos()).isEmpty()
-				&& !mc.player.isSneaking()
-				&& !mc.player.isTouchingWater()
+				&& !mc.player.isShiftKeyDown()
+				&& !mc.player.isInWater()
 				&& mc.player.getY() >= event.getPos().getY() + 0.9) {
-			event.setShape(Shapes.cuboid(0, 0, 0, 1, 0.9, 1));
+			event.setShape(Shapes.create(0, 0, 0, 1, 0.9, 1));
 		}
 	}
 	
 	private boolean isSubmerged(Vec3 pos) {
-		BlockPos bp = BlockPos.ofFloored(pos);
+		BlockPos bp = BlockPos.containing(pos);
 		FluidState state = mc.level.getFluidState(bp);
 
 		return !state.isEmpty() && pos.y - bp.getY() <= state.getHeight();

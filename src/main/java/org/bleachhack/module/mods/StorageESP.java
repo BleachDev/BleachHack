@@ -98,14 +98,14 @@ public class StorageESP extends Module {
 					try {
 						if (renderer != null) {
 							renderer.render(be, mc.getTickDelta(), matrices,
-									colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
-									0xF000F0, OverlayTexture.DEFAULT_UV);
+									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
+									0xF000F0, OverlayTexture.NO_OVERLAY);
 						} else {
-							BlockState state = be.getCachedState();
-							mc.getBlockRenderManager().getModelRenderer().renderFlat(mc.level,
-									mc.getBlockRenderManager().getModel(state), state, be.getPos(), matrices,
-									colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockLayer(state)),
-									false, Random.create(0L), 0L, OverlayTexture.DEFAULT_UV);
+							BlockState state = be.getBlockState();
+							mc.getBlockRenderer().getModelRenderer().renderFlat(mc.level,
+									mc.getBlockRenderer().getModel(state), state, be.getPos(), matrices,
+									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockRenderType(state)),
+									false, Random.create(0L), 0L, OverlayTexture.NO_OVERLAY);
 						}
 					} catch (Exception e) {
 						BleachLogger.error("Disabling StorageESP, another mod conflicting with shader mode?");
@@ -124,9 +124,9 @@ public class StorageESP extends Module {
 				int[] color = getColorForEntity(e);
 				AABB box = e.getBoundingBox();
 
-				if (e instanceof ItemFrame && ((ItemFrame) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
-					Axis axis = e.getHorizontalFacing().getAxis();
-					box = box.expand(axis == Axis.X ? 0 : 0.125, axis == Axis.Y ? 0 : 0.125, axis == Axis.Z ? 0 : 0.125);
+				if (e instanceof ItemFrame && ((ItemFrame) e).getItem().getItem() == Items.FILLED_MAP) {
+					Axis axis = e.getDirection().getAxis();
+					box = box.inflate(axis == Axis.X ? 0 : 0.125, axis == Axis.Y ? 0 : 0.125, axis == Axis.Z ? 0 : 0.125);
 				}
 
 				if (color != null) {
@@ -144,7 +144,7 @@ public class StorageESP extends Module {
 					continue;
 
 				int[] color = getColorForBlock(be);
-				AABB box = be.getCachedState().getOutlineShape(mc.level, be.getPos()).getBoundingBox().offset(be.getPos());
+				AABB box = be.getBlockState().getOutlineShape(mc.level, be.getPos()).getBoundingBox().offset(be.getPos());
 
 				Direction dir = getChestDirection(be);
 				if (dir != null) {
@@ -191,9 +191,9 @@ public class StorageESP extends Module {
 		} else if (e instanceof MinecartHopper && getSetting(13).asToggle().getState()) {
 			return new int[] { 115, 115, 155 };
 		} else if (e instanceof ItemFrame && getSetting(14).asToggle().getState()) {
-			if (((ItemFrame) e).getHeldItemStack().isEmpty()) {
+			if (((ItemFrame) e).getItem().isEmpty()) {
 				return new int[] { 115, 25, 25 };
-			} else if (((ItemFrame) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
+			} else if (((ItemFrame) e).getItem().getItem() == Items.FILLED_MAP) {
 				return new int[] { 25, 25, 128 };
 			} else {
 				return new int[] { 25, 115, 25 };
@@ -205,8 +205,8 @@ public class StorageESP extends Module {
 
 	/** returns the direction of the other chest if its linked, otherwise null **/
 	private Direction getChestDirection(BlockEntity entity) {
-		if (entity instanceof ChestBlockEntity && entity.getCachedState().get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE) {
-			return ChestBlock.getFacing(entity.getCachedState());
+		if (entity instanceof ChestBlockEntity && entity.getBlockState().get(ChestBlock.TYPE) != ChestType.SINGLE) {
+			return ChestBlock.getConnectedDirection(entity.getBlockState());
 		}
 
 		return null;

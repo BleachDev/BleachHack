@@ -47,7 +47,7 @@ public class MixinTitleScreen extends Screen {
 			if (Option.GENERAL_SHOW_UPDATE_SCREEN.getValue()) {
 				JsonObject updateJson = BleachHack.getUpdateJson();
 				if (updateJson != null && updateJson.has("version") && updateJson.get("version").getAsInt() > BleachHack.INTVERSION)
-					client.setScreen(new UpdateScreen(null, updateJson));
+					minecraft.setScreen(new UpdateScreen(null, updateJson));
 			}
 
 			firstLoad = false;
@@ -72,11 +72,11 @@ public class MixinTitleScreen extends Screen {
 						}
 					});
 		} else {
-			addDrawableChild(Button.builder(Component.literal("BH"), button -> {
+			addRenderableWidget(Button.builder(Component.literal("BH"), button -> {
 				BleachTitleScreen.customTitleScreen = !BleachTitleScreen.customTitleScreen;
 				BleachFileHelper.saveMiscSetting("customTitleScreen", new JsonPrimitive(true));
-				client.setScreen(new TitleScreen(false));
-			}).position(width / 2 - 124, height / 4 + 96).size(20, 20).build());
+				minecraft.setScreen(new TitleScreen(false));
+			}).pos(width / 2 - 124, height / 4 + 96).size(20, 20).build());
 		}
 	}
 }

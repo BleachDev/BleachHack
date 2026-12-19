@@ -53,8 +53,8 @@ public class WindowManagerScreen extends WindowScreen {
 			remove(t.getLeft());
 		}
 
-		getSelectedScreen().init(client, width, height - 16);
-		addDrawable(getSelectedScreen());
+		getSelectedScreen().init(minecraft, width, height - 16);
+		addRenderableOnly(getSelectedScreen());
 		((List<Element>) children()).add(getSelectedScreen());
 	}
 
@@ -122,10 +122,10 @@ public class WindowManagerScreen extends WindowScreen {
 
 			drawContext.drawItem(item, (int) ((bx1 + 2) / 0.7), (int) ((by1 - 6 + (by2 - by1) / 2.0) / 0.7));
 
-			RenderSystem.getModelViewStack().pop();
+			RenderSystem.getModelViewStack().popPose();
 			RenderSystem.applyModelViewMatrix();
 
-			drawContext.drawTextWithShadow(mc.font, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
+			drawContext.drawString(mc.font, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
 		}
 	}
 }

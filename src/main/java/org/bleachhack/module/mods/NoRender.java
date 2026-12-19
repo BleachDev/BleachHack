@@ -154,7 +154,7 @@ public class NoRender extends Module {
 			if (signSetting.getChild(0).asMode().getMode() == 0) {
 				event.setCancelled(true);
 			} else {
-				SignBlockEntity sign = new SignBlockEntity(event.getBlockEntity().getPos(), event.getBlockEntity().getCachedState());
+				SignBlockEntity sign = new SignBlockEntity(event.getBlockEntity().getPos(), event.getBlockEntity().getBlockState());
 				sign.setWorld(mc.level);
 
 				if (signSetting.getChild(0).asMode().getMode() == 2) {
@@ -206,7 +206,7 @@ public class NoRender extends Module {
 				Window.verticalGradient(
 						event.context,
 						0, 0,
-						mc.currentScreen.width, mc.currentScreen.height,
+						mc.this$0.width, mc.this$0.height,
 						(opacity2 << 24) | 0x101010,
 						(opacity  << 24) | 0x101010);
 			}

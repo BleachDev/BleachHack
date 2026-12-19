@@ -99,6 +99,6 @@ public class UIContainer {
 	}
 
 	public int getScreenBottom(int height) {
-		return height - (Minecraft.getInstance().currentScreen instanceof ChatScreen ? 14 : 0);
+		return height - (Minecraft.getInstance().this$0 instanceof ChatScreen ? 14 : 0);
 	}
 }

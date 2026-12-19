@@ -27,24 +27,24 @@ public class PlayerCopyEntity extends RemotePlayer {
 	}
 
 	public PlayerCopyEntity(Player player, double x, double y, double z) {
-		super(Minecraft.getInstance().world, player.getGameProfile());
+		super(Minecraft.getInstance().level, player.getGameProfile());
 
-		copyFrom(player);
+		restoreFrom(player);
 
 		// Cache the player textures, then switch to a random uuid
 		// because the world doesn't allow duplicate uuids in 1.17+
-		getPlayerListEntry();
-		dataTracker.set(PLAYER_MODEL_PARTS, player.getDataTracker().get(PLAYER_MODEL_PARTS));
-		setUuid(UUID.randomUUID());
+		getPlayerInfo();
+		entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, player.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
+		setUUID(UUID.randomUUID());
 	}
 
 	public void spawn() {
 		unsetRemoved();
-		Minecraft.getInstance().world.addEntity(this);
+		Minecraft.getInstance().level.addEntity(this);
 	}
 
 	public void despawn() {
-		Minecraft.getInstance().world.removeEntity(this.getId(), RemovalReason.DISCARDED);
+		Minecraft.getInstance().level.removeEntity(this.getId(), RemovalReason.DISCARDED);
 	}
 
 	public void setGhost(boolean ghost) {

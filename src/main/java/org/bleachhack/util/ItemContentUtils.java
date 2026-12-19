@@ -23,14 +23,14 @@ public class ItemContentUtils {
 
 	public static List<ItemStack> getItemsInContainer(ItemStack item) {
 		List<ItemStack> items = new ArrayList<>(Collections.nCopies(27, new ItemStack(Items.AIR)));
-		CompoundTag nbt = item.getOrCreateNbt().contains("BlockEntityTag", 10)
+		CompoundTag nbt = item.getOrCreateTag().contains("BlockEntityTag", 10)
 				? item.getNbt().getCompound("BlockEntityTag") : item.getNbt();
 
 		if (nbt.contains("Items", 9)) {
 			ListTag nbt2 = nbt.getList("Items", 10);
 			for (int i = 0; i < nbt2.size(); i++) {
-				int slot = nbt2.getCompound(i).contains("Slot", 99) ? nbt2.getCompound(i).getByte("Slot") : i;
-				items.set(slot, ItemStack.fromNbt(nbt2.getCompound(i)));
+				int slot = nbt2.getCompound(i).contains("Slot", 99) ? nbt2.getCompound(i).getAsByte("Slot") : i;
+				items.set(slot, ItemStack.of(nbt2.getCompound(i)));
 			}
 		}
 
@@ -47,7 +47,7 @@ public class ItemContentUtils {
 				if (item.getItem() == Items.WRITABLE_BOOK) {
 					pages.add(nbt2.getString(i));
 				} else {
-					Component text = Component.of(nbt2.getString(i));
+					Component text = Component.translationArg(nbt2.getString(i));
 
 					pages.add(text != null ? text.getString() : nbt2.getString(i));
 				}

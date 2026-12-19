@@ -76,7 +76,7 @@ public class FakeLag extends Module {
 	public void sendPackets() {
 		for (ServerboundMovePlayerPacket p : new ArrayList<>(queue)) {
 			if (!(p instanceof ServerboundMovePlayerPacket.LookAndOnGround)) {
-				mc.player.networkHandler.sendPacket(p);
+				mc.player.connection.sendPacket(p);
 			}
 		}
 

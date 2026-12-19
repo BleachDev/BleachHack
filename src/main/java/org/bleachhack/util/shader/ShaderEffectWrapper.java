@@ -21,7 +21,7 @@ public class ShaderEffectWrapper {
 	}
 
 	public void prepare() {
-		if (lastWidth != mc.getWindow().getFramebufferWidth() || lastHeight != mc.getWindow().getFramebufferHeight())
+		if (lastWidth != mc.getWindow().getWidth() || lastHeight != mc.getWindow().getHeight())
 			resizeShader();
 	}
 
@@ -31,23 +31,23 @@ public class ShaderEffectWrapper {
 	}
 	
 	public RenderTarget getFramebuffer(String framebuffer) {
-		return shader.getSecondaryTarget(framebuffer);
+		return shader.getTempTarget(framebuffer);
 	}
 
 	public void clearFramebuffer(String framebuffer) {
-		getFramebuffer(framebuffer).clear(Minecraft.IS_SYSTEM_MAC);
+		getFramebuffer(framebuffer).clear(Minecraft.ON_OSX);
 		mc.getFramebuffer().beginWrite(false);
 	}
 
 	public void drawFramebufferToMain(String framebuffer) {
 		RenderTarget buffer = getFramebuffer(framebuffer);
-		ShaderProgram blitshader = mc.gameRenderer.blitScreenProgram;
-		blitshader.addSampler("DiffuseSampler", buffer.getColorAttachment());
+		ShaderProgram blitshader = mc.gameRenderer.blitShader;
+		blitshader.addSampler("DiffuseSampler", buffer.getColorTextureId());
 
-		double w = mc.getWindow().getFramebufferWidth();
-		double h = mc.getWindow().getFramebufferHeight();
-		float ws = (float) buffer.viewportWidth / (float) buffer.textureWidth;
-		float hs = (float) buffer.viewportHeight / (float) buffer.textureHeight;
+		double w = mc.getWindow().getWidth();
+		double h = mc.getWindow().getHeight();
+		float ws = (float) buffer.viewWidth / (float) buffer.width;
+		float hs = (float) buffer.viewHeight / (float) buffer.height;
 
 		RenderSystem.enableBlend();
 		RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
@@ -75,9 +75,9 @@ public class ShaderEffectWrapper {
 	}
 
 	private void resizeShader() {
-		shader.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
-		lastWidth = mc.getWindow().getFramebufferWidth();
-		lastHeight = mc.getWindow().getFramebufferHeight();
+		shader.grow(mc.getWindow().getWidth(), mc.getWindow().getHeight());
+		lastWidth = mc.getWindow().getWidth();
+		lastHeight = mc.getWindow().getHeight();
 	}
 	
 	public PostChain getShader() {

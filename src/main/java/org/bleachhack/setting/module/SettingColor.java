@@ -48,15 +48,15 @@ public class SettingColor extends ModuleSetting<float[]> {
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
 		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		bufferBuilder.vertex(ex, sy, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
-		bufferBuilder.vertex(sx, sy, 0).color(255, 255, 255, 255).next();
-		bufferBuilder.vertex(sx, ey, 0).color(255, 255, 255, 255).next();
-		bufferBuilder.vertex(ex, ey, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
+		bufferBuilder.makeCornerVertex(ex, sy, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
+		bufferBuilder.makeCornerVertex(sx, sy, 0).color(255, 255, 255, 255).next();
+		bufferBuilder.makeCornerVertex(sx, ey, 0).color(255, 255, 255, 255).next();
+		bufferBuilder.makeCornerVertex(ex, ey, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
 
-		bufferBuilder.vertex(ex, sy, 0).color(0, 0, 0, 0).next();
-		bufferBuilder.vertex(sx, sy, 0).color(0, 0, 0, 0).next();
-		bufferBuilder.vertex(sx, ey, 0).color(0, 0, 0, 255).next();
-		bufferBuilder.vertex(ex, ey, 0).color(0, 0, 0, 255).next();
+		bufferBuilder.makeCornerVertex(ex, sy, 0).color(0, 0, 0, 0).next();
+		bufferBuilder.makeCornerVertex(sx, sy, 0).color(0, 0, 0, 0).next();
+		bufferBuilder.makeCornerVertex(sx, ey, 0).color(0, 0, 0, 255).next();
+		bufferBuilder.makeCornerVertex(ex, ey, 0).color(0, 0, 0, 255).next();
 		tessellator.draw();
 
 		RenderSystem.disableBlend();
@@ -79,8 +79,8 @@ public class SettingColor extends ModuleSetting<float[]> {
 
 		drawContext.pose().push();
 		drawContext.pose().scale(0.75f, 0.75f, 1f);
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
-		drawContext.pose().pop();
+		drawContext.drawString(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
+		drawContext.pose().popPose();
 
 		// Hue bar
 		sx = ex + 5;

@@ -65,7 +65,7 @@ public class ClickTp extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (InputConstants.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
+		if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
 			pos = null;
 			dir = null;
 			return;
@@ -76,22 +76,22 @@ public class ClickTp extends Module {
 		boolean miss = hit.getType() == Type.MISS && !getSetting(0).asToggle().getState();
 
 		pos = miss ? null : hit.getBlockPos();
-		dir = miss ? null : getSetting(3).asToggle().getState() ? Direction.UP : hit.getSide();
+		dir = miss ? null : getSetting(3).asToggle().getState() ? Direction.UP : hit.getDirection();
 
 		if (pos != null && dir != null) {
-			if (GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 1 && mc.currentScreen == null && !antiSpamClick) {
+			if (GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 1 && mc.this$0 == null && !antiSpamClick) {
 				antiSpamClick = true;
 
 				Vec3 tpPos = Vec3.ofBottomCenter(pos.offset(dir, dir == Direction.DOWN ? 2 : 1));
 
 				if (getSetting(2).asToggle().getState()) {
-					mc.player.updatePosition(mc.player.getX(), tpPos.y, mc.player.getZ());
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), tpPos.y, mc.player.getZ(), false));
+					mc.player.absMoveTo(mc.player.getX(), tpPos.y, mc.player.getZ());
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), tpPos.y, mc.player.getZ(), false));
 				}
 
-				mc.player.updatePosition(tpPos.x, tpPos.y, tpPos.z);
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(tpPos.x, tpPos.y, tpPos.z, false));
-			} else if (GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 0) {
+				mc.player.absMoveTo(tpPos.x, tpPos.y, tpPos.z);
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(tpPos.x, tpPos.y, tpPos.z, false));
+			} else if (GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 0) {
 				antiSpamClick = false;
 			}
 		}

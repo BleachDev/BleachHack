@@ -49,25 +49,25 @@ public class AutoCraft extends Module {
 			return;
 		}
 
-		if (!(mc.player.currentScreenHandler instanceof CraftingMenu))
+		if (!(mc.player.containerMenu instanceof CraftingMenu))
 			return;
 
 		// quick hack
-		CraftingMenu handler = (CraftingMenu) mc.player.currentScreenHandler;
+		CraftingMenu handler = (CraftingMenu) mc.player.containerMenu;
 		mc.player.getRecipeBook().setGuiOpen(handler.getCategory(), true);
 
-		CraftingMenu currentScreenHandler = (CraftingMenu) mc.player.currentScreenHandler;
-		var recipeResultCollectionList = mc.player.getRecipeBook().getOrderedResults();
+		CraftingMenu currentScreenHandler = (CraftingMenu) mc.player.containerMenu;
+		var recipeResultCollectionList = mc.player.getRecipeBook().getCollections();
 
 		boolean craftAll = getSetting(1).asToggle().getState();
 		boolean drop = getSetting(2).asToggle().getState();
 
 		for (var recipeResultCollection : recipeResultCollectionList) {
-			for (var recipe : recipeResultCollection.getAllRecipes()) {
-				var output = recipe.value().getResult(mc.getNetworkHandler().getRegistryManager()).getItem();
+			for (var recipe : recipeResultCollection.getRecipes()) {
+				var output = recipe.provider().getResult(mc.getConnection().registryAccess()).getItem();
 				if (getSetting(0).asList(Item.class).contains(output)) {
-					mc.interactionManager.clickRecipe(currentScreenHandler.syncId, recipe, craftAll);
-					mc.interactionManager.clickSlot(currentScreenHandler.syncId, 0, 0,
+					mc.gameMode.handlePlaceRecipe(currentScreenHandler.containerId, recipe, craftAll);
+					mc.gameMode.handleInventoryMouseClick(currentScreenHandler.containerId, 0, 0,
 							drop ? ClickAction.THROW : ClickAction.QUICK_MOVE, mc.player);
 
 					crafted++;

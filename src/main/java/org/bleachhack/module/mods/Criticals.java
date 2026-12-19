@@ -45,36 +45,36 @@ public class Criticals extends Module {
 	}
 
 	private void sendCritPackets() {
-		if (mc.player.isClimbing() || mc.player.isTouchingWater()
-				|| mc.player.hasStatusEffect(MobEffects.BLINDNESS) || mc.player.hasVehicle()) {
+		if (mc.player.onClimbable() || mc.player.isInWater()
+				|| mc.player.hasStatusEffect(MobEffects.BLINDNESS) || mc.player.isPassenger()) {
 			return;
 		}
 
 		boolean sprinting = mc.player.isSprinting();
 		if (sprinting) {
 			mc.player.setSprinting(false);
-			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 		}
 
-		if (mc.player.isOnGround()) {
+		if (mc.player.onGround()) {
 			double x = mc.player.getX();
 			double y = mc.player.getY();
 			double z = mc.player.getZ();
 			if (getSetting(0).asMode().getMode() == 0) {
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.0633, z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.0633, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y, z, false));
 			} else {
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.42, z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.65, z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.72, z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.53, z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.32, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.42, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.65, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.72, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.53, z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(x, y + 0.32, z, false));
 			}
 		}
 
 		if (sprinting) {
 			mc.player.setSprinting(true);
-			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+			mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
 		}
 	}
 }

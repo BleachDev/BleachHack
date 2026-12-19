@@ -44,9 +44,9 @@ public class WorldRenderer {
 	public static void drawText(Component text, double x, double y, double z, double offX, double offY, double scale, boolean fill) {
 		PoseStack matrices = matrixFrom(x, y, z);
 
-		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		Camera camera = mc.gameRenderer.getMainCamera();
+		matrices.multiply(Axis.YP.rotationDegrees(-camera.getYaw()));
+		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
 
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
@@ -59,18 +59,18 @@ public class WorldRenderer {
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 
 		if (fill) {
-			int opacity = (int) (Minecraft.getInstance().options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
-			mc.font.draw(text, -halfWidth, 0f, 553648127, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, opacity, 0xf000f0);
+			int opacity = (int) (Minecraft.getInstance().options.textBackgroundOpacity(0.25F) * 255.0F) << 24;
+			mc.font.draw(text, -halfWidth, 0f, 553648127, false, matrices.last().pose(), immediate, Font.TextLayerType.NORMAL, opacity, 0xf000f0);
 			immediate.draw();
 		} else {
-			matrices.push();
+			matrices.pushPose();
 			matrices.translate(1, 1, 0);
-			mc.font.draw(text.copy(), -halfWidth, 0f, 0x202020, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
+			mc.font.draw(text.copy(), -halfWidth, 0f, 0x202020, false, matrices.last().pose(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 			immediate.draw();
-			matrices.pop();
+			matrices.popPose();
 		}
 
-		mc.font.draw(text, -halfWidth, 0f, -1, false, matrices.peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
+		mc.font.draw(text, -halfWidth, 0f, -1, false, matrices.last().pose(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 		immediate.draw();
 
 		RenderSystem.disableBlend();
@@ -84,16 +84,16 @@ public class WorldRenderer {
 
 		PoseStack matrices = matrixFrom(x, y, z);
 
-		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		Camera camera = mc.gameRenderer.getMainCamera();
+		matrices.multiply(Axis.YP.rotationDegrees(-camera.getYaw()));
+		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
 
 		matrices.translate(offX, offY, 0);
 		matrices.scale((float) scale, (float) scale, 0.001f);
 
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(180f));
+		matrices.multiply(Axis.YP.rotationDegrees(180f));
 
-		mc.getBufferBuilders().getEntityVertexConsumers().draw();
+		mc.renderBuffers().getEntityVertexConsumers().draw();
 		
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
@@ -102,9 +102,9 @@ public class WorldRenderer {
 		DiffuseLighting.disableGuiDepthLighting();
 
 		mc.getItemRenderer().renderItem(item, ItemDisplayContext.GUI, 0xF000F0,
-				OverlayTexture.DEFAULT_UV, matrices, mc.getBufferBuilders().getEntityVertexConsumers(), mc.level, 0);
+				OverlayTexture.DEFAULT_UV, matrices, mc.renderBuffers().getEntityVertexConsumers(), mc.level, 0);
 
-		mc.getBufferBuilders().getEntityVertexConsumers().draw();
+		mc.renderBuffers().getEntityVertexConsumers().draw();
 
 		RenderSystem.setShaderLights(currentLight[0], currentLight[1]);
 		RenderSystem.disableBlend();
@@ -113,9 +113,9 @@ public class WorldRenderer {
 	public static PoseStack matrixFrom(double x, double y, double z) {
 		PoseStack matrices = new PoseStack();
 
-		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+		Camera camera = mc.gameRenderer.getMainCamera();
+		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
+		matrices.multiply(Axis.YP.rotationDegrees(camera.getYaw() + 180.0F));
 
 		matrices.translate(x - camera.getPos().x, y - camera.getPos().y, z - camera.getPos().z);
 

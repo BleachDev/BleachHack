@@ -74,11 +74,11 @@ public class WorldUtils {
 	public static List<LevelChunk> getLoadedChunks() {
 		List<LevelChunk> chunks = new ArrayList<>();
 
-		int viewDist = mc.options.getViewDistance().getValue();
+		int viewDist = mc.options.renderDistance().getValue();
 
 		for (int x = -viewDist; x <= viewDist; x++) {
 			for (int z = -viewDist; z <= viewDist; z++) {
-				LevelChunk chunk = mc.level.getChunkManager().getWorldChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
+				LevelChunk chunk = mc.level.getChunkSource().getChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
 
 				if (chunk != null) {
 					chunks.add(chunk);
@@ -116,8 +116,8 @@ public class WorldUtils {
 			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
 				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
 					int fx = x, fy = y, fz = z;
-					if (mc.level.getBlockState(new BlockPos(x, y, z)).getCollisionShape(mc.level, new BlockPos(x, y, z)).getBoundingBoxes().stream()
-							.anyMatch(b -> b.offset(fx, fy, fz).intersects(box))) {
+					if (mc.level.getBlockState(new BlockPos(x, y, z)).getCollisionShape(mc.level, new BlockPos(x, y, z)).toAabbs().stream()
+							.anyMatch(b -> b.move(fx, fy, fz).intersects(box))) {
 						return true;
 					}
 				}
@@ -132,7 +132,7 @@ public class WorldUtils {
 	}
 
 	public static boolean placeBlock(BlockPos pos, int slot, int rotateMode, boolean forceLegit, boolean airPlace, boolean swingHand) {
-		if (!mc.level.isInBuildLimit(pos) || !isBlockEmpty(pos))
+		if (!mc.level.isInWorldBounds(pos) || !isBlockEmpty(pos))
 			return false;
 
 		for (Direction d : Direction.values()) {
@@ -141,7 +141,7 @@ public class WorldUtils {
 
 			Block neighborBlock = mc.level.getBlockState(pos.offset(d)).getBlock();
 
-			if (!airPlace && neighborBlock.getDefaultState().isReplaceable())
+			if (!airPlace && neighborBlock.defaultBlockState().canBeReplaced())
 				continue;
 
 			Vec3 vec = getLegitLookPos(pos.offset(d), d.getOpposite(), true, 5);
@@ -158,7 +158,7 @@ public class WorldUtils {
 				}
 			}
 
-			int prevSlot = mc.player.getInventory().selectedSlot;
+			int prevSlot = mc.player.getInventory().selected;
 			InteractionHand hand = InventoryUtils.selectSlot(slot);
 
 			if (hand == null) {
@@ -172,22 +172,22 @@ public class WorldUtils {
 			}
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock)) {
-				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
+				mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
 			}
 
 			if (swingHand) {
 				mc.player.swingHand(hand);
 			} else {
-				mc.player.networkHandler.sendPacket(ServerboundPunchPacket.INSTANCE);
+				mc.player.connection.sendPacket(ServerboundPunchPacket.INSTANCE);
 			}
 
-			mc.interactionManager.interactBlock(mc.player, hand,
-					new BlockHitResult(Vec3.ofCenter(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
+			mc.gameMode.interactBlock(mc.player, hand,
+					new BlockHitResult(Vec3.atCenterOf(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
-				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
+				mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
 
-			mc.player.getInventory().selectedSlot = prevSlot;
+			mc.player.getInventory().selected = prevSlot;
 
 			return true;
 		}
@@ -200,24 +200,24 @@ public class WorldUtils {
 	}
 
 	public static Vec3 getLegitLookPos(AABB box, Direction dir, boolean raycast, int res, double extrude) {
-		Vec3 eyePos = mc.player.getEyePos();
+		Vec3 eyePos = mc.player.getEyePosition();
 		Vec3 blockPos = new Vec3(box.minX, box.minY, box.minZ).add(
-				(dir == Direction.WEST ? -extrude : dir.getOffsetX() * box.getLengthX() + extrude),
-				(dir == Direction.DOWN ? -extrude : dir.getOffsetY() * box.getLengthY() + extrude),
-				(dir == Direction.NORTH ? -extrude : dir.getOffsetZ() * box.getLengthZ() + extrude));
+				(dir == Direction.WEST ? -extrude : dir.getStepX() * box.getXsize() + extrude),
+				(dir == Direction.DOWN ? -extrude : dir.getStepY() * box.getYsize() + extrude),
+				(dir == Direction.NORTH ? -extrude : dir.getStepZ() * box.getZsize() + extrude));
 
 		for (double i = 0; i <= 1; i += 1d / (double) res) {
 			for (double j = 0; j <= 1; j += 1d / (double) res) {
 				Vec3 lookPos = blockPos.add(
-						(dir.getAxis() == Axis.X ? 0 : i * box.getLengthX()),
-						(dir.getAxis() == Axis.Y ? 0 : dir.getAxis() == Axis.Z ? j * box.getLengthY() : i * box.getLengthY()),
-						(dir.getAxis() == Axis.Z ? 0 : j * box.getLengthZ()));
+						(dir.getAxis() == Axis.X ? 0 : i * box.getXsize()),
+						(dir.getAxis() == Axis.Y ? 0 : dir.getAxis() == Axis.Z ? j * box.getYsize() : i * box.getYsize()),
+						(dir.getAxis() == Axis.Z ? 0 : j * box.getZsize()));
 
 				if (eyePos.distanceTo(lookPos) > 4.55)
 					continue;
 
 				if (raycast) {
-					if (mc.level.raycast(new ClipContext(eyePos, lookPos,
+					if (mc.level.traverseBlocks(new ClipContext(eyePos, lookPos,
 							ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS) {
 						return lookPos;
 					}
@@ -231,7 +231,7 @@ public class WorldUtils {
 	}
 
 	public static boolean isBlockEmpty(BlockPos pos) {
-		if (!mc.level.getBlockState(pos).isReplaceable()) {
+		if (!mc.level.getBlockState(pos).canBeReplaced()) {
 			return false;
 		}
 
@@ -256,23 +256,23 @@ public class WorldUtils {
 	public static void facePos(double x, double y, double z) {
 		float[] rot = getViewingRotation(mc.player, x, y, z);
 
-		mc.player.setYaw(mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw()));
-		mc.player.setPitch(mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch()));
+		mc.player.setYaw(mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()));
+		mc.player.setPitch(mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()));
 	}
 
 	public static void facePosPacket(double x, double y, double z) {
 		float[] rot = getViewingRotation(mc.player, x, y, z);
 
-		if (!mc.player.hasVehicle()) {
-			mc.player.headYaw = mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw());
-			mc.player.bodyYaw = mc.player.headYaw;
-			mc.player.renderPitch = mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch());
+		if (!mc.player.isPassenger()) {
+			mc.player.yHeadRot = mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot());
+			mc.player.yBodyRot = mc.player.yHeadRot;
+			mc.player.xBob = mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot());
 		}
 
-		mc.player.networkHandler.sendPacket(
+		mc.player.connection.sendPacket(
 				new ServerboundMovePlayerPacket.LookAndOnGround(
-						mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw()),
-						mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround()));
+						mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()),
+						mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()), mc.player.onGround()));
 	}
 	
 	public static float[] getViewingRotation(Entity entity, double x, double y, double z) {
@@ -290,7 +290,7 @@ public class WorldUtils {
 	public static int getTopBlockIgnoreLeaves(int x, int z) {
 		int top = mc.level.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
 
-		while (top > mc.level.getBottomY()) {
+		while (top > mc.level.getMinBuildHeight()) {
 			BlockState state = mc.level.getBlockState(new BlockPos(x, top, z));
 
 			if (!(state.isAir() || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof PlantBlock)) {

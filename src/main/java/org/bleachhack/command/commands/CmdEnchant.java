@@ -70,7 +70,7 @@ public class CmdEnchant extends Command {
 		enchantments.put(new String[] { "sharpness", "sharp" }, Enchantments.SHARPNESS);
 		enchantments.put(new String[] { "silk_touch", "silk" }, Enchantments.SILK_TOUCH);
 		enchantments.put(new String[] { "smite" }, Enchantments.SMITE);
-		enchantments.put(new String[] { "sweeping_edge", "sweep" }, Enchantments.SWEEPING);
+		enchantments.put(new String[] { "sweeping_edge", "sweep" }, Enchantments.SWEEPING_EDGE);
 		enchantments.put(new String[] { "thorns" }, Enchantments.THORNS);
 		enchantments.put(new String[] { "soul_speed", "soul" }, Enchantments.SOUL_SPEED);
 		enchantments.put(new String[] { "unbreaking" }, Enchantments.UNBREAKING);
@@ -82,7 +82,7 @@ public class CmdEnchant extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws CmdSyntaxException {
-		if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+		if (!mc.gameMode.getPlayerMode().isCreative()) {
 			BleachLogger.error("Not In Creative Mode!");
 			return;
 		}
@@ -95,7 +95,7 @@ public class CmdEnchant extends Command {
 			MutableComponent text = Component.literal("");
 			int i = 0;
 			for (String[] s: enchantments.keySet()) {
-				int color = i % 2 == 0 ? BleachLogger.INFO_COLOR : ChatFormatting.AQUA.getColorValue();
+				int color = i % 2 == 0 ? BleachLogger.INFO_COLOR : ChatFormatting.AQUA.getColor();
 				text.append(Component.literal("§7[§r" + String.join("§7/§r", s) + "§7] ").setStyle(Style.EMPTY.withColor(color)));
 				i++;
 			}
@@ -105,7 +105,7 @@ public class CmdEnchant extends Command {
 		}
 
 		int level = args.length == 1 ? 1 : Integer.parseInt(args[1]);
-		ItemStack item = mc.player.getInventory().getMainHandStack();
+		ItemStack item = mc.player.getInventory().getSelected();
 
 		if (args[0].equalsIgnoreCase("all")) {
 			for (Enchantment e : BuiltInRegistries.ENCHANTMENT) {
@@ -118,7 +118,7 @@ public class CmdEnchant extends Command {
 		int i = NumberUtils.toInt(args[0], -1);
 
 		if (i != -1) {
-			enchant(item, Enchantment.byRawId(i), level);
+			enchant(item, Enchantment.byId(i), level);
 		} else {
 			enchant(item, enchantments.entrySet().stream()
 					.filter(e -> ArrayUtils.contains(e.getKey(), args[0]))
@@ -133,7 +133,7 @@ public class CmdEnchant extends Command {
 		}
 
 		if (item.getNbt() == null)
-			item.setNbt(new CompoundTag());
+			item.setTag(new CompoundTag());
 		if (!item.getNbt().contains("Enchantments", 9)) {
 			item.getNbt().put("Enchantments", new ListTag());
 		}

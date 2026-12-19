@@ -49,7 +49,7 @@ public class CommandSuggestor {
 		if (!Option.CHAT_SHOW_SUGGESTIONS.getValue())
 			return;
 
-		Screen screen = Minecraft.getInstance().currentScreen;
+		Screen screen = Minecraft.getInstance().this$0;
 
 		if (screen instanceof ChatScreen) {
 			EditBox field = ((AccessorChatScreen) screen).getChatField();
@@ -93,13 +93,13 @@ public class CommandSuggestor {
 					String suggestion = suggestions.get(i);
 
 					event.getContext().fill(startX, startY, startX + length + 2, startY + 12, 0xd0000000);
-					event.getContext().drawTextWithShadow(Minecraft.getInstance().font,
+					event.getContext().drawString(Minecraft.getInstance().font,
 							suggestion, startX + 1, startY + 2, i == selected ? 0xffff00: 0xb0b0b0);
 
 					startY += 12;
 				}
 
-				event.getContext().pose().pop();
+				event.getContext().pose().popPose();
 			}
 		}
 	}
@@ -115,7 +115,7 @@ public class CommandSuggestor {
 				updateScroll();
 			} else if (event.getKey() == GLFW.GLFW_KEY_SPACE || event.getKey() == GLFW.GLFW_KEY_TAB) {
 				if (selected >= 0 && selected < suggestions.size()) {
-					EditBox field = ((AccessorChatScreen) Minecraft.getInstance().currentScreen).getChatField();
+					EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
 					String[] split = field.getText().split(" ", -1);
 					int offset = split[split.length - 1].length() - (split.length == 1 ? Command.getPrefix().length() : 0);
 
@@ -129,7 +129,7 @@ public class CommandSuggestor {
 
 	@BleachSubscribe
 	public void onKeyPressChat(EventKeyPress.InChat event) {
-		EditBox field = ((AccessorChatScreen) Minecraft.getInstance().currentScreen).getChatField();
+		EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
 		if (field.getText().startsWith(Command.getPrefix())
 				&& (event.getKey() == GLFW.GLFW_KEY_TAB || event.getKey() == GLFW.GLFW_KEY_UP || event.getKey() == GLFW.GLFW_KEY_DOWN)) {
 			event.setCancelled(true);
@@ -146,7 +146,7 @@ public class CommandSuggestor {
 
 	@BleachSubscribe
 	public void onOpenScreen(EventOpenScreen event) {
-		if (Minecraft.getInstance().currentScreen instanceof ChatScreen) {
+		if (Minecraft.getInstance().this$0 instanceof ChatScreen) {
 			reset();
 		}
 	}

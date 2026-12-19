@@ -27,7 +27,7 @@ public class Boxes {
 
 	/** Offsets this box so that minX, minY and minZ are all zero. **/
 	public static AABB moveToZero(AABB box) {
-		return box.offset(getMinVec(box).negate());
+		return box.move(getMinVec(box).reverse());
 	}
 
 	/** Returns the distance between to oppisite corners of the box. **/
@@ -37,7 +37,7 @@ public class Boxes {
 
 	/** Returns the length of an axis in the box. **/
 	public static double getAxisLength(AABB box, Axis axis) {
-		return box.getMax(axis) - box.getMin(axis);
+		return box.max(axis) - box.min(axis);
 	}
 
 	/** Returns a box with each axis multiplied by the amount specified. **/
@@ -47,7 +47,7 @@ public class Boxes {
 
 	/** Returns a box with each axis multiplied by the amount specified. **/
 	public static AABB multiply(AABB box, double x, double y, double z) {
-		return box.expand(
+		return box.inflate(
 				getAxisLength(box, Axis.X) * (x - 1) / 2d,
 				getAxisLength(box, Axis.Y) * (y - 1) / 2d,
 				getAxisLength(box, Axis.Z) * (z - 1) / 2d);

@@ -84,44 +84,44 @@ public class AutoFarm extends Module {
 
 		// Special case for moss to maximize efficiency
 		if (bonemealSetting.getState() && bonemealSetting.getChild(6).asToggle().getState()) {
-			int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.BONE_MEAL);
+			int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.BONE_MEAL);
 			if (slot != -1) {
-				BlockPos bestBlock = BlockPos.streamOutwards(BlockPos.ofFloored(mc.player.getEyePos()), ceilRange, ceilRange, ceilRange)
-						.filter(b -> mc.player.getEyePos().distanceTo(Vec3.ofCenter(b)) <= range && !mossMap.containsKey(b))
+				BlockPos bestBlock = BlockPos.withinManhattanStream(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange)
+						.filter(b -> mc.player.getEyePosition().distanceTo(Vec3.ofCenter(b)) <= range && !mossMap.containsKey(b))
 						.map(b -> Pair.of(b.toImmutable(), getMossSpots(b)))
 						.filter(p -> p.getRight() > 10)
 						.map(Pair::getLeft)
 						.min(Comparator.reverseOrder()).orElse(null);
 
 				if (bestBlock != null) {
-					if (!mc.level.isAir(bestBlock.up())) {
-						mc.interactionManager.updateBlockBreakingProgress(bestBlock.up(), Direction.UP);
+					if (!mc.level.isEmptyBlock(bestBlock.above())) {
+						mc.gameMode.updateBlockBreakingProgress(bestBlock.above(), Direction.UP);
 					}
 
 					InteractionHand hand = InventoryUtils.selectSlot(slot);
-					mc.interactionManager.interactBlock(mc.player, hand,
-							new BlockHitResult(Vec3.ofCenter(bestBlock, 1), Direction.UP, bestBlock, false));
+					mc.gameMode.interactBlock(mc.player, hand,
+							new BlockHitResult(Vec3.atCenterOf(bestBlock, 1), Direction.UP, bestBlock, false));
 					mossMap.put(bestBlock, 100);
 					return;
 				}
 			}
 		}
 
-		for (BlockPos pos: BlockPos.iterateOutwards(BlockPos.ofFloored(mc.player.getEyePos()), ceilRange, ceilRange, ceilRange)) {
-			if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) > range)
+		for (BlockPos pos: BlockPos.withinManhattan(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange)) {
+			if (mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > range)
 				continue;
 
 			BlockState state = mc.level.getBlockState(pos);
 			Block block = state.getBlock();
-			if (tillSetting.getState() && canTill(block) && mc.level.isAir(pos.up())) {
+			if (tillSetting.getState() && canTill(block) && mc.level.isEmptyBlock(pos.above())) {
 				if (!tillSetting.getChild(0).asToggle().getState()
 						|| BlockPos.stream(pos.getX() - 4, pos.getY(), pos.getZ() - 4, pos.getX() + 4, pos.getY(), pos.getZ() + 4).anyMatch(
 								b -> mc.level.getFluidState(b).isIn(FluidTags.WATER))) {
-					InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getStack(i).getItem() instanceof HoeItem);
+					InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getItem(i).getItem() instanceof HoeItem);
 					
 					if (hand != null) {
-						mc.interactionManager.interactBlock(mc.player, hand,
-								new BlockHitResult(Vec3.ofCenter(pos, 1), Direction.UP, pos, false));
+						mc.gameMode.interactBlock(mc.player, hand,
+								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}
@@ -136,15 +136,15 @@ public class AutoFarm extends Module {
 						|| (harvestSetting.getChild(4).asToggle().getState() && block instanceof SweetBerryBushBlock && state.get(SweetBerryBushBlock.AGE) >= 3)
 						|| (harvestSetting.getChild(5).asToggle().getState() && shouldHarvestTallCrop(pos, block, SugarCaneBlock.class))
 						|| (harvestSetting.getChild(6).asToggle().getState() && shouldHarvestTallCrop(pos, block, CactusBlock.class))) {
-					mc.interactionManager.updateBlockBreakingProgress(pos, Direction.UP);
+					mc.gameMode.updateBlockBreakingProgress(pos, Direction.UP);
 					return;
 				}
 			}
 
-			if (plantSetting.getState() && mc.level.getOtherEntities(null, new AABB(pos.up()), EntitySelector.VALID_LIVING_ENTITY).isEmpty()) {
-				if (block instanceof FarmlandBlock && mc.level.isAir(pos.up())) {
+			if (plantSetting.getState() && mc.level.getEntities(null, new AABB(pos.above()), EntitySelector.LIVING_ENTITY_STILL_ALIVE).isEmpty()) {
+				if (block instanceof FarmlandBlock && mc.level.isEmptyBlock(pos.above())) {
 					int slot = InventoryUtils.getSlot(true, i -> {
-						Item item = mc.player.getInventory().getStack(i).getItem();
+						Item item = mc.player.getInventory().getItem(i).getItem();
 
 						if (plantSetting.getChild(0).asToggle().getState() && (item == Items.WHEAT_SEEDS || item == Items.CARROT || item == Items.POTATO || item == Items.BEETROOT_SEEDS)) {
 							return true;
@@ -154,23 +154,23 @@ public class AutoFarm extends Module {
 					});
 
 					if (slot != -1) {
-						WorldUtils.placeBlock(pos.up(), slot, 0, false, false, true);
+						WorldUtils.placeBlock(pos.above(), slot, 0, false, false, true);
 						return;
 					}
 				}
 
-				if (block instanceof SoulSandBlock && mc.level.isAir(pos.up()) && plantSetting.getChild(2).asToggle().getState()) {
-					int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.NETHER_WART);
+				if (block instanceof SoulSandBlock && mc.level.isEmptyBlock(pos.above()) && plantSetting.getChild(2).asToggle().getState()) {
+					int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.NETHER_WART);
 
 					if (slot != -1) {
-						WorldUtils.placeBlock(pos.up(), slot, 0, false, false, true);
+						WorldUtils.placeBlock(pos.above(), slot, 0, false, false, true);
 						return;
 					}
 				}
 			}
 
 			if (bonemealSetting.getState()) {
-				int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.BONE_MEAL);
+				int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.BONE_MEAL);
 
 				if (slot != -1) {
 					if ((bonemealSetting.getChild(0).asToggle().getState() && block instanceof CropBlock && !((CropBlock) block).isMature(state))
@@ -180,8 +180,8 @@ public class AutoFarm extends Module {
 							|| (bonemealSetting.getChild(4).asToggle().getState() && block instanceof MushroomPlantBlock)
 							|| (bonemealSetting.getChild(5).asToggle().getState() && (block instanceof SaplingBlock || block instanceof AzaleaBlock) && canPlaceSapling(pos))) {
 						InteractionHand hand = InventoryUtils.selectSlot(slot);
-						mc.interactionManager.interactBlock(mc.player, hand,
-								new BlockHitResult(Vec3.ofCenter(pos, 1), Direction.UP, pos, false));
+						mc.gameMode.interactBlock(mc.player, hand,
+								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}
@@ -191,17 +191,17 @@ public class AutoFarm extends Module {
 
 	private boolean shouldHarvestTallCrop(BlockPos pos, Block posBlock, Class<? extends Block> blockClass) {
 		return posBlock.getClass().equals(blockClass)
-				&& mc.level.getBlockState(pos.down()).getBlock().getClass().equals(blockClass)
-				&& !mc.level.getBlockState(pos.down(2)).getBlock().getClass().equals(blockClass);
+				&& mc.level.getBlockState(pos.below()).getBlock().getClass().equals(blockClass)
+				&& !mc.level.getBlockState(pos.below(2)).getBlock().getClass().equals(blockClass);
 	}
 
 	private int getMossSpots(BlockPos pos) {
 		if (mc.level.getBlockState(pos).getBlock() != Blocks.MOSS_BLOCK
-				|| mc.level.getBlockState(pos.up()).getHardness(mc.level, pos) != 0f) {
+				|| mc.level.getBlockState(pos.above()).getDestroySpeed(mc.level, pos) != 0f) {
 			return 0;
 		}
 
-		return (int) BlockPos.streamOutwards(pos, 3, 4, 3)
+		return (int) BlockPos.withinManhattanStream(pos, 3, 4, 3)
 				.filter(b -> isMossGrowableOn(mc.level.getBlockState(b).getBlock()) && mc.level.isAir(b.up()))
 				.count();
 	}

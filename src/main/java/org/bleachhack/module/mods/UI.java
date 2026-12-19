@@ -56,7 +56,7 @@ public class UI extends Module {
 	private Component durabilityText = Component.empty();
 	private Component serverText = Component.empty();
 	private Component timestampText = Component.empty();
-	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.getBufferBuilders().getEffectVertexConsumers());
+	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.renderBuffers().getEffectVertexConsumers());
 
 	private long prevTime = 0;
 	private double tps = 20;
@@ -106,49 +106,49 @@ public class UI extends Module {
 				new UIWindow(new Position("l", 1, "b", 0), container,
 						() -> getSetting(3).asToggle().getState(),
 						() -> new int[] { mc.font.width(coordsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, coordsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, coordsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("fps",
 				new UIWindow(new Position("l", 1, "coords", 0), container,
 						() -> getSetting(1).asToggle().getState(),
 						() -> new int[] { mc.font.width(fpsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, fpsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, fpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("ping",
 				new UIWindow(new Position("l", 1, "fps", 0), container,
 						() -> getSetting(2).asToggle().getState(),
 						() -> new int[] { mc.font.width(pingText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, pingText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, pingText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("tps",
 				new UIWindow(new Position("l", 1, "ping", 0), container,
 						() -> getSetting(4).asToggle().getState(),
 						() -> new int[] { mc.font.width(tpsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, tpsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, tpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("durability",
 				new UIWindow(new Position(0.2, 0.9), container,
 						() -> getSetting(5).asToggle().getState(),
 						() -> new int[] { mc.font.width(durabilityText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, durabilityText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, durabilityText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("server",
 				new UIWindow(new Position(0.2, 0.85, "durability", 0), container,
 						() -> getSetting(6).asToggle().getState(),
 						() -> new int[] { mc.font.width(serverText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, serverText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, serverText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("timestamp",
 				new UIWindow(new Position(0.2, 0.8, "server", 0), container,
 						() -> getSetting(7).asToggle().getState(),
 						() -> new int[] { mc.font.width(timestampText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, timestampText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.drawString(mc.font, timestampText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		// Players
@@ -199,33 +199,33 @@ public class UI extends Module {
 			int watermarkMode = getSetting(0).asToggle().getChild(3).asToggle().getChild(0).asMode().getMode();
 
 			if (watermarkMode == 0) {
-				moduleListText.add(0, BleachHack.watermark.getText().append(Component.literal(" " + BleachHack.VERSION).styled(s -> s.withColor(TextColor.fromRgb(0xf0f0f0)))));
+				moduleListText.add(0, BleachHack.watermark.getText().append(Component.literal(" " + BleachHack.VERSION).withStyle(s -> s.withColor(TextColor.fromRgb(0xf0f0f0)))));
 			} else {
 				moduleListText.add(0, Component.literal("§a> BleachHack " + BleachHack.VERSION));
 			}
 		}
 
 		// FPS
-		int fps = Minecraft.currentFps;
+		int fps = Minecraft.fps;
 		fpsText = Component.literal("FPS: ")
 				.append(colorText(Integer.toString(fps), Math.min(fps, 120) / 360f));
 
 		// Ping
-		PlayerInfo playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.connection.getPlayerListEntry(mc.player.getGameProfile().getId());
 		int ping = playerEntry == null ? 0 : playerEntry.getLatency();
 		pingText = Component.literal("Ping: ")
 				.append(colorText(Integer.toString(ping), (800 - Mth.clamp(ping, 0, 800)) / 2400f));
 
 		// Coords
-		boolean nether = mc.level.getRegistryKey().getValue().getPath().contains("nether");
-		BlockPos pos = mc.player.getBlockPos();
+		boolean nether = mc.level.dimension().getValue().getPath().contains("nether");
+		BlockPos pos = mc.player.blockPosition();
 		BlockPos pos2 = nether ? BlockPos.ofFloored(mc.player.getPos().multiply(8, 1, 8))
 				: BlockPos.ofFloored(mc.player.getPos().multiply(0.125, 1, 0.125));
 
 		coordsText = Component.literal("XYZ: ")
-				.append(Component.literal(pos.getX() + " " + pos.getY() + " " + pos.getZ()).styled(s -> s.withColor(nether ? 0xb02020 : 0x40f0f0)))
+				.append(Component.literal(pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(s -> s.withColor(nether ? 0xb02020 : 0x40f0f0)))
 				.append(" [")
-				.append(Component.literal(pos2.getX() + " " + pos2.getY() + " " + pos2.getZ()).styled(s -> s.withColor(nether ? 0x40f0f0 : 0xb02020)))
+				.append(Component.literal(pos2.getX() + " " + pos2.getY() + " " + pos2.getZ()).withStyle(s -> s.withColor(nether ? 0x40f0f0 : 0xb02020)))
 				.append("]");
 
 		// TPS
@@ -237,10 +237,10 @@ public class UI extends Module {
 				.append(suffix);
 
 		// Durability
-		ItemStack mainhand = mc.player.getMainHandStack();
-		if (mainhand.isDamageable()) {
-			int durability = mainhand.getOrCreateNbt().contains("dmg")
-					? NumberUtils.toInt(mainhand.getOrCreateNbt().get("dmg").asString()) : mainhand.getMaxDamage() - mainhand.getDamage();
+		ItemStack mainhand = mc.player.getMainHandItem();
+		if (mainhand.isDamageableItem()) {
+			int durability = mainhand.getOrCreateTag().contains("dmg")
+					? NumberUtils.toInt(mainhand.getOrCreateTag().get("dmg").asString()) : mainhand.getMaxDamage() - mainhand.getDamageValue();
 
 			durabilityText = Component.literal("Durability: ")
 					.append(colorText(Integer.toString(durability), (float) durability / mainhand.getMaxDamage() / 3f % 1f));
@@ -249,9 +249,9 @@ public class UI extends Module {
 		}
 
 		// Server
-		String server = mc.getCurrentServerEntry() == null ? "Singleplayer" : mc.getCurrentServerEntry().address;
+		String server = mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
 		serverText = Component.literal("Server: ")
-				.append(Component.literal(server).styled(s -> s.withColor(ChatFormatting.LIGHT_PURPLE)));
+				.append(Component.literal(server).withStyle(s -> s.withColor(ChatFormatting.LIGHT_PURPLE)));
 
 		// Timestamp
 		String timeString = ZonedDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd HH:mm:ss"
@@ -259,17 +259,17 @@ public class UI extends Module {
 				+ (getSetting(7).asToggle().getChild(1).asToggle().getState() ? " yyyy" : "")));
 
 		timestampText = Component.literal("Time: ")
-				.append(Component.literal(timeString).styled(s -> s.withColor(ChatFormatting.YELLOW)));
+				.append(Component.literal(timeString).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
 	}
 
 	@BleachSubscribe
 	public void onDrawOverlay(EventRenderInGameHud event) {
-		if (mc.currentScreen instanceof UIClickGuiScreen) {
+		if (mc.this$0 instanceof UIClickGuiScreen) {
 			return;
 		}
 
 		UIContainer container = UIClickGuiScreen.INSTANCE.getUIContainer();
-		container.updatePositions(mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight());
+		container.updatePositions(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
 		container.render(event.getContext());
 	}
 
@@ -292,7 +292,7 @@ public class UI extends Module {
 		boolean inner = getSetting(0).asToggle().getChild(0).asToggle().getState();
 		boolean outer = getSetting(0).asToggle().getChild(1).asToggle().getState();
 		boolean fill = getSetting(0).asToggle().getChild(2).asToggle().getState();
-		boolean rightAlign = x + mc.font.width(moduleListText.get(0)) / 2 > mc.getWindow().getScaledWidth() / 2;
+		boolean rightAlign = x + mc.font.width(moduleListText.get(0)) / 2 > mc.getWindow().getGuiScaledWidth() / 2;
 
 		int startX = rightAlign ? x + mc.font.width(moduleListText.get(0)) + 3 + (inner ? 1 : 0) + (outer ? 1 : 0) : x;
 		for (Component t : moduleListText) {
@@ -312,7 +312,7 @@ public class UI extends Module {
 				drawContext.fill(outerX, y + arrayCount * 10, outerX + 1, y + 10 + arrayCount * 10, color);
 			}
 
-			drawContext.drawTextWithShadow(mc.font, t, textStart, y + 1 + arrayCount * 10, color);
+			drawContext.drawString(mc.font, t, textStart, y + 1 + arrayCount * 10, color);
 			arrayCount++;
 		}
 	}
@@ -320,12 +320,12 @@ public class UI extends Module {
 	// --- Players
 
 	public int[] getPlayerSize() {
-		List<Integer> nameLengths = mc.level.getPlayers().stream()
+		List<Integer> nameLengths = mc.level.players().stream()
 				.filter(e -> e != mc.player)
 				.map(e -> mc.font.width(
 						e.getDisplayName().getString()
 						+ " | "
-						+ e.getBlockPos().getX() + " " + e.getBlockPos().getY() + " " + e.getBlockPos().getZ()
+						+ e.blockPosition().getX() + " " + e.blockPosition().getY() + " " + e.blockPosition().getZ()
 						+ " (" + Math.round(mc.player.distanceTo(e)) + "m)"))
 				.collect(Collectors.toList());
 
@@ -336,10 +336,10 @@ public class UI extends Module {
 	}
 
 	public void drawPlayerList(GuiGraphicsExtractor drawContext, int x, int y) {
-		drawContext.drawTextWithShadow(mc.font, "Players:", x + 1, y + 1, 0xff0000);
+		drawContext.drawString(mc.font, "Players:", x + 1, y + 1, 0xff0000);
 
 		int count = 1;
-		for (Entity e : mc.level.getPlayers().stream()
+		for (Entity e : mc.level.players().stream()
 				.filter(e -> e != mc.player)
 				.sorted(Comparator.comparing(mc.player::distanceTo))
 				.toList()) {
@@ -348,7 +348,7 @@ public class UI extends Module {
 			String text =
 					e.getDisplayName().getString()
 					+ " §7|§r " +
-					e.getBlockPos().getX() + " " + e.getBlockPos().getY() + " " + e.getBlockPos().getZ()
+					e.blockPosition().getX() + " " + e.blockPosition().getY() + " " + e.blockPosition().getZ()
 					+ " (" + dist + "m)";
 
 			int playerColor =
@@ -356,7 +356,7 @@ public class UI extends Module {
 					((255 - (int) Math.min(dist * 2.1, 255) & 0xFF) << 16) |
 					(((int) Math.min(dist * 4.28, 255) & 0xFF) << 8);
 
-			drawContext.drawTextWithShadow(mc.font, text, x + 1, y + 1 + count * 10, playerColor);
+			drawContext.drawString(mc.font, text, x + 1, y + 1 + count * 10, playerColor);
 			count++;
 		}
 	}
@@ -375,10 +375,10 @@ public class UI extends Module {
 			int xd = x + 72 - mc.font.width(text) / 2;
 			switch (getSetting(10).asToggle().getChild(0).asMode().getMode()) {
 
-				case 0 -> drawContext.drawTextWithShadow(mc.font, text, xd, (int) (y + 1 + Math.min((time - lastPacket - 1200) / 20, 0)), 0xd0d0d0);
-				case 1 -> drawContext.drawTextWithShadow(mc.font, text, xd, y + 1,
+				case 0 -> drawContext.drawString(mc.font, text, xd, (int) (y + 1 + Math.min((time - lastPacket - 1200) / 20, 0)), 0xd0d0d0);
+				case 1 -> drawContext.drawString(mc.font, text, xd, y + 1,
 						(Mth.clamp((int) (time - lastPacket - 500) / 3, 5, 255) << 24) | 0xd0d0d0);
-				case 2 -> drawContext.drawTextWithShadow(mc.font, text, xd, y + 1, 0xd0d0d0);
+				case 2 -> drawContext.drawString(mc.font, text, xd, y + 1, 0xd0d0d0);
 			}
 		}
 	}
@@ -404,7 +404,7 @@ public class UI extends Module {
 			RenderSystem.enableDepthTest();
 			//mc.getItemRenderer().renderInGuiWithOverrides(matrices, is, curX, curY);
 
-			int durcolor = is.isDamageable() ? 0xff000000 | Mth.hsvToRgb((float) (is.getMaxDamage() - is.getDamage()) / is.getMaxDamage() / 3.0F, 1.0F, 1.0F) : 0;
+			int durcolor = is.isDamageableItem() ? 0xff000000 | Mth.hsvToRgb((float) (is.getMaxDamage() - is.getDamageValue()) / is.getMaxDamage() / 3.0F, 1.0F, 1.0F) : 0;
 
 			drawContext.pose().push();
 			drawContext.pose().translate(0, 0, /*mc.getItemRenderer().zOffset +*/ 200);
@@ -416,32 +416,32 @@ public class UI extends Module {
 				drawContext.pose().translate(curX + 19 - mc.font.width(s), curY + 9, 0);
 				drawContext.pose().scale(0.85f, 0.85f, 1f);
 
-				drawContext.drawTextWithShadow(mc.font, s, 0, 0, 0xffffff);
-				drawContext.pose().pop();
+				drawContext.drawString(mc.font, s, 0, 0, 0xffffff);
+				drawContext.pose().popPose();
 			}
 
-			if (is.isDamageable()) {
+			if (is.isDamageableItem()) {
 				int mode = getSetting(9).asToggle().getChild(1).asMode().getMode();
 				if (mode == 0) {
 					drawContext.pose().push();
 					drawContext.pose().scale(0.75f, 0.75f, 1f);
 
-					String dur = Integer.toString(is.getMaxDamage() - is.getDamage());
-					drawContext.drawTextWithShadow(mc.font, dur, (int) ((curX + 7 - mc.font.width(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
+					String dur = Integer.toString(is.getMaxDamage() - is.getDamageValue());
+					drawContext.drawString(mc.font, dur, (int) ((curX + 7 - mc.font.width(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
 
-					drawContext.pose().pop();
+					drawContext.pose().popPose();
 				} else if (mode == 1) {
-					int barLength = Math.round(13.0F - is.getDamage() * 13.0F / is.getMaxDamage());
+					int barLength = Math.round(13.0F - is.getDamageValue() * 13.0F / is.getMaxDamage());
 					drawContext.fill(curX + 2, curY + 13, curX + 15, curY + 15, 0xff000000);
 					drawContext.fill(curX + 2, curY + 13, curX + 2 + barLength, curY + 14, durcolor);
 				} else {
-					int barLength = Math.round(12.0F - is.getDamage() * 12.0F / is.getMaxDamage());
+					int barLength = Math.round(12.0F - is.getDamageValue() * 12.0F / is.getMaxDamage());
 					drawContext.fill(curX + 15, curY + 2, curX + 17, curY + 14, 0xff000000);
 					drawContext.fill(curX + 15, curY + 2, curX + 16, curY + 2 + barLength, durcolor);
 				}
 			}
 
-			drawContext.pose().pop();
+			drawContext.pose().popPose();
 		}
 	}
 
@@ -458,16 +458,16 @@ public class UI extends Module {
 
 			drawContext.pose().push();
 			for (int i = 0; i < 27; i++) {
-				ItemStack itemStack = mc.player.getInventory().getStack(i + 9);
+				ItemStack itemStack = mc.player.getInventory().getItem(i + 9);
 				int offsetX = x + 1 + (i % 9) * 17;
 				int offsetY = y + 1 + (i / 9) * 17;
 				drawContext.drawItem(itemStack, offsetX, offsetY);
-				drawContext.drawItemTooltip(mc.font, itemStack, offsetX, offsetY);
+				drawContext.renderToolTip(mc.font, itemStack, offsetX, offsetY);
 			}
 
 			//mc.getItemRenderer().zOffset = 0.0F;
 			RenderSystem.enableDepthTest();
-			drawContext.pose().pop();
+			drawContext.pose().popPose();
 		}
 	}
 
@@ -484,7 +484,7 @@ public class UI extends Module {
 	}
 
 	private static Component colorText(String text, float hue) {
-		return Component.literal(text).styled(s -> s.withColor(Mth.hsvToRgb(hue, 1f, 1f)));
+		return Component.literal(text).withStyle(s -> s.withColor(Mth.hsvToRgb(hue, 1f, 1f)));
 	}
 
 	public static int getRainbow(float sat, float bri, double speed, int offset) {

@@ -39,19 +39,19 @@ public class AutoEat extends Module {
 
 	@Override
 	public void onDisable(boolean inWorld) {
-		mc.options.useKey.setPressed(false);
+		mc.options.keyUse.setDown(false);
 
 		super.onDisable(inWorld);
 	}
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (eating && mc.options.useKey.isPressed() && !mc.player.isUsingItem()) {
+		if (eating && mc.options.keyUse.isDown() && !mc.player.isUsingItem()) {
 			eating = false;
-			mc.options.useKey.setPressed(false);
+			mc.options.keyUse.setDown(false);
 		}
 
-		if (getSetting(0).asToggle().getState() && mc.player.getHungerManager().getFoodLevel() <= getSetting(0).asToggle().getChild(0).asSlider().getValueInt()) {
+		if (getSetting(0).asToggle().getState() && mc.player.getFoodData().getFoodLevel() <= getSetting(0).asToggle().getChild(0).asSlider().getValueInt()) {
 			startEating();
 		} else if (getSetting(1).asToggle().getState() && (int) mc.player.getHealth() + (int) mc.player.getAbsorptionAmount() <= getSetting(1).asToggle().getChild(0).asSlider().getValueInt()) {
 			startEating();
@@ -67,13 +67,13 @@ public class AutoEat extends Module {
 		int slot = -1;
 		int hunger = -1;
 		for (int s: InventoryUtils.getInventorySlots(true)) {
-			FoodProperties food = mc.player.getInventory().getStack(s).getItem().getFoodComponent();
+			FoodProperties food = mc.player.getInventory().getItem(s).getItem().getFoodProperties();
 
 			if (food == null)
 				continue;
 
 			int h = preferGapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE)
-					? Integer.MAX_VALUE : food.getHunger();
+					? Integer.MAX_VALUE : food.getNutrition();
 
 			if (h <= hunger
 					|| (!gapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE))
@@ -86,9 +86,9 @@ public class AutoEat extends Module {
 		}
 
 		if (hunger != -1) {
-			if (slot == mc.player.getInventory().selectedSlot || slot == 40) {
-				mc.options.useKey.setPressed(true);
-				mc.interactionManager.interactItem(mc.player, slot == 40 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+			if (slot == mc.player.getInventory().selected || slot == 40) {
+				mc.options.keyUse.setDown(true);
+				mc.gameMode.interactItem(mc.player, slot == 40 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
 				eating = true;
 			} else {
 				InventoryUtils.selectSlot(slot);
@@ -97,6 +97,6 @@ public class AutoEat extends Module {
 	}
 
 	private boolean isPoisonous(FoodProperties food) {
-		return food.getStatusEffects().stream().anyMatch(e -> e.getFirst().getEffectType().getCategory() == MobEffectCategory.HARMFUL);
+		return food.getSpecialEffects().stream().anyMatch(e -> e.getFirst().getEffectType().getCategory() == MobEffectCategory.HARMFUL);
 	}
 }

@@ -61,7 +61,7 @@ public class ChunkProcessor {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (Minecraft.getInstance().world == null)
+		if (Minecraft.getInstance().level == null)
 			return;
 		
 		if (updateBlockConsumer != null && event.getPacket() instanceof BlockUpdateS2CPacket) {
@@ -71,8 +71,8 @@ public class ChunkProcessor {
 		} else if (updateBlockConsumer != null && event.getPacket() instanceof ClientboundExplodePacket) {
 			ClientboundExplodePacket packet = (ClientboundExplodePacket) event.getPacket();
 
-			for (BlockPos pos: packet.getAffectedBlocks()) {
-				executor.execute(() -> updateBlockConsumer.accept(pos, Blocks.AIR.getDefaultState()));
+			for (BlockPos pos: packet.getToBlow()) {
+				executor.execute(() -> updateBlockConsumer.accept(pos, Blocks.AIR.defaultBlockState()));
 			}
 		} else if (updateBlockConsumer != null && event.getPacket() instanceof ChunkDeltaUpdateS2CPacket) {
 			ChunkDeltaUpdateS2CPacket packet = (ChunkDeltaUpdateS2CPacket) event.getPacket();
@@ -85,7 +85,7 @@ public class ChunkProcessor {
 			ChunkDataS2CPacket packet = (ChunkDataS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.getChunkX(), packet.getChunkZ());
-			LevelChunk chunk = new LevelChunk(Minecraft.getInstance().world, cp);
+			LevelChunk chunk = new LevelChunk(Minecraft.getInstance().level, cp);
 			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new CompoundTag(), packet.getChunkData().getBlockEntities(packet.getChunkX(), packet.getChunkZ()));
 
 			executor.execute(() -> loadChunkConsumer.accept(cp, chunk));
@@ -93,7 +93,7 @@ public class ChunkProcessor {
 			UnloadChunkS2CPacket packet = (UnloadChunkS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.pos().x, packet.pos().z);
-			LevelChunk chunk = Minecraft.getInstance().world.getChunk(cp.x, cp.z);
+			LevelChunk chunk = Minecraft.getInstance().level.getChunk(cp.x, cp.z);
 
 			executor.execute(() -> unloadChunkConsumer.accept(cp, chunk));
 		}

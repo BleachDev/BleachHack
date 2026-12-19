@@ -37,31 +37,31 @@ public class AutoTotem extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (holdingTotem && mc.player.getOffHandStack().getItem() != Items.TOTEM_OF_UNDYING) {
+		if (holdingTotem && mc.player.getOffhandItem().getItem() != Items.TOTEM_OF_UNDYING) {
 			delay = Math.max(getSetting(2).asSlider().getValueInt(), delay);
 		}
 
-		holdingTotem = mc.player.getOffHandStack().getItem() == Items.TOTEM_OF_UNDYING;
+		holdingTotem = mc.player.getOffhandItem().getItem() == Items.TOTEM_OF_UNDYING;
 
 		if (delay > 0) {
 			delay--;
 			return;
 		}
 
-		if (holdingTotem || (!mc.player.getOffHandStack().isEmpty() && !getSetting(0).asToggle().getState())) {
+		if (holdingTotem || (!mc.player.getOffhandItem().isEmpty() && !getSetting(0).asToggle().getState())) {
 			return;
 		}
 
 		// Cancel at all non-survival-inventory containers
-		if (mc.player.playerScreenHandler == mc.player.currentScreenHandler) {
+		if (mc.player.inventoryMenu == mc.player.containerMenu) {
 			for (int i = 9; i < 45; i++) {
-				if (mc.player.getInventory().getStack(i >= 36 ? i - 36 : i).getItem() == Items.TOTEM_OF_UNDYING) {
-					boolean itemInOffhand = !mc.player.getOffHandStack().isEmpty();
-					mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
-					mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 45, 0, ClickAction.PICKUP, mc.player);
+				if (mc.player.getInventory().getItem(i >= 36 ? i - 36 : i).getItem() == Items.TOTEM_OF_UNDYING) {
+					boolean itemInOffhand = !mc.player.getOffhandItem().isEmpty();
+					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
+					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 45, 0, ClickAction.PICKUP, mc.player);
 
 					if (itemInOffhand)
-						mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
+						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
 
 					delay = getSetting(1).asSlider().getValueInt();
 					return;
@@ -70,13 +70,13 @@ public class AutoTotem extends Module {
 		} else {
 			// If the player is in another inventory, atleast check the hotbar for anything to swap
 			for (int i = 0; i < 9; i++) {
-				if (mc.player.getInventory().getStack(i).getItem() == Items.TOTEM_OF_UNDYING) {
-					if (i != mc.player.getInventory().selectedSlot) {
-						mc.player.getInventory().selectedSlot = i;
-						mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(i));
+				if (mc.player.getInventory().getItem(i).getItem() == Items.TOTEM_OF_UNDYING) {
+					if (i != mc.player.getInventory().selected) {
+						mc.player.getInventory().selected = i;
+						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(i));
 					}
 
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
+					mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 					delay = getSetting(1).asSlider().getValueInt();
 					return;
 				}

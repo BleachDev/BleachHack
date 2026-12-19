@@ -42,11 +42,11 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 	public void init() {
 		super.init();
 
-		searchField = new EditBox(textRenderer, 2, 14, 100, 12, Component.empty() /* @LasnikProgram is author lol */);
+		searchField = new EditBox(font, 2, 14, 100, 12, Component.empty() /* @LasnikProgram is author lol */);
 		searchField.visible = false;
 		searchField.setMaxLength(20);
 		searchField.setSuggestion("Search here");
-		addDrawableChild(searchField);
+		addRenderableWidget(searchField);
 	}
 
 	public void initWindows() {
@@ -99,12 +99,12 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 
 		super.render(drawContext, mouseX, mouseY, delta);
 
-		drawContext.drawTextWithShadow(textRenderer, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getGameVersion().getName(), 3, 3, 0x305090);
-		drawContext.drawTextWithShadow(textRenderer, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getGameVersion().getName(), 2, 2, 0x6090d0);
+		drawContext.drawTextWithShadow(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().getName(), 3, 3, 0x305090);
+		drawContext.drawTextWithShadow(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().getName(), 2, 2, 0x6090d0);
 
 		if (clickGui.getSetting(2).asToggle().getState()) {
-			drawContext.drawTextWithShadow(textRenderer, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, 0x99ff99);
-			drawContext.drawTextWithShadow(textRenderer, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, 0x9999ff);
+			drawContext.drawString(font, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, 0x99ff99);
+			drawContext.drawString(font, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, 0x9999ff);
 		}
 	}
 }

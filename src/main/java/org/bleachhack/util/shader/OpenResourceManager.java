@@ -47,11 +47,11 @@ public class OpenResourceManager implements ResourceManager {
 			return parent.getResource(id);
 
 		if ("__url__".equals(id.getNamespace()))
-			return Optional.of(new Resource(Minecraft.getInstance().getDefaultResourcePack(), () -> parseURL(id.getPath())));
+			return Optional.of(new Resource(Minecraft.getInstance().getVanillaPackResources(), () -> parseURL(id.getPath())));
 
 		// Scuffed resource loader
 		Path path = FabricLoader.getInstance().getModContainer(id.getNamespace()).get().findPath("assets/" + id.getNamespace() + "/" + id.getPath()).get();
-		return Optional.of(new Resource(Minecraft.getInstance().getDefaultResourcePack(), () -> Files.newInputStream(path)));
+		return Optional.of(new Resource(Minecraft.getInstance().getVanillaPackResources(), () -> Files.newInputStream(path)));
 	}
 
 	@Override

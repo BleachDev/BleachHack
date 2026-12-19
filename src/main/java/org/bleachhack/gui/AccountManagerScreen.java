@@ -140,8 +140,8 @@ public class AccountManagerScreen extends WindowScreen {
 
 		drawContext.drawTextWithShadow(textRenderer, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);
-		drawContext.drawTextWithShadow(textRenderer, "Minecraft: " + SharedConstants.getGameVersion().getName(), 4, height - 20, -1);
-		drawContext.drawTextWithShadow(textRenderer, "Logged in as: §a" + client.getSession().getUsername(), 4, height - 10, -1);
+		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().getName(), 4, height - 20, -1);
+		drawContext.drawTextWithShadow(font, "Logged in as: §a" + minecraft.getSession().getUsername(), 4, height - 10, -1);
 
 		hovered = -1;
 		super.render(drawContext, mouseX, mouseY, delta);
@@ -184,7 +184,7 @@ public class AccountManagerScreen extends WindowScreen {
 			drawContext.fill(x + 2, y + 2,
 					x + height - 2, y + height - 2,
 					0x60d86ceb);
-			drawContext.drawTexture(OPTIONS_BACKGROUND_TEXTURE,
+			drawContext.drawTexture(BACKGROUND_LOCATION,
 					x + 3, y + 3,
 					(int) (pixelSize * 8), (int) (pixelSize * 8),
 					(int) (pixelSize * 8), (int) (pixelSize * 8),
@@ -197,7 +197,7 @@ public class AccountManagerScreen extends WindowScreen {
 			drawContext.fill(x + height - 1, y + 2,
 					(int) (x + height + pixelSize * 10 + 1), y + height - 2,
 					0x60d86ceb);
-			drawContext.drawTexture(OPTIONS_BACKGROUND_TEXTURE,
+			drawContext.drawTexture(BACKGROUND_LOCATION,
 					x + height, y + 3,
 					(int) Math.ceil(pixelSize), (int) Math.ceil(pixelSize),
 					(int) (pixelSize * 10), (int) (pixelSize * 16),
@@ -205,13 +205,13 @@ public class AccountManagerScreen extends WindowScreen {
 		}
 
 		double pixelSize = ((height - 6) / 10d) * 0.625;
-		drawContext.drawTextWithShadow(textRenderer, "§7Name: " + acc.username,
+		drawContext.drawString(font, "§7Name: " + acc.username,
 				extendText ? (int) (x + height + pixelSize * 10 + 3) : x + height, y + 4, -1);
-		drawContext.drawTextWithShadow(textRenderer, "§eNo Auth",
+		drawContext.drawString(font, "§eNo Auth",
 				extendText ? (int) (x + height + pixelSize * 10 + 3) : x + height, y + height - 11, -1);
 
 		if (acc.type != AccountType.NO_AUTH) {
-			drawContext.drawTextWithShadow(textRenderer, (acc.success == 0 ? "§6?" : acc.success == 1 ? "§cx" : "§a+"),
+			drawContext.drawString(font, (acc.success == 0 ? "§6?" : acc.success == 1 ? "§cx" : "§a+"),
 					x + width - 10, y + height - 11, -1);
 		}
 	}
@@ -226,7 +226,7 @@ public class AccountManagerScreen extends WindowScreen {
 
 			selected = hovered;
 			updateRightside();
-			client.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 		}
 
 		return super.mouseClicked(mouseX, mouseY, button);
@@ -281,7 +281,7 @@ public class AccountManagerScreen extends WindowScreen {
 			try {
 				User session = account.getSession();
 				account.uuid = NO_UUID;
-				account.username = session.getUsername();
+				account.username = session.getName();
 				addAccount(account);
 				getWindow(2).closed = true;
 			} catch (AuthenticationException e) {
@@ -330,17 +330,17 @@ public class AccountManagerScreen extends WindowScreen {
 		if (account.uuid == null) {
 			try {
 				User session = account.getSession();
-				account.uuid = session.getUuidOrNull().toString();
-				account.username = session.getUsername();
+				account.uuid = session.getProfileId().toString();
+				account.username = session.getName();
 				account.textures.clear();
 				// TODO: fix this
-				client.getSkinProvider().getSkinTextures(new GameProfile(UUID.fromString(account.uuid), account.username));
+				minecraft.getSkinManager().getInsecureSkin(new GameProfile(UUID.fromString(account.uuid), account.username));
 			} catch (AuthenticationException ignored) { }
 		} else {
 			GameProfile profile = new GameProfile(UUID.randomUUID(), account.username);
 
 			account.textures.clear();
-			client.getSkinProvider().getSkinTextures(profile);
+			minecraft.getSkinManager().getInsecureSkin(profile);
 		}
 
 		for (int i = 0; i <= accounts.size(); i++) {

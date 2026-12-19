@@ -30,11 +30,11 @@ public abstract class MixinLivingEntity extends Entity {
 
 	@Redirect(method = "takeKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;setVelocity(DDD)V"))
 	private void takeKnockback_setVelocity(LivingEntity entity, double x, double y, double z) {
-		EventDamage.Knockback event = new EventDamage.Knockback(x - getVelocity().getX(), y - getVelocity().getY(), z - getVelocity().getZ());
+		EventDamage.Knockback event = new EventDamage.Knockback(x - getDeltaMovement().getX(), y - getDeltaMovement().getY(), z - getDeltaMovement().getZ());
 		BleachHack.eventBus.post(event);
 		
 		if (!event.isCancelled()) {
-			setVelocity(event.getVelX() + getVelocity().getX(), event.getVelY() + getVelocity().getY(), event.getVelZ() + getVelocity().getZ());
+			setVelocity(event.getVelX() + getDeltaMovement().getX(), event.getVelY() + getDeltaMovement().getY(), event.getVelZ() + getDeltaMovement().getZ());
 		}
 	}
 	

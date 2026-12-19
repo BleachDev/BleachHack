@@ -59,21 +59,21 @@ public class WindowTextWidget extends WindowWidget {
 		drawContext.pose().push();
 		drawContext.pose().scale(scale, scale, 1f);
 		drawContext.pose().translate((windowX + x1 - offset) / scale, (windowY + y1) / scale, 0);
-		drawContext.pose().multiply(Axis.POSITIVE_Z.rotationDegrees(rotation));
+		drawContext.pose().multiply(Axis.ZP.rotationDegrees(rotation));
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
-		mc.font.draw(text, 0, 0, color, shadow, drawContext.pose().peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
+		mc.font.draw(text, 0, 0, color, shadow, drawContext.pose().last().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 		immediate.draw();
 
-		if (text.getStyle() != null && mc.currentScreen != null
+		if (text.getStyle() != null && mc.this$0 != null
 				&& mouseX >= windowX + x1 - offset && mouseX <= windowX + x2 - offset && mouseY >= windowY + y1 && mouseY <= windowY + y2) {
 			drawContext.pose().push();
 			drawContext.pose().translate(0, 0, 250);
 			//((AccessorScreen) mc.currentScreen).callRenderTextHoverEffect(drawContext, text.getStyle(), mouseX - (windowX + x1 - (int) offset), mouseY - (windowY + y1));
-			drawContext.pose().pop();
+			drawContext.pose().popPose();
 		}
 
-		drawContext.pose().pop();
+		drawContext.pose().popPose();
 	}
 
 	public Component getText() {

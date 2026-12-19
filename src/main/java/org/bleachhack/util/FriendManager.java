@@ -34,7 +34,7 @@ public class FriendManager {
 	}
 
 	public void add(String name) {
-		name = ChatFormatting.strip(name).toLowerCase(Locale.ENGLISH);
+		name = ChatFormatting.stripFormatting(name).toLowerCase(Locale.ENGLISH);
 
 		if (!name.isEmpty()) {
 			friends.add(name);
@@ -51,7 +51,7 @@ public class FriendManager {
 	}
 
 	public void remove(String name) {
-		name = ChatFormatting.strip(name).toLowerCase(Locale.ENGLISH);
+		name = ChatFormatting.stripFormatting(name).toLowerCase(Locale.ENGLISH);
 
 		if (!name.isEmpty()) {
 			friends.remove(name);
@@ -70,7 +70,7 @@ public class FriendManager {
 	}
 
 	public boolean has(String name) {
-		name = ChatFormatting.strip(name).toLowerCase(Locale.ENGLISH);
+		name = ChatFormatting.stripFormatting(name).toLowerCase(Locale.ENGLISH);
 
 		if (!name.isEmpty()) {
 			return friends.contains(name);

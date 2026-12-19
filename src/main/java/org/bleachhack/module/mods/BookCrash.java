@@ -82,12 +82,12 @@ public class BookCrash extends Module {
 			String text = "bh ontop";
 			Random rand = new Random();
 			for (int i = 0; i < getSetting(1).asSlider().getValue(); i++) {
-				mc.player.networkHandler.sendPacket(new ServerboundSignUpdatePacket(
+				mc.player.connection.sendPacket(new ServerboundSignUpdatePacket(
 						new BlockPos(rand.nextInt(29999999), rand.nextInt(29999999), rand.nextInt(29999999)),true, text, text, text, text));
 			}
 		} else {
 			for (int i = 0; i < pages; i++) {
-				StringTag tString = StringTag.of(size);
+				StringTag tString = StringTag.valueOf(size);
 				list.add(tString);
 			}
 
@@ -95,17 +95,17 @@ public class BookCrash extends Module {
 			tag.putString("title", title);
 			tag.put("pages", list);
 
-			bookObj.setSubNbt("pages", list);
-			bookObj.setNbt(tag);
+			bookObj.addTagElement("pages", list);
+			bookObj.setTag(tag);
 
 			for (int i = 0; i < getSetting(1).asSlider().getValue(); i++) {
 				if (getSetting(0).asMode().getMode() == 0) {
 					Int2ObjectMap<ItemStack> map = new Int2ObjectOpenHashMap<>(1);
 					map.put(0, bookObj);
 
-					mc.player.networkHandler.sendPacket(new ServerboundContainerClickPacket(0, 0, 0, 0, ClickAction.PICKUP, bookObj, map));
+					mc.player.connection.sendPacket(new ServerboundContainerClickPacket(0, 0, 0, 0, ClickAction.PICKUP, bookObj, map));
 				} else {
-					mc.player.networkHandler.sendPacket(new ServerboundSetCreativeModeSlotPacket(0, bookObj));
+					mc.player.connection.sendPacket(new ServerboundSetCreativeModeSlotPacket(0, bookObj));
 				}
 			}
 		}

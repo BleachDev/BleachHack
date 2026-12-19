@@ -50,30 +50,30 @@ public class AutoTool extends Module {
 
 				queueSlot = -1;
 
-				lastSlot = mc.player.getInventory().selectedSlot;
+				lastSlot = mc.player.getInventory().selected;
 
 				int slot = getBestSlot(p.getPos());
 
-				if (slot != mc.player.getInventory().selectedSlot) {
+				if (slot != mc.player.getInventory().selected) {
 					if (slot < 9) {
-						mc.player.getInventory().selectedSlot = slot;
-						mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot));
-					} else if (mc.player.playerScreenHandler == mc.player.currentScreenHandler) {
-						boolean itemInHand = !mc.player.getInventory().getMainHandStack().isEmpty();
-						mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, ClickAction.PICKUP, mc.player);
-						mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 36 + mc.player.getInventory().selectedSlot, 0, ClickAction.PICKUP, mc.player);
+						mc.player.getInventory().selected = slot;
+						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot));
+					} else if (mc.player.inventoryMenu == mc.player.containerMenu) {
+						boolean itemInHand = !mc.player.getInventory().getSelected().isEmpty();
+						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
+						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 36 + mc.player.getInventory().selected, 0, ClickAction.PICKUP, mc.player);
 
 						if (itemInHand)
-							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, ClickAction.PICKUP, mc.player);
+							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
 					}
 				}
 			} else if (p.getAction() == Action.STOP_DESTROY_BLOCK) {
 				if (getSetting(1).asToggle().getState()) {
-					ItemStack handSlot = mc.player.getMainHandStack();
-					if (getSetting(0).asToggle().getState() && handSlot.isDamageable() && handSlot.getMaxDamage() - handSlot.getDamage() < 2
-							&& queueSlot == mc.player.getInventory().selectedSlot) {
-						queueSlot = mc.player.getInventory().selectedSlot == 0 ? 1 : mc.player.getInventory().selectedSlot - 1;
-					} else if (lastSlot >= 0 && lastSlot <= 8 && lastSlot != mc.player.getInventory().selectedSlot) {
+					ItemStack handSlot = mc.player.getMainHandItem();
+					if (getSetting(0).asToggle().getState() && handSlot.isDamageableItem() && handSlot.getMaxDamage() - handSlot.getDamageValue() < 2
+							&& queueSlot == mc.player.getInventory().selected) {
+						queueSlot = mc.player.getInventory().selected == 0 ? 1 : mc.player.getInventory().selected - 1;
+					} else if (lastSlot >= 0 && lastSlot <= 8 && lastSlot != mc.player.getInventory().selected) {
 						queueSlot = lastSlot;
 					}
 				}
@@ -84,8 +84,8 @@ public class AutoTool extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick event) {
 		if (queueSlot != -1) {
-			mc.player.getInventory().selectedSlot = queueSlot;
-			mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(queueSlot));
+			mc.player.getInventory().selected = queueSlot;
+			mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(queueSlot));
 			queueSlot = -1;
 		}
 	}
@@ -93,33 +93,33 @@ public class AutoTool extends Module {
 	private int getBestSlot(BlockPos pos) {
 		BlockState state = mc.level.getBlockState(pos);
 
-		int bestSlot = mc.player.getInventory().selectedSlot;
+		int bestSlot = mc.player.getInventory().selected;
 
-		ItemStack handSlot = mc.player.getInventory().getStack(bestSlot);
-		if (getSetting(0).asToggle().getState() && handSlot.isDamageable() && handSlot.getMaxDamage() - handSlot.getDamage() < 2) {
+		ItemStack handSlot = mc.player.getInventory().getItem(bestSlot);
+		if (getSetting(0).asToggle().getState() && handSlot.isDamageableItem() && handSlot.getMaxDamage() - handSlot.getDamageValue() < 2) {
 			bestSlot = bestSlot == 0 ? 1 : bestSlot - 1;
 		}
 
 		if (state.isAir())
-			return mc.player.getInventory().selectedSlot;
+			return mc.player.getInventory().selected;
 
-		float bestSpeed = getMiningSpeed(mc.player.getInventory().getStack(bestSlot), state);
+		float bestSpeed = getMiningSpeed(mc.player.getInventory().getItem(bestSlot), state);
 
 		for (int slot = 0; slot < 36; slot++) {
-			if (slot == mc.player.getInventory().selectedSlot || slot == bestSlot)
+			if (slot == mc.player.getInventory().selected || slot == bestSlot)
 				continue;
 
-			ItemStack stack = mc.player.getInventory().getStack(slot);
-			if (getSetting(0).asToggle().getState() && stack.isDamageable() && stack.getMaxDamage() - stack.getDamage() < 2) {
+			ItemStack stack = mc.player.getInventory().getItem(slot);
+			if (getSetting(0).asToggle().getState() && stack.isDamageableItem() && stack.getMaxDamage() - stack.getDamageValue() < 2) {
 				continue;
 			}
 
 			float speed = getMiningSpeed(stack, state);
 			if (speed > bestSpeed
 					|| (getSetting(2).asToggle().getState()
-							&& speed == bestSpeed && !stack.isDamageable()
-							&& mc.player.getInventory().getStack(bestSlot).isDamageable()
-							&& EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, mc.player.getInventory().getStack(bestSlot)) == 0)) {
+							&& speed == bestSpeed && !stack.isDamageableItem()
+							&& mc.player.getInventory().getItem(bestSlot).isDamageableItem()
+							&& EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, mc.player.getInventory().getItem(bestSlot)) == 0)) {
 				bestSpeed = speed;
 				bestSlot = slot;
 			}
@@ -133,10 +133,10 @@ public class AutoTool extends Module {
 			return Integer.MAX_VALUE;
 		}
 
-		float speed = stack.getMiningSpeedMultiplier(state);
+		float speed = stack.getDestroySpeed(state);
 
 		if (speed > 1) {
-			int efficiency = EnchantmentHelper.getLevel(Enchantments.EFFICIENCY, stack);
+			int efficiency = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.EFFICIENCY, stack);
 			if (efficiency > 0 && !stack.isEmpty())
 				speed += efficiency * efficiency + 1;
 		}

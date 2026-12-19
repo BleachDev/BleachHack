@@ -51,10 +51,10 @@ public class CmdNBT extends Command {
 			CompoundTag nbt = getNbt(args[1]);
 
 			if (nbt != null) {
-				Component textNbt = NbtUtils.toPrettyPrintedText(nbt);
+				Component textNbt = NbtUtils.toPrettyComponent(nbt);
 
 				Component copy = Component.literal("§e§l<COPY>")
-						.styled(s ->
+						.withStyle(s ->
 						s.withClickEvent(
 								new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, textNbt.getString()))
 						.withHoverEvent(
@@ -70,11 +70,11 @@ public class CmdNBT extends Command {
 			CompoundTag nbt = getNbt(args[1]);
 
 			if (nbt != null) {
-				mc.keyboard.setClipboard(nbt.toString());
-				BleachLogger.info("§6Copied\n§f" + NbtUtils.toPrettyPrintedText(nbt).getString() + "\n§6to clipboard.");
+				mc.keyboardHandler.setClipboard(nbt.toString());
+				BleachLogger.info("§6Copied\n§f" + NbtUtils.toPrettyComponent(nbt).getString() + "\n§6to clipboard.");
 			}
 		} else if (args[0].equalsIgnoreCase("set")) {
-			if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+			if (!mc.gameMode.getPlayerMode().isCreative()) {
 				BleachLogger.error("You must be in creative mode to set NBT!");
 				return;
 			}
@@ -83,16 +83,16 @@ public class CmdNBT extends Command {
 				throw new CmdSyntaxException();
 			}
 
-			ItemStack item = mc.player.getMainHandStack();
+			ItemStack item = mc.player.getMainHandItem();
 			item.setNbt(TagParser.parse(StringUtils.join(ArrayUtils.subarray(args, 1, args.length), ' ')));
 			BleachLogger.info("§6Set NBT of " + item.getItem().getName().getString() + " to\n" + BleachJsonHelper.formatJson(item.getNbt().toString()));
 		} else if (args[0].equalsIgnoreCase("wipe")) {
-			if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+			if (!mc.gameMode.getPlayerMode().isCreative()) {
 				BleachLogger.error("You must be in creative mode to wipe NBT!");
 				return;
 			}
 
-			mc.player.getMainHandStack().setNbt(new CompoundTag());
+			mc.player.getMainHandItem().setTag(new CompoundTag());
 		} else {
 			throw new CmdSyntaxException();
 		}
@@ -100,15 +100,15 @@ public class CmdNBT extends Command {
 
 	private CompoundTag getNbt(String arg) throws CmdSyntaxException {
 		if (arg.equalsIgnoreCase("hand")) {
-			return mc.player.getMainHandStack().getOrCreateNbt();
+			return mc.player.getMainHandItem().getOrCreateTag();
 		} else if (arg.equalsIgnoreCase("block")) {
-			HitResult target = mc.crosshairTarget;
+			HitResult target = mc.hitResult;
 			if (target.getType() == HitResult.Type.BLOCK) {
 				BlockPos pos = ((BlockHitResult) target).getBlockPos();
 				BlockEntity be = mc.level.getBlockEntity(pos);
 
 				if (be != null) {
-					return be.createNbt();
+					return be.saveWithoutMetadata();
 				} else {
 					return new CompoundTag();
 				}
@@ -117,9 +117,9 @@ public class CmdNBT extends Command {
 			BleachLogger.error("Not looking at a block.");
 			return null;
 		} else if (arg.equalsIgnoreCase("entity")) {
-			HitResult target = mc.crosshairTarget;
+			HitResult target = mc.hitResult;
 			if (target.getType() == HitResult.Type.ENTITY) {
-				return ((EntityHitResult) target).getEntity().writeNbt(new CompoundTag());
+				return ((EntityHitResult) target).getEntity().saveWithoutId(new CompoundTag());
 			}
 
 			BleachLogger.error("Not looking at an entity.");

@@ -28,18 +28,18 @@ public class ElytraReplace extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (mc.player.playerScreenHandler != mc.player.currentScreenHandler)
+		if (mc.player.inventoryMenu != mc.player.containerMenu)
 			return;
 
 		int chestSlot = 38;
-		ItemStack chest = mc.player.getInventory().getStack(chestSlot);
-		if (chest.getItem() instanceof ElytraItem && chest.getDamage() == (Items.ELYTRA.getMaxDamage() - 1)) {
+		ItemStack chest = mc.player.getInventory().getItem(chestSlot);
+		if (chest.getItem() instanceof ElytraItem && chest.getDamageValue() == (Items.ELYTRA.getMaxDamage() - 1)) {
 			// search inventory for elytra
 
 			Integer elytraSlot = null;
 			for (int slot = 0; slot < 36; slot++) {
-				ItemStack stack = mc.player.getInventory().getStack(slot);
-				if (stack.getItem() instanceof ElytraItem && stack.getDamage() != (Items.ELYTRA.getMaxDamage() - 1)) {
+				ItemStack stack = mc.player.getInventory().getItem(slot);
+				if (stack.getItem() instanceof ElytraItem && stack.getDamageValue() != (Items.ELYTRA.getMaxDamage() - 1)) {
 					elytraSlot = slot;
 					break;
 				}
@@ -49,15 +49,15 @@ public class ElytraReplace extends Module {
 				return;
 			}
 
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, ClickAction.PICKUP, mc.player);
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, elytraSlot < 9 ? (elytraSlot + 36) : (elytraSlot), 0, ClickAction.PICKUP,
+			mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 6, 0, ClickAction.PICKUP, mc.player);
+			mc.gameMode.clickSlot(mc.player.containerMenu.containerId, elytraSlot < 9 ? (elytraSlot + 36) : (elytraSlot), 0, ClickAction.PICKUP,
 					mc.player);
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, ClickAction.PICKUP, mc.player);
+			mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 6, 0, ClickAction.PICKUP, mc.player);
 
-			mc.options.jumpKey.setPressed(true); // Make them fly again
+			mc.options.keyJump.setDown(true); // Make them fly again
 			jump = true;
 		} else if (jump) {
-			mc.options.jumpKey.setPressed(false); // Make them fly again
+			mc.options.keyJump.setDown(false); // Make them fly again
 			jump = false;
 		}
 	}

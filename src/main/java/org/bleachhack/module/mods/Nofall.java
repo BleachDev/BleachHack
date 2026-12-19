@@ -29,14 +29,14 @@ public class Nofall extends Module {
 		if (mc.player.fallDistance > 2.5f && getSetting(0).asMode().getMode() == 0) {
 			if (mc.player.isFallFlying())
 				return;
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(true));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(true));
 		}
 
 		if (mc.player.fallDistance > 2.5f && getSetting(0).asMode().getMode() == 1 &&
-				mc.level.getBlockState(mc.player.getBlockPos().add(
-						0, (int) (-1.5 + (mc.player.getVelocity().y * 0.1)), 0)).getBlock() != Blocks.AIR) {
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(false));
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+				mc.level.getBlockState(mc.player.blockPosition().add(
+						0, (int) (-1.5 + (mc.player.getDeltaMovement().y * 0.1)), 0)).getBlock() != Blocks.AIR) {
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(false));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 					mc.player.getX(), mc.player.getY() - 420.69, mc.player.getZ(), true));
 			mc.player.fallDistance = 0;
 		}

@@ -83,7 +83,7 @@ public class ModuleWindow extends ClickGuiWindow {
 				if (rmDown)
 					mods.replace(m.getKey(), !m.getValue());
 				if (lmDown || rmDown)
-					mc.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 			}
 
 			curY += 12;

@@ -51,7 +51,7 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onMovementPackets(EventSendMovementPackets event) {
-		mc.player.setVelocity(Vec3.ZERO);
+		mc.player.setDeltaMovement(Vec3.ZERO);
 		event.setCancelled(true);
 	}
 
@@ -65,8 +65,8 @@ public class PacketFly extends Module {
 		if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
 			ClientboundPlayerPositionPacket p = (ClientboundPlayerPositionPacket) event.getPacket();
 
-			p.yaw = mc.player.getYaw();
-			p.pitch = mc.player.getPitch();
+			p.yRot = mc.player.getYRot();
+			p.xRot = mc.player.getXRot();
 
 			if (getSetting(4).asToggle().getState()) {
 				event.setCancelled(true);
@@ -85,7 +85,7 @@ public class PacketFly extends Module {
 		if (event.getPacket() instanceof ServerboundMovePlayerPacket.Full) {
 			event.setCancelled(true);
 			ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
 		}
 	}
 
@@ -98,14 +98,14 @@ public class PacketFly extends Module {
 		double vspeed = getSetting(2).asSlider().getValue();
 		timer++;
 
-		Vec3 forward = new Vec3(0, 0, hspeed).rotateY(-(float) Math.toRadians(mc.player.getYaw()));
+		Vec3 forward = new Vec3(0, 0, hspeed).yRot(-(float) Math.toRadians(mc.player.getYRot()));
 		Vec3 moveVec = Vec3.ZERO;
 
 		if (mc.player.input.pressingForward) {
 			moveVec = moveVec.add(forward);
 		}
 		if (mc.player.input.pressingBack) {
-			moveVec = moveVec.add(forward.negate());
+			moveVec = moveVec.add(forward.reverse());
 		}
 		if (mc.player.input.jumping) {
 			moveVec = moveVec.add(0, vspeed, 0);
@@ -114,10 +114,10 @@ public class PacketFly extends Module {
 			moveVec = moveVec.add(0, -vspeed, 0);
 		}
 		if (mc.player.input.pressingLeft) {
-			moveVec = moveVec.add(forward.rotateY((float) Math.toRadians(90)));
+			moveVec = moveVec.add(forward.yRot((float) Math.toRadians(90)));
 		}
 		if (mc.player.input.pressingRight) {
-			moveVec = moveVec.add(forward.rotateY((float) -Math.toRadians(90)));
+			moveVec = moveVec.add(forward.yRot((float) -Math.toRadians(90)));
 		}
 
 		Entity target = mc.player.getRootVehicle();
@@ -130,12 +130,12 @@ public class PacketFly extends Module {
 			cachedPos = cachedPos.add(moveVec);
 
 			//target.noClip = true;
-			target.updatePositionAndAngles(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYaw(), mc.player.getPitch());
+			target.updatePositionAndAngles(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYRot(), mc.player.getXRot());
 			if (target != mc.player) {
-				mc.player.networkHandler.sendPacket(new ServerboundMoveVehiclePacket(target));
+				mc.player.connection.sendPacket(new ServerboundMoveVehiclePacket(target));
 			} else {
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
 			//moveVec = Vec3.ZERO;
@@ -155,10 +155,10 @@ public class PacketFly extends Module {
 				timer = 0;
 			}
 
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false));
 
-			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true));
 		}
 	}

@@ -35,8 +35,8 @@ public class BetterPortal extends Module {
 	public void onClientMove(EventClientMove event) {
 		if (getSetting(1).asToggle().getState()) {
 			if (WorldUtils.doesBoxTouchBlock(mc.player.getBoundingBox(), Blocks.NETHER_PORTAL)) {
-				mc.player.nauseaIntensity = -1f;
-				mc.player.prevNauseaIntensity = -1f;
+				mc.player.spinningEffectIntensity = -1f;
+				mc.player.oSpinningEffectIntensity = -1f;
 			}
 		}
 	}

@@ -50,7 +50,7 @@ public class EntityUtils {
 		return (e instanceof LivingEntity || e instanceof ShulkerBullet || e instanceof AbstractHurtingProjectile)
 				&& e.isAlive()
 				&& e != Minecraft.getInstance().player
-				&& !e.isConnectedThroughVehicle(Minecraft.getInstance().player)
+				&& !e.isPassengerOfSameVehicle(Minecraft.getInstance().player)
 				&& !(e instanceof PlayerCopyEntity)
 				&& (!ignoreFriends || !BleachHack.friendMang.has(e));
 	}

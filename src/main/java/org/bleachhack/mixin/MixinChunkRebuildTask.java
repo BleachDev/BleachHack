@@ -74,10 +74,10 @@ public class MixinChunkRebuildTask {
 		PoseStack matrixStack = new PoseStack();
 		if (chunkRendererRegion != null) {
 			BlockModelRenderer.enableBrightnessCache();
-			Set<RenderType> set = new ReferenceArraySet(RenderType.getBlockLayers().size());
+			Set<RenderType> set = new ReferenceArraySet(RenderType.chunkBufferLayers().size());
 			net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
-			BlockRenderManager blockRenderManager = Minecraft.getInstance().getBlockRenderManager();
-			Iterator var15 = BlockPos.iterate(blockPos, blockPos2).iterator();
+			BlockRenderManager blockRenderManager = Minecraft.getInstance().getBlockRenderer();
+			Iterator var15 = BlockPos.betweenClosed(blockPos, blockPos2).iterator();
 
 			while(var15.hasNext()) {
 				BlockPos blockPos3 = (BlockPos)var15.next();
@@ -98,7 +98,7 @@ public class MixinChunkRebuildTask {
 				RenderType renderLayer;
 				BufferBuilder bufferBuilder;
 				if (!fluidState.isEmpty()) {
-					renderLayer = RenderType.getFluidLayer(fluidState);
+					renderLayer = RenderType.getRenderLayer(fluidState);
 					bufferBuilder = buffers.get(renderLayer);
 
 					EventRenderFluid event = new EventRenderFluid(fluidState, blockPos3, bufferBuilder);
@@ -108,17 +108,17 @@ public class MixinChunkRebuildTask {
 						continue;
 
 					if (set.add(renderLayer)) {
-						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.BLOCK);
 					}
 
 					blockRenderManager.renderFluid(blockPos3, chunkRendererRegion, bufferBuilder, blockState2, fluidState);
 				}
 
-				if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
+				if (blockState.getRenderShape() != BlockRenderType.INVISIBLE) {
 					renderLayer = RenderType.getBlockLayer(blockState);
 					bufferBuilder = buffers.get(renderLayer);
 					if (set.add(renderLayer)) {
-						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.BLOCK);
 					}
 
 					EventRenderBlock.Tesselate event = new EventRenderBlock.Tesselate(blockState, blockPos3, matrixStack, bufferBuilder);
@@ -127,18 +127,18 @@ public class MixinChunkRebuildTask {
 					if (event.isCancelled())
 						continue;
 
-					matrixStack.push();
+					matrixStack.pushPose();
 					matrixStack.translate((double)(blockPos3.getX() & 15), (double)(blockPos3.getY() & 15), (double)(blockPos3.getZ() & 15));
 					blockRenderManager.renderBlock(blockState, blockPos3, chunkRendererRegion, matrixStack, bufferBuilder, true, random);
-					matrixStack.pop();
+					matrixStack.popPose();
 				}
 			}
 
-			if (set.contains(RenderType.getTranslucent())) {
-				BufferBuilder bufferBuilder2 = buffers.get(RenderType.getTranslucent());
-				if (!bufferBuilder2.isBatchEmpty()) {
+			if (set.contains(RenderType.translucent())) {
+				BufferBuilder bufferBuilder2 = buffers.get(RenderType.translucent());
+				if (!bufferBuilder2.isCurrentBatchEmpty()) {
 					//bufferBuilder2.sortFrom(cameraX - (float)blockPos.getX(), cameraY - (float)blockPos.getY(), cameraZ - (float)blockPos.getZ());
-					renderData.translucencySortingData = bufferBuilder2.getSortingData();
+					renderData.translucencySortingData = bufferBuilder2.getSortState();
 				}
 			}
 

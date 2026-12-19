@@ -34,7 +34,7 @@ public class CmdInvPeek extends Command {
 			throw new CmdSyntaxException();
 		}
 
-		for (AbstractClientPlayer e: mc.level.getPlayers()) {
+		for (AbstractClientPlayer e: mc.level.players()) {
 			if (e.getDisplayName().getString().equalsIgnoreCase(args[0])) {
 				BleachQueue.add(() -> {
 					BleachLogger.info("Opened inventory for " + e.getDisplayName().getString());
@@ -46,9 +46,9 @@ public class CmdInvPeek extends Command {
 
 						protected void drawBackground(GuiGraphicsExtractor drawContext, float delta, int mouseX, int mouseY) {
 							RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-							RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+							RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 							RenderSystem.setShaderTexture(0, BACKGROUND_TEXTURE);
-							drawContext.drawTexture(BACKGROUND_TEXTURE, x, y, 0, 0, this.backgroundWidth, this.backgroundHeight);
+							drawContext.drawTexture(BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
 							//TODO: Fix this
 							drawEntity(drawContext,x, y, x + 51, y + 75, 0,0.0f, (float)(x + 51) - mouseX, (float)(y + 75 - 50) - mouseY, this.client.player);
 						}

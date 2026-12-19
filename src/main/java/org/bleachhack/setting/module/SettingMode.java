@@ -37,11 +37,11 @@ public class SettingMode extends ModuleSetting<Integer> {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName() + ": " + modes[getValue()], x + 3, y + 2, 0xcfe0cf);
+		drawContext.drawString(Minecraft.getInstance().font, getName() + ": " + modes[getValue()], x + 3, y + 2, 0xcfe0cf);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			setValue(getValue() >= modes.length - 1 ? 0 : getValue() + 1);
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 		}
 	}
 

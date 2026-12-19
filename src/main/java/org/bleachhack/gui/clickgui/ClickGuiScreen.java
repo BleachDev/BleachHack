@@ -88,10 +88,10 @@ public abstract class ClickGuiScreen extends WindowScreen {
 						int start = tooltipY - lines.size() * 10;
 						for (int l = 0; l < lines.size(); l++) {
 							drawContext.fill(tooltip.x, start + (l * 10) - 1,
-									tooltip.x + textRenderer.getWidth(lines.get(l)) + 3,
+									tooltip.x + font.getWidth(lines.get(l)) + 3,
 									start + (l * 10) + 9, 0xff000000);
 
-							drawContext.drawTextWithShadow(textRenderer, lines.get(l), tooltip.x + 2, start + (l * 10), -1);
+							drawContext.drawString(font, lines.get(l), tooltip.x + 2, start + (l * 10), -1);
 						}
 
 						tooltipY -= lines.size() * 10;
@@ -105,16 +105,16 @@ public abstract class ClickGuiScreen extends WindowScreen {
 		Window.fill(drawContext, width / 2 + 2, -1, width / 2 + 50, 12,
 				mouseX >= width / 2 + 2 && mouseX <= width / 2 + 50 && mouseY >= 0 && mouseY <= 12 ? 0x60b070f0 : 0x60606090);
 
-		drawContext.drawTextWithShadow(textRenderer, "Modules", width / 2 - 26, 2, 0xf0f0f0);
-		drawContext.drawTextWithShadow(textRenderer, "UI", width / 2 + 26, 2, 0xf0f0f0);
+		drawContext.drawString(font, "Modules", width / 2 - 26, 2, 0xf0f0f0);
+		drawContext.drawString(font, "UI", width / 2 + 26, 2, 0xf0f0f0);
 		
 		if (warningOpacity > 3) {
-			drawContext.drawTextWithShadow(textRenderer, "UI not available on the main menu!", width / 2, 17,
+			drawContext.drawString(font, "UI not available on the main menu!", width / 2, 17,
 					warningOpacity > 255 ? 0xd14a3b : (warningOpacity << 24) | 0xd14a3b);
 			warningOpacity -= 3;
 		}
 
-		drawContext.pose().pop();
+		drawContext.pose().popPose();
 
 		lmDown = false;
 		rmDown = false;
@@ -125,10 +125,10 @@ public abstract class ClickGuiScreen extends WindowScreen {
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (button == 0) {
 			if (mouseX >= width / 2 - 50 && mouseX <= width / 2 - 2 && mouseY >= 0 && mouseY <= 12) {
-				client.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1f));
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
 				tryOpen(ModuleClickGuiScreen.INSTANCE);
 			} else if (mouseX >= width / 2 + 2 && mouseX <= width / 2 + 50 && mouseY >= 0 && mouseY <= 12) {
-				client.getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1f));
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
 				tryOpen(UIClickGuiScreen.INSTANCE);
 			} else {
 				lmDown = true;
@@ -158,8 +158,8 @@ public abstract class ClickGuiScreen extends WindowScreen {
 	}
 	
 	private void tryOpen(Screen screen) {
-		if (client.world != null) {
-			client.setScreen(screen);
+		if (minecraft.level != null) {
+			minecraft.setScreen(screen);
 		} else {
 			warningOpacity = 500;
 		}

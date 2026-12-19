@@ -24,7 +24,7 @@ public class BleachFileMang {
 	private static Path dir;
 
 	public static void init() {
-		dir = Paths.get(Minecraft.getInstance().runDirectory.getPath(), "bleach/");
+		dir = Paths.get(Minecraft.getInstance().gameDirectory.getPath(), "bleach/");
 		if (!dir.toFile().exists()) {
 			dir.toFile().mkdirs();
 		}

@@ -72,8 +72,8 @@ public class UIWindow extends ClickGuiWindow {
 			detachFromOthers(true);
 
 			String thisId = parentContainer.getIdFromWindow(this);
-			int width = mc.getWindow().getScaledWidth();
-			int height = mc.getWindow().getScaledHeight();
+			int width = mc.getWindow().getGuiScaledWidth();
+			int height = mc.getWindow().getGuiScaledHeight();
 			int wWidth = x2 - x1;
 			int wHeight = y2 - y1;
 

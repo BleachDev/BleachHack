@@ -40,9 +40,9 @@ public class CmdServer extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws CmdSyntaxException {
-		boolean sp = mc.isIntegratedServerRunning();
+		boolean sp = mc.hasSingleplayerServer();
 
-		if (!sp && mc.getCurrentServerEntry() == null) {
+		if (!sp && mc.getCurrentServer() == null) {
 			BleachLogger.error("Unable to get server info.");
 			return;
 		}
@@ -114,14 +114,14 @@ public class CmdServer extends Command {
 
 	public Component createText(String name, String value) {
 		boolean newlines = value.contains("\n");
-		return Component.literal("§7" + name + "§f:" + (newlines ? "\n" : " " ) + "§a" + value).styled(style -> style
+		return Component.literal("§7" + name + "§f:" + (newlines ? "\n" : " " ) + "§a" + value).withStyle(style -> style
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
 				.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, ChatFormatting.strip(value))));
 	}
 
 	public void checkForPlugins() {
 		BleachHack.eventBus.subscribe(this); // Plugins
-		mc.player.networkHandler.sendPacket(new ServerboundCommandSuggestionPacket(0, "/"));
+		mc.player.connection.sendPacket(new ServerboundCommandSuggestionPacket(0, "/"));
 
 		Thread timeoutThread = new Thread(() -> {
 			try {
@@ -139,22 +139,22 @@ public class CmdServer extends Command {
 		if (singleplayer)
 			return "Singleplayer";
 
-		return mc.getCurrentServerEntry().address != null ? mc.getCurrentServerEntry().address : "Unknown";
+		return mc.getCurrentServer().ip != null ? mc.getCurrentServer().ip : "Unknown";
 	}
 
 	public String getBrand(boolean singleplayer) {
 		if (singleplayer)
 			return "Integrated Server";
 
-		return mc.getNetworkHandler().getBrand() != null ? mc.getNetworkHandler().getBrand() : "unknown";
+		return mc.getConnection().getBrand() != null ? mc.getConnection().getBrand() : "unknown";
 	}
 
 	public String getDay(boolean singleplayer) {
-		return "Day " + (mc.level.getTimeOfDay() / 24000L);
+		return "Day " + (mc.level.getDayTime() / 24000L);
 	}
 
 	public String getDifficulty(boolean singleplayer) {
-		return StringUtils.capitalize(mc.level.getDifficulty().getName()) + " (Local: " + mc.level.getLocalDifficulty(mc.player.getBlockPos()).getLocalDifficulty() + ")";
+		return StringUtils.capitalize(mc.level.getDifficulty().getName()) + " (Local: " + mc.level.getCurrentDifficultyAt(mc.player.blockPosition()).getLocalDifficulty() + ")";
 	}
 
 	public String getIP(boolean singleplayer) {
@@ -162,7 +162,7 @@ public class CmdServer extends Command {
 			if (singleplayer)
 				return InetAddress.getLocalHost().getHostAddress();
 
-			return mc.getCurrentServerEntry().address != null ? InetAddress.getByName(mc.getCurrentServerEntry().address).getHostAddress() : "Unknown";
+			return mc.getCurrentServer().ip != null ? InetAddress.getByName(mc.getCurrentServer().ip).getHostAddress() : "Unknown";
 		} catch (UnknownHostException e) {
 			return "Unknown";
 		}
@@ -172,17 +172,17 @@ public class CmdServer extends Command {
 		if (singleplayer)
 			return "-";
 
-		return mc.getCurrentServerEntry().label != null ? mc.getCurrentServerEntry().label.getString() : "Unknown";
+		return mc.getCurrentServer().motd != null ? mc.getCurrentServer().motd.getString() : "Unknown";
 	}
 
 	public String getPing(boolean singleplayer) {
-		PlayerInfo playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.connection.getPlayerListEntry(mc.player.getGameProfile().getId());
 		return playerEntry == null ? "0" : Integer.toString(playerEntry.getLatency());
 	}
 
 	public String getPerms(boolean singleplayer) {
 		int p = 0;
-		while (mc.player.hasPermissionLevel(p + 1) && p < 5) p++;
+		while (mc.player.hasPermissions(p + 1) && p < 5) p++;
 
 		return switch (p) {
 			case 0 -> "0 (No Perms)";
@@ -198,13 +198,13 @@ public class CmdServer extends Command {
 		if (singleplayer)
 			return Integer.toString(SharedConstants.getProtocolVersion());
 
-		return Integer.toString(mc.getCurrentServerEntry().protocolVersion);
+		return Integer.toString(mc.getCurrentServer().protocol);
 	}
 
 	public String getVersion(boolean singleplayer) {
 		if (singleplayer)
-			return SharedConstants.getGameVersion().getName();
+			return SharedConstants.getCurrentVersion().getName();
 
-		return mc.getCurrentServerEntry().version != null ? mc.getCurrentServerEntry().version.getString() : "Unknown (" + SharedConstants.getGameVersion().getName() + ")";
+		return mc.getCurrentServer().version != null ? mc.getCurrentServer().version.getString() : "Unknown (" + SharedConstants.getCurrentVersion().getName() + ")";
 	}
 }

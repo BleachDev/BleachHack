@@ -37,13 +37,13 @@ public class NewChunks extends Module {
 	
 	private ChunkProcessor processor = new ChunkProcessor(1,
 			(cp, chunk) -> {
-				if (!newChunks.contains(cp) && mc.level.getChunkManager().getChunk(cp.x, cp.z) == null) {
+				if (!newChunks.contains(cp) && mc.level.getChunkSource().getChunk(cp.x, cp.z) == null) {
 					for (int x = 0; x < 16; x++) {
-						for (int y = mc.level.getBottomY(); y < mc.level.getTopY(); y++) {
+						for (int y = mc.level.getMinBuildHeight(); y < mc.level.getHeight(); y++) {
 							for (int z = 0; z < 16; z++) {
 								FluidState fluid = chunk.getFluidState(x, y, z);
 								
-								if (!fluid.isEmpty() && !fluid.isStill()) {
+								if (!fluid.isEmpty() && !fluid.isSource()) {
 									oldChunks.add(cp);
 									return;
 								}
@@ -54,7 +54,7 @@ public class NewChunks extends Module {
 			},
 			null,
 			(pos, state) -> {
-				if (!state.getFluidState().isEmpty() && !state.getFluidState().isStill()) {
+				if (!state.getFluidState().isEmpty() && !state.getFluidState().isSource()) {
 					ChunkPos cpos = new ChunkPos(pos);
 					for (Direction dir: SEARCH_DIRS) {
 						if (mc.level.getBlockState(pos.offset(dir)).getFluidState().isStill() && !oldChunks.contains(cpos)) {
@@ -96,7 +96,7 @@ public class NewChunks extends Module {
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		int renderY = mc.level.getBottomY() + getSetting(0).asSlider().getValueInt();
+		int renderY = mc.level.getMinBuildHeight() + getSetting(0).asSlider().getValueInt();
 		int opacity = (int) (getSetting(2).asToggle().getChild(0).asSlider().getValueFloat() * 255);
 
 		if (getSetting(3).asToggle().getState()) {
@@ -106,10 +106,10 @@ public class NewChunks extends Module {
 
 			synchronized (newChunks) {
 				for (ChunkPos c: newChunks) {
-					if (mc.getCameraEntity().getBlockPos().isWithinDistance(c.getStartPos(), 1024)) {
+					if (mc.getCameraEntity().blockPosition().closerThan(c.getWorldPosition(), 1024)) {
 						AABB box = new AABB(
-								c.getStartX(), renderY, c.getStartZ(),
-								c.getStartX() + 16, renderY, c.getStartZ() + 16);
+								c.getMinBlockX(), renderY, c.getMinBlockZ(),
+								c.getMinBlockX() + 16, renderY, c.getMinBlockZ() + 16);
 
 						if (getSetting(2).asToggle().getState()) {
 							Renderer.drawBoxFill(box, fillColor, SKIP_DIRS);
@@ -128,10 +128,10 @@ public class NewChunks extends Module {
 
 			synchronized (oldChunks) {
 				for (ChunkPos c: oldChunks) {
-					if (mc.getCameraEntity().getBlockPos().isWithinDistance(c.getStartPos(), 1024)) {
+					if (mc.getCameraEntity().blockPosition().closerThan(c.getWorldPosition(), 1024)) {
 						AABB box = new AABB(
-								c.getStartX(), renderY, c.getStartZ(),
-								c.getStartX() + 16, renderY, c.getStartZ() + 16);
+								c.getMinBlockX(), renderY, c.getMinBlockZ(),
+								c.getMinBlockX() + 16, renderY, c.getMinBlockZ() + 16);
 
 						if (getSetting(2).asToggle().getState()) {
 							Renderer.drawBoxFill(box, fillColor, SKIP_DIRS);

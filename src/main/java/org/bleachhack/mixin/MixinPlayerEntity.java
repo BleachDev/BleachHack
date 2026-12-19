@@ -44,7 +44,7 @@ public abstract class MixinPlayerEntity extends LivingEntity {
 		if (speedMine.isEnabled()) {
 			float breakingSpeed = inventory.getBlockBreakingSpeed(block);
 			if (breakingSpeed > 1.0F) {
-				int eff = EnchantmentHelper.getEfficiency(this);
+				int eff = EnchantmentHelper.getBlockEfficiency(this);
 				ItemStack itemStack_1 = this.getMainHandStack();
 				if (eff > 0 && !itemStack_1.isEmpty()) {
 					breakingSpeed += eff * eff + 1;
@@ -78,11 +78,11 @@ public abstract class MixinPlayerEntity extends LivingEntity {
 			}
 
 			if (!speedMine.getSetting(5).asToggle().getState()) {
-				if (this.isSubmergedIn(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
+				if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
 					breakingSpeed /= 5.0F;
 				}
 
-				if (!this.isOnGround()) {
+				if (!this.onGround()) {
 					breakingSpeed /= 5.0F;
 				}
 			}

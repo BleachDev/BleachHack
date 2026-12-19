@@ -25,7 +25,7 @@ public class MixinBiomeColors {
 
 	@Inject(method = "getColor(Lnet/minecraft/world/BlockAndTintGetter;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/biome/ColorResolver;)I", at = @At("RETURN"), cancellable = true)
 	private static void getColor(BlockAndTintGetter world, BlockPos pos, ColorResolver resolver, CallbackInfoReturnable<Integer> callback) {
-		if (Minecraft.getInstance().world != null) {
+		if (Minecraft.getInstance().level != null) {
 			EventBiomeColor event = 
 					resolver == BiomeColors.FOLIAGE_COLOR ? new EventBiomeColor.Foilage(world, pos, callback.getReturnValueI()) :
 						resolver == BiomeColors.GRASS_COLOR ? new EventBiomeColor.Grass(world, pos, callback.getReturnValueI()) :

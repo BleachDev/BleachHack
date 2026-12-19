@@ -51,7 +51,7 @@ public class AutoReconnect extends Module {
 	public void sendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ClientIntentionPacket) {
 			ClientIntentionPacket packet = (ClientIntentionPacket) event.getPacket();
-			server = new ServerData("Server", packet.address() + ":" + packet.port(), ServerData.ServerType.LAN);
+			server = new ServerData("Server", packet.hostName() + ":" + packet.port(), ServerData.ServerType.LAN);
 		}
 	}
 
@@ -71,14 +71,14 @@ public class AutoReconnect extends Module {
 			reconnectTime = System.currentTimeMillis();
 			int buttonH = Math.min(height / 2 + this.height / 2 + 9, height - 30);
 
-			addDrawableChild(Button.builder(Component.literal("Reconnect"), button -> {
+			addRenderableWidget(Button.builder(Component.literal("Reconnect"), button -> {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
-			}).position(width / 2 - 100, buttonH + 22).size(200, 20).build());
-			reconnectButton = addDrawableChild(Button.builder(Component.empty(), button -> {
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parse(server.ip), server, false);
+			}).pos(width / 2 - 100, buttonH + 22).size(200, 20).build());
+			reconnectButton = addRenderableWidget(Button.builder(Component.empty(), button -> {
 				getSetting(0).asToggle().setValue(!getSetting(0).asToggle().getState());
 				reconnectTime = System.currentTimeMillis();
-			}).position(width / 2 - 100, buttonH + 44).size(200, 20).build());
+			}).pos(width / 2 - 100, buttonH + 44).size(200, 20).build());
 		}
 
 		public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
@@ -92,7 +92,7 @@ public class AutoReconnect extends Module {
 
 			if (reconnectTime + startTime < System.currentTimeMillis() && getSetting(0).asToggle().getState()) {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.ip), server, false);
 			}
 		}
 

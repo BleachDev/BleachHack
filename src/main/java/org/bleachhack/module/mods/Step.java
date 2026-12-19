@@ -39,72 +39,72 @@ public class Step extends Module {
 	@Override
 	public void onDisable(boolean inWorld) {
 		if (inWorld)
-			mc.player.setStepHeight(0.5F);
+			mc.player.setMaxUpStep(0.5F);
 
 		super.onDisable(inWorld);
 	}
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		mc.player.setStepHeight(getSetting(0).asMode().getMode() == 1 ? getSetting(1).asSlider().getValueFloat() : 0.5f);
+		mc.player.setMaxUpStep(getSetting(0).asMode().getMode() == 1 ? getSetting(1).asSlider().getValueFloat() : 0.5f);
 
 		if (!mc.player.horizontalCollision) {
 			queue.clear();
 		}
 
 		if (getSetting(2).asToggle().getState()) {
-			if (!(mc.player.age < lastStep || mc.player.age >= lastStep + getSetting(2).asToggle().getChild(0).asSlider().getValue() * 20)) {
+			if (!(mc.player.tickCount < lastStep || mc.player.tickCount >= lastStep + getSetting(2).asToggle().getChild(0).asSlider().getValue() * 20)) {
 				return;
 			}
 		}
 
-		if (!mc.level.getBlockState(mc.player.getBlockPos().add(0, (int) (mc.player.getHeight() + 1), 0)).isReplaceable()
+		if (!mc.level.getBlockState(mc.player.blockPosition().add(0, (int) (mc.player.getHeight() + 1), 0)).isReplaceable()
 				|| mc.player.input.jumping
 				|| !(mc.player.input.pressingForward || mc.player.input.pressingBack || mc.player.input.pressingLeft || mc.player.input.pressingRight)) {
 			return;
 		}
 
 		if (!queue.isEmpty()) {
-			mc.player.updatePosition(mc.player.getX(), queue.poll(), mc.player.getZ());
+			mc.player.absMoveTo(mc.player.getX(), queue.poll(), mc.player.getZ());
 			return;
 		}
 
-		if (getSetting(0).asMode().getMode() == 0 && mc.player.horizontalCollision && mc.player.isOnGround()) {
-			if (!isTouchingWall(mc.player.getBoundingBox().offset(0, 1, 0)) || !isTouchingWall(mc.player.getBoundingBox().offset(0, 1.5, 0))) {
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false));
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false));
+		if (getSetting(0).asMode().getMode() == 0 && mc.player.horizontalCollision && mc.player.onGround()) {
+			if (!isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) || !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false));
 
-				if (isTouchingWall(mc.player.getBoundingBox().offset(0, 1, 0)) && !isTouchingWall(mc.player.getBoundingBox().offset(0, 1.5, 0))) {
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false));
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false));
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false));
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true));
-					mc.player.updatePosition(mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ());
+				if (isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) && !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true));
+					mc.player.absMoveTo(mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ());
 				} else {
-					mc.player.updatePosition(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ());
+					mc.player.absMoveTo(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ());
 				}
 
-				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(true));
-				lastStep = mc.player.age;
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(true));
+				lastStep = mc.player.tickCount;
 			}
 		} else if (getSetting(0).asMode().getMode() == 2) {
 			if (!mc.player.horizontalCollision && flag) {
-				mc.player.setVelocity(mc.player.getVelocity().x, -0.1, mc.player.getVelocity().z);
-				lastStep = mc.player.age;
+				mc.player.setDeltaMovement(mc.player.getDeltaMovement().x, -0.1, mc.player.getDeltaMovement().z);
+				lastStep = mc.player.tickCount;
 				flag = false;
 			} else if (mc.player.horizontalCollision) {
-				mc.player.setVelocity(mc.player.getVelocity().x, Math.min((mc.player.getY() + 1) - Math.floor(mc.player.getY()), 0.42), mc.player.getVelocity().z);
+				mc.player.setDeltaMovement(mc.player.getDeltaMovement().x, Math.min((mc.player.getY() + 1) - Math.floor(mc.player.getY()), 0.42), mc.player.getDeltaMovement().z);
 				flag = true;
 			}
 		} else if (getSetting(0).asMode().getMode() == 3) {
-			if (mc.player.horizontalCollision && mc.player.isOnGround()) {
-				mc.player.jump();
+			if (mc.player.horizontalCollision && mc.player.onGround()) {
+				mc.player.jumpFromGround();
 				flag = true;
 			}
 
 			if (flag && !mc.player.horizontalCollision /*pos + 1.065 < mc.player.getY()*/) {
-				mc.player.setVelocity(mc.player.getVelocity().x, -0.1, mc.player.getVelocity().z);
-				lastStep = mc.player.age;
+				mc.player.setDeltaMovement(mc.player.getDeltaMovement().x, -0.1, mc.player.getDeltaMovement().z);
+				lastStep = mc.player.tickCount;
 				flag = false;
 			}
 		}
@@ -112,6 +112,6 @@ public class Step extends Module {
 
 	private boolean isTouchingWall(AABB box) {
 		// Check in 2 calls instead of just box.expand(0.01, 0, 0.01) to prevent it getting stuck in corners
-		return !mc.level.isSpaceEmpty(box.expand(0.01, 0, 0)) || !mc.level.isSpaceEmpty(box.expand(0, 0, 0.01));
+		return !mc.level.noCollision(box.inflate(0.01, 0, 0)) || !mc.level.noCollision(box.inflate(0, 0, 0.01));
 	}
 }

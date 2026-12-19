@@ -38,10 +38,10 @@ public class ProjectileSimulator {
 	private static Minecraft mc = Minecraft.getInstance();
 
 	public static Entity summonProjectile(Player thrower, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
-		ItemStack hand = (isThrowable(thrower.getInventory().getMainHandStack().getItem(), allowThrowables, allowXp, allowPotions)
-				? thrower.getInventory().getMainHandStack()
-				: isThrowable(thrower.getInventory().offHand.get(0).getItem(), allowThrowables, allowXp, allowPotions)
-				? thrower.getInventory().offHand.get(0)
+		ItemStack hand = (isThrowable(thrower.getInventory().getSelected().getItem(), allowThrowables, allowXp, allowPotions)
+				? thrower.getInventory().getSelected()
+				: isThrowable(thrower.getInventory().offhand.get(0).getItem(), allowThrowables, allowXp, allowPotions)
+				? thrower.getInventory().offhand.get(0)
 				: null);
 
 		if (hand == null) {
@@ -50,7 +50,7 @@ public class ProjectileSimulator {
 
 		if (hand.getItem() instanceof ProjectileWeaponItem) {
 			float charged = hand.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(hand) ? 1f
-					: hand.getItem() == Items.CROSSBOW ? 0f : BowItem.getPullProgress(thrower.getItemUseTime());
+					: hand.getItem() == Items.CROSSBOW ? 0f : BowItem.getPowerForTime(thrower.getTicksUsingItem());
 
 			if (charged > 0f) {
 				Entity e = new Arrow(EntityType.ARROW, mc.level);
@@ -90,19 +90,19 @@ public class ProjectileSimulator {
 	}
 
 	private static void initProjectile(Entity e, Entity thrower, float addPitch, float strength) {
-		float velX = -Mth.sin(thrower.getYaw() * 0.017453292F) * Mth.cos(thrower.getPitch() * 0.017453292F);
-		float velY = -Mth.sin((thrower.getPitch() + addPitch) * 0.017453292F);
-		float velZ = Mth.cos(thrower.getYaw() * 0.017453292F) * Mth.cos(thrower.getPitch() * 0.017453292F);
+		float velX = -Mth.sin(thrower.getYRot() * 0.017453292F) * Mth.cos(thrower.getXRot() * 0.017453292F);
+		float velY = -Mth.sin((thrower.getXRot() + addPitch) * 0.017453292F);
+		float velZ = Mth.cos(thrower.getYRot() * 0.017453292F) * Mth.cos(thrower.getXRot() * 0.017453292F);
 
 		Vec3 velVec = new Vec3(velX, velY, velZ).normalize().multiply(strength);
-		e.setVelocity(velVec);
-		float float_3 = Mth.sqrt((float) velVec.horizontalLengthSquared());
-		e.setYaw((float) (Mth.atan2(velVec.x, velVec.z) * 57.2957763671875));
-		e.setPitch((float) (Mth.atan2(velVec.y, float_3) * 57.2957763671875));
-		e.prevYaw = e.getYaw();
-		e.prevPitch = e.getPitch();
+		e.setDeltaMovement(velVec);
+		float float_3 = Mth.sqrt((float) velVec.horizontalDistanceSqr());
+		e.setYRot((float) (Mth.atan2(velVec.x, velVec.z) * 57.2957763671875));
+		e.setXRot((float) (Mth.atan2(velVec.y, float_3) * 57.2957763671875));
+		e.yRotO = e.getYRot();
+		e.xRotO = e.getXRot();
 
-		e.setVelocity(velVec.add(thrower.getVelocity().x, thrower.isOnGround() ? 0.0D : thrower.getVelocity().y, thrower.getVelocity().z));
+		e.setDeltaMovement(velVec.add(thrower.getDeltaMovement().x, thrower.onGround() ? 0.0D : thrower.getDeltaMovement().y, thrower.getDeltaMovement().z));
 	}
 
 	public static Triple<List<Vec3>, Entity, BlockPos> simulate(Entity e) {
@@ -114,14 +114,14 @@ public class ProjectileSimulator {
 			Vec3 newVec = spoofE.getPos().add(vel);
 			// EntityHitResult entityHit = ProjectileUtil.raycast(mc.player, e.getPos(),
 			// newVec, e.getBoundingBox(), null, 1f);
-			List<LivingEntity> entities = mc.level.getEntitiesByClass(LivingEntity.class, spoofE.getBoundingBox().expand(0.15),
-					EntitySelector.VALID_LIVING_ENTITY.and(en -> en != mc.player && en != e));
+			List<LivingEntity> entities = mc.level.getEntitiesOfClass(LivingEntity.class, spoofE.getBoundingBox().inflate(0.15),
+					EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(en -> en != mc.player && en != e));
 
 			if (!entities.isEmpty()) {
 				return Triple.of(vecs, entities.get(0), null);
 			}
 
-			BlockHitResult blockHit = mc.level.raycast(
+			BlockHitResult blockHit = mc.level.traverseBlocks(
 					new ClipContext(spoofE.getPos(), newVec, ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, e));
 			if (blockHit.getType() != HitResult.Type.MISS) {
 				vecs.add(blockHit.getPos());
@@ -166,9 +166,9 @@ public class ProjectileSimulator {
 			y = realProjectile.getY();
 			z = realProjectile.getZ();
 
-			pitch = realProjectile.getPitch();
+			pitch = realProjectile.getXRot();
 
-			velocity = realProjectile.getVelocity();
+			velocity = realProjectile.getDeltaMovement();
 
 			width = realProjectile.getWidth();
 			height = realProjectile.getHeight();

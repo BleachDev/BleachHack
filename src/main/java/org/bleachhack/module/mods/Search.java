@@ -62,9 +62,9 @@ public class Search extends Module {
 
 				SettingList<Block> list = getSetting(5).asList(Block.class);
 				for (int x = 0; x < 16; x++) {
-					for (int y = mc.level.getBottomY(); y < mc.level.getTopY(); y++) {
+					for (int y = mc.level.getMinBuildHeight(); y < mc.level.getHeight(); y++) {
 						for (int z = 0; z < 16; z++) {
-							BlockPos pos = new BlockPos(cp.getStartX() + x, y, cp.getStartZ() + z);
+							BlockPos pos = new BlockPos(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
 							BlockState state = chunk.getBlockState(pos);
 							if (list.contains(state.getBlock())) {
 								foundBlocks.add(pos);
@@ -80,7 +80,7 @@ public class Search extends Module {
 									if (be != null) {
 										logBuilder
 										.append(" BlockEntity")
-										.append(be.createNbt().asString());
+										.append(be.saveWithoutMetadata().asString());
 									}
 
 									logBuilder.append('\n');
@@ -97,10 +97,10 @@ public class Search extends Module {
 			},
 			(cp, chunk) ->
 				foundBlocks.removeIf(pos
-						-> pos.getX() >= cp.getStartX()
-						&& pos.getX() <= cp.getEndX()
-						&& pos.getZ() >= cp.getStartZ()
-						&& pos.getZ() <= cp.getEndZ()),
+						-> pos.getX() >= cp.getMinBlockX()
+						&& pos.getX() <= cp.getMaxBlockX()
+						&& pos.getZ() >= cp.getMinBlockZ()
+						&& pos.getZ() <= cp.getMaxBlockZ()),
 			(pos, state) -> {
 				if (getSetting(5).asList(Block.class).contains(state.getBlock())) {
 					foundBlocks.add(pos);
@@ -150,13 +150,13 @@ public class Search extends Module {
 	public void onTick(EventTick event) {
 		Set<Block> blockList = getSetting(5).asList(Block.class).getValue();
 
-		if (!prevBlockList.equals(blockList) || oldViewDistance != mc.options.getViewDistance().getValue()) {
+		if (!prevBlockList.equals(blockList) || oldViewDistance != mc.options.renderDistance().getValue()) {
 			foundBlocks.clear();
 
 			processor.submitAllLoadedChunks();
 
 			prevBlockList = new HashSet<>(blockList);
-			oldViewDistance = mc.options.getViewDistance().getValue();
+			oldViewDistance = mc.options.renderDistance().getValue();
 		}
 	}
 
@@ -184,24 +184,24 @@ public class Search extends Module {
 
 			int[] color = getColorForBlock(state, pos);
 
-			VoxelShape voxelShape = state.getOutlineShape(mc.level, pos);
+			VoxelShape voxelShape = state.getShape(mc.level, pos);
 			if (voxelShape.isEmpty()) {
-				voxelShape = Shapes.cuboid(0, 0, 0, 1, 1, 1);
+				voxelShape = Shapes.create(0, 0, 0, 1, 1, 1);
 			}
 
 			if (mode == 0 || mode == 2) {
 				int fillAlpha = (int) (getSetting(2).asSlider().getValue() * 255);
 
-				for (AABB box: voxelShape.getBoundingBoxes()) {
-					Renderer.drawBoxFill(box.offset(pos), QuadColor.single(color[0], color[1], color[2], fillAlpha));
+				for (AABB box: voxelShape.toAabbs()) {
+					Renderer.drawBoxFill(box.move(pos), QuadColor.single(color[0], color[1], color[2], fillAlpha));
 				}
 			}
 
 			if (mode == 0 || mode == 1) {
 				float outlineWidth = getSetting(1).asSlider().getValueFloat();
 
-				for (AABB box: voxelShape.getBoundingBoxes()) {
-					Renderer.drawBoxOutline(box.offset(pos), QuadColor.single(color[0], color[1], color[2], 255), outlineWidth);
+				for (AABB box: voxelShape.toAabbs()) {
+					Renderer.drawBoxOutline(box.move(pos), QuadColor.single(color[0], color[1], color[2], 255), outlineWidth);
 				}
 			}
 
@@ -209,9 +209,9 @@ public class Search extends Module {
 			if (tracers.getState()) {
 				// This is bad when bobbing is enabled!
 				Vec3 lookVec = new Vec3(0, 0, 75)
-						.rotateX(-(float) Math.toRadians(mc.gameRenderer.getCamera().getPitch()))
-						.rotateY(-(float) Math.toRadians(mc.gameRenderer.getCamera().getYaw()))
-						.add(mc.cameraEntity.getEyePos());
+						.xRot(-(float) Math.toRadians(mc.gameRenderer.getMainCamera().getPitch()))
+						.yRot(-(float) Math.toRadians(mc.gameRenderer.getMainCamera().getYaw()))
+						.add(mc.mainCamera.getEyePos());
 
 				Renderer.drawLine(
 						lookVec.x, lookVec.y, lookVec.z,
@@ -229,7 +229,7 @@ public class Search extends Module {
 			return new int[] { 107, 0, 209 };
 		}
 
-		int color = state.getMapColor(mc.level, pos).color;
+		int color = state.getMapColor(mc.level, pos).col;
 		return new int[] { (color & 0xff0000) >> 16, (color & 0xff00) >> 8, color & 0xff };
 	}
 }

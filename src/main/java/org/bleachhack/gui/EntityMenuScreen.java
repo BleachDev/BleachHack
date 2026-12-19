@@ -61,12 +61,12 @@ public class EntityMenuScreen extends Screen {
 		double x = this.client.getWindow().getWidth() / 2d;
 		double y = this.client.getWindow().getHeight() / 2d;
 
-		KeyMapping.unpressAll();
+		KeyMapping.releaseAll();
 		InputConstants.setCursorParameters(this.client.getWindow().getHandle(), GLFW.GLFW_CURSOR_HIDDEN, x, y);
 	}
 
 	public void tick() {
-		if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getHandle(),
+		if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(),
 				GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_RELEASE) {
 			close();
 		}
@@ -82,28 +82,28 @@ public class EntityMenuScreen extends Screen {
 			String message = ModuleManager.getModule(EntityMenu.class)
 					.interactions.getValue(focusedString)
 					.replaceAll("%name%", entity.getDisplayName().getString())
-					.replaceAll("%uuid%", entity.getUuidAsString())
+					.replaceAll("%uuid%", entity.getStringUUID())
 					.replaceAll("%health%", String.valueOf((int) entity.getHealth()))
 					.replaceAll("%x%", coordFormat.format(entity.getX()))
 					.replaceAll("%y%", coordFormat.format(entity.getY()))
 					.replaceAll("%z%", coordFormat.format(entity.getZ()));
 
 			if (message.startsWith(">suggest ")) {
-				client.setScreen(new ChatScreen(message.substring(9)));
+				minecraft.setScreen(new ChatScreen(message.substring(9)));
 			} else if (message.startsWith(">url ")) {
 				try {
-					Util.getOperatingSystem().open(new URI(message.substring(5)));
+					Util.getPlatform().openUrl(new URI(message.substring(5)));
 				} catch (Exception e) {
 					BleachLogger.error("Invalid url \"" + message.substring(5) + "\"");
 				}
 
-				client.setScreen(null);
+				minecraft.setScreen(null);
 			} else {
 				client.player.networkHandler.sendChatMessage(message);
-				client.setScreen(null);
+				minecraft.setScreen(null);
 			}
 		} else {
-			client.setScreen(null);
+			minecraft.setScreen(null);
 		}
 	}
 
@@ -115,12 +115,12 @@ public class EntityMenuScreen extends Screen {
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		// Draw entity
 		RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		RenderSystem.setShaderTexture(0, InventoryScreen.BACKGROUND_TEXTURE);
+		RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.setShaderTexture(0, InventoryScreen.INVENTORY_LOCATION);
 
 		int entitySize = (int) (120 / Boxes.getCornerLength(entity.getBoundingBox()));
 		int entityHeight = entitySize / 2 - (int) (10 / Boxes.getAxisLength(entity.getBoundingBox(), Axis.Y));
-		InventoryScreen.drawEntity(drawContext,
+		InventoryScreen.renderEntityInInventoryFollowsMouse(drawContext,
 				(width - entitySize) / 2, (height - entitySize) / 2,
 				(width + entitySize) / 2 + entitySize, (height + entitySize) / 2 + entitySize,
 				entitySize, 0,
@@ -135,14 +135,14 @@ public class EntityMenuScreen extends Screen {
 		RenderSystem.blendFuncSeparate(
 				GlStateManager.SrcFactor.ONE_MINUS_DST_COLOR, GlStateManager.DstFactor.ONE_MINUS_SRC_COLOR,
 				GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO);
-		drawContext.drawTexture(OPTIONS_BACKGROUND_TEXTURE, crosshairX - 8, crosshairY - 8, 0, 0, 15, 15);
+		drawContext.drawTexture(BACKGROUND_LOCATION, crosshairX - 8, crosshairY - 8, 0, 0, 15, 15);
 
 		drawDots(drawContext, (int) (Math.min(height, width) / 2 * 0.75), mouseX, mouseY);
 
 		drawContext.pose().push();
 		drawContext.pose().scale(2.5f, 2.5f, 1f);
-		drawContext.drawCenteredTextWithShadow(textRenderer, entity.getDisplayName().getString(), width / 5, 5, 0xFFFFFFFF);
-		drawContext.pose().pop();
+		drawContext.drawCenteredString(font, entity.getDisplayName().getString(), width / 5, 5, 0xFFFFFFFF);
+		drawContext.pose().popPose();
 
 		Vector2 center = new Vector2(width / 2, height / 2);
 		Vector2 mouse = new Vector2(mouseX, mouseY).subtract(center).normalize();
@@ -208,10 +208,10 @@ public class EntityMenuScreen extends Screen {
 	private void drawTextField(GuiGraphicsExtractor drawContext, int x, int y, String text) {
 		if (x >= width / 2) {
 			drawRect(drawContext, x + 10, y - 8, textRenderer.getWidth(text) + 3, 15, 0x80808080, 0xFF000000);
-			drawContext.drawTextWithShadow(textRenderer, text, x + 12, y - 4, 0xFFFFFFFF);
+			drawContext.drawString(font, text, x + 12, y - 4, 0xFFFFFFFF);
 		} else {
-			drawRect(drawContext, x - 14 - textRenderer.getWidth(text), y - 8, textRenderer.getWidth(text) + 3, 15, 0x80808080, 0xFF000000);
-			drawContext.drawTextWithShadow(textRenderer, text, x - 12 - textRenderer.getWidth(text), y - 4, 0xFFFFFFFF);
+			drawRect(drawContext, x - 14 - font.getWidth(text), y - 8, font.getWidth(text) + 3, 15, 0x80808080, 0xFF000000);
+			drawContext.drawTextWithShadow(font, text, x - 12 - font.getWidth(text), y - 4, 0xFFFFFFFF);
 		}
 	}
 

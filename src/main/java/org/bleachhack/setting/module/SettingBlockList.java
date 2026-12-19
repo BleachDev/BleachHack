@@ -54,7 +54,7 @@ public class SettingBlockList extends SettingList<Block> {
 
 			drawContext.drawItem(new ItemStack(item.asItem()), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
 
-			RenderSystem.getModelViewStack().pop();
+			RenderSystem.getModelViewStack().popPose();
 			RenderSystem.applyModelViewMatrix();
 		}
 	}

@@ -25,14 +25,14 @@ public class CmdRename extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws Exception {
-		if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+		if (!mc.gameMode.getPlayerMode().isCreative()) {
 			BleachLogger.error("Not In Creative Mode!");
 			return;
 		}
 
-		ItemStack i = mc.player.getInventory().getMainHandStack();
+		ItemStack i = mc.player.getInventory().getSelected();
 
-		i.setCustomName(Component.literal(StringUtils.join(args, ' ').replace("&", "§").replace("§§", "&")));
+		i.setHoverName(Component.literal(StringUtils.join(args, ' ').replace("&", "§").replace("§§", "&")));
 		BleachLogger.info("Renamed Item");
 	}
 

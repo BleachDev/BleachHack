@@ -22,8 +22,8 @@ public class BleachLogger {
 	public static final Logger logger = LogManager.getFormatterLogger("BleachHack");
 
 	public static int INFO_COLOR = 0x64b9fa;
-	public static int WARN_COLOR = ChatFormatting.YELLOW.getColorValue();
-	public static int ERROR_COLOR = ChatFormatting.RED.getColorValue();
+	public static int WARN_COLOR = ChatFormatting.YELLOW.getColor();
+	public static int ERROR_COLOR = ChatFormatting.RED.getColor();
 	
 	// Info
 	
@@ -33,10 +33,10 @@ public class BleachLogger {
 
 	public static void info(Component t) {
 		try {
-			Minecraft.getInstance().inGameHud.getChatHud()
+			Minecraft.getInstance().gui.getChat()
 			.addMessage(getBHText(INFO_COLOR)
 					//.append("§3§lINFO: §3")
-					.append(((MutableComponent) t).styled(s -> s.withColor(INFO_COLOR))));
+					.append(((MutableComponent) t).withStyle(s -> s.withColor(INFO_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.INFO, t.getString());
 		}
@@ -50,10 +50,10 @@ public class BleachLogger {
 
 	public static void warn(Component t) {
 		try {
-			Minecraft.getInstance().inGameHud.getChatHud()
+			Minecraft.getInstance().gui.getChat()
 			.addMessage(getBHText(WARN_COLOR)
 					//.append("§e§lWARN: §e")
-					.append(((MutableComponent) t).styled(s -> s.withColor(WARN_COLOR))));
+					.append(((MutableComponent) t).withStyle(s -> s.withColor(WARN_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.WARN, t.getString());
 		}
@@ -67,10 +67,10 @@ public class BleachLogger {
 
 	public static void error(Component t) {
 		try {
-			Minecraft.getInstance().inGameHud.getChatHud()
+			Minecraft.getInstance().gui.getChat()
 			.addMessage(getBHText(ERROR_COLOR)
 					//.append("§c§lERROR: §c")
-					.append(((MutableComponent) t).styled(s -> s.withColor(ERROR_COLOR))));
+					.append(((MutableComponent) t).withStyle(s -> s.withColor(ERROR_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.ERROR, t.getString());
 		}
@@ -82,15 +82,15 @@ public class BleachLogger {
 
 	public static void noPrefix(Component text) {
 		try {
-			Minecraft.getInstance().inGameHud.getChatHud().addMessage(text);
+			Minecraft.getInstance().gui.getChat().addMessage(text);
 		} catch (Exception e) {
 			logger.log(Level.INFO, text.getString());
 		}
 	}
 
 	private static MutableComponent getBHText(int color) {
-		return Component.literal("[").styled(s -> s.withColor(color))
+		return Component.literal("[").withStyle(s -> s.withColor(color))
 				.append(BleachHack.watermark.getText())
-				.append(Component.literal("] ").styled(s -> s.withColor(color)));
+				.append(Component.literal("] ").withStyle(s -> s.withColor(color)));
 	}
 }

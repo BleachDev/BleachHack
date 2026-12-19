@@ -62,10 +62,10 @@ public class AutoEXP extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (mc.player.currentScreenHandler != mc.player.playerScreenHandler)
+		if (mc.player.containerMenu != mc.player.inventoryMenu)
 			return;
 
-		int xpSlot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE);
+		int xpSlot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.EXPERIENCE_BOTTLE);
 		if (xpSlot == -1)
 			return;
 
@@ -74,17 +74,17 @@ public class AutoEXP extends Module {
 
 		if (slot != -1) {
 			if (xpNeeded == 0) {
-				ItemStack item = slot < 45 ? mc.player.currentScreenHandler.getSlot(slot).getStack() : mc.player.getOffHandStack();
-				if (item.isDamaged() && item.getMaxDamage() - item.getDamage() <= damage)
+				ItemStack item = slot < 45 ? mc.player.containerMenu.getSlot(slot).getItem() : mc.player.getOffhandItem();
+				if (item.isDamaged() && item.getMaxDamage() - item.getDamageValue() <= damage)
 					return;
 
 				for (int i = 1; i <= 4; i++) {
-					ItemStack stack = mc.player.currentScreenHandler.getSlot(i).getStack();
+					ItemStack stack = mc.player.containerMenu.getSlot(i).getItem();
 					if (!stack.isEmpty()) {
 						for (int j = 5; j <= 8; j++) {
-							if (mc.player.currentScreenHandler.getSlot(j).canInsert(stack)) {
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, ClickAction.PICKUP, mc.player);
+							if (mc.player.containerMenu.getSlot(j).mayPlace(stack)) {
+								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
+								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 0, ClickAction.PICKUP, mc.player);
 								return;
 							}
 						}
@@ -92,12 +92,12 @@ public class AutoEXP extends Module {
 				}
 
 				if (slot >= 46) {
-					if (slot - 46 != mc.player.getInventory().selectedSlot) {
-						mc.player.getInventory().selectedSlot = slot - 46;
-						mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot - 46));
+					if (slot - 46 != mc.player.getInventory().selected) {
+						mc.player.getInventory().selected = slot - 46;
+						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot - 46));
 					}
 
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
+					mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 				}
 
 				delay = 0;
@@ -106,14 +106,14 @@ public class AutoEXP extends Module {
 			}
 
 			for (int i = 5; i <= 8; i++) {
-				if (i != slot && EnchantmentHelper.getLevel(Enchantments.MENDING, mc.player.currentScreenHandler.getSlot(i).getStack()) != 0) {
+				if (i != slot && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, mc.player.containerMenu.getSlot(i).getItem()) != 0) {
 					for (int j = 1; j <= 4; j++) {
-						ItemStack craftingStack = mc.player.currentScreenHandler.getSlot(j).getStack();
-						if (!craftingStack.isDamageable()) {
-							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
-							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, ClickAction.PICKUP, mc.player);
+						ItemStack craftingStack = mc.player.containerMenu.getSlot(j).getItem();
+						if (!craftingStack.isDamageableItem()) {
+							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
+							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 0, ClickAction.PICKUP, mc.player);
 							if (!craftingStack.isEmpty())
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 1, ClickAction.THROW, mc.player);
+								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 1, ClickAction.THROW, mc.player);
 
 							return;
 						}
@@ -122,12 +122,12 @@ public class AutoEXP extends Module {
 			}
 
 			if (slot > 8 && slot < 45) {
-				if (slot - 36 != mc.player.getInventory().selectedSlot) {
-					mc.player.getInventory().selectedSlot = slot - 36;
-					mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot - 36));
+				if (slot - 36 != mc.player.getInventory().selected) {
+					mc.player.getInventory().selected = slot - 36;
+					mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot - 36));
 				}
 
-				mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
+				mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 				slot += 10; // hack
 				return;
 			}
@@ -138,14 +138,14 @@ public class AutoEXP extends Module {
 				int toThrow = Math.min(getSetting(5).asSlider().getValueInt(), xpNeeded);
 
 				if (toThrow != 0) {
-					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.LookAndOnGround(mc.player.getYaw(), 90, mc.player.isOnGround()));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.LookAndOnGround(mc.player.getYRot(), 90, mc.player.onGround()));
 					for (int t = 0; t < toThrow; t++) {
-						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
+						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getItem(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
-							mc.player.networkHandler.sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
-							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.level, mc.player, InteractionHand.MAIN_HAND).getValue();
-							if (itemStack2 != mc.player.getMainHandStack()) {
-								mc.player.setStackInHand(InteractionHand.MAIN_HAND, itemStack2);
+							mc.player.connection.sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
+							ItemStack itemStack2 = mc.player.getMainHandItem().use(mc.level, mc.player, InteractionHand.MAIN_HAND).getValue();
+							if (itemStack2 != mc.player.getMainHandItem()) {
+								mc.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
 							}
 
 							xpNeeded--;
@@ -166,19 +166,19 @@ public class AutoEXP extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState())
-			slots.add(36 + mc.player.getInventory().selectedSlot);
+			slots.add(36 + mc.player.getInventory().selected);
 
 		if (getSetting(2).asToggle().getState())
 			slots.add(45);
 
 		if (getSetting(0).asToggle().getState()) {
 			for (int s: slots) {
-				ItemStack item = mc.player.currentScreenHandler.getSlot(s).getStack();
+				ItemStack item = mc.player.containerMenu.getSlot(s).getItem();
 
-				if (item.isDamageable() && item.getMaxDamage() - item.getDamage() <= damage
-						&& item.getMaxDamage() - item.getDamage() < item.getMaxDamage() * target) {
+				if (item.isDamageableItem() && item.getMaxDamage() - item.getDamageValue() <= damage
+						&& item.getMaxDamage() - item.getDamageValue() < item.getMaxDamage() * target) {
 					slot = s;
-					xpNeeded = (int) Math.ceil((item.getMaxDamage() * target - (item.getMaxDamage() - item.getDamage())) / 14d);
+					xpNeeded = (int) Math.ceil((item.getMaxDamage() * target - (item.getMaxDamage() - item.getDamageValue())) / 14d);
 					return;
 				}
 			}

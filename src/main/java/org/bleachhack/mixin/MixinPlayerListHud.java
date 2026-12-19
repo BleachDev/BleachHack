@@ -22,7 +22,7 @@ public class MixinPlayerListHud {
 	@Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
 	private void getPlayerName(PlayerInfo entry, CallbackInfoReturnable<Component> callback) {
 		if (Option.PLAYERLIST_SHOW_FRIENDS.getValue() && BleachHack.friendMang.has(entry.getProfile().getName())) {
-			callback.setReturnValue(((MutableComponent) callback.getReturnValue()).styled(s -> s.withColor(ChatFormatting.AQUA)));
+			callback.setReturnValue(((MutableComponent) callback.getReturnValue()).withStyle(s -> s.withColor(ChatFormatting.AQUA)));
 		}
 	}
 }

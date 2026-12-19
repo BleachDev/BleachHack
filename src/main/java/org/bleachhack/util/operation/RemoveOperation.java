@@ -27,7 +27,7 @@ public class RemoveOperation extends Operation {
 
 	@Override
 	public boolean canExecute() {
-		if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) < 4.5) {
+		if (mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) < 4.5) {
 			for (Direction d: Direction.values()) {
 				if (!mc.level.getBlockState(pos.offset(d)).isSideSolidFullSquare(mc.level, pos.offset(d), d.getOpposite())) {
 					return true;
@@ -42,7 +42,7 @@ public class RemoveOperation extends Operation {
 	public boolean execute() {
 		for (Direction d: Direction.values()) {
 			if (!mc.level.getBlockState(pos.offset(d)).isSideSolidFullSquare(mc.level, pos.offset(d), d.getOpposite())) {
-				mc.interactionManager.updateBlockBreakingProgress(pos, d);
+				mc.gameMode.updateBlockBreakingProgress(pos, d);
 				mc.player.swingHand(InteractionHand.MAIN_HAND);
 
 				return mc.level.getBlockState(pos).isAir();

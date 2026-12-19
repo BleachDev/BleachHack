@@ -25,7 +25,7 @@ import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 public class DeathExplorer extends Module {
 
 	private boolean dead;
-	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.getBufferBuilders().getEffectVertexConsumers());
+	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.renderBuffers().getEffectVertexConsumers());
 
 	public DeathExplorer() {
 		super("DeathExplorer", KEY_UNBOUND, ModuleCategory.PLAYER, "Allows you to explore the world after you've died.",
@@ -36,7 +36,7 @@ public class DeathExplorer extends Module {
 	public void onDisable(boolean inWorld) {
 		if (dead && inWorld) {
 			mc.player.setHealth(0f);
-			mc.setScreen(new DeathScreen(null, mc.level.getLevelProperties().isHardcore()));
+			mc.setScreen(new DeathScreen(null, mc.level.getLevelData().isHardcore()));
 		}
 
 		dead = false;
@@ -57,7 +57,7 @@ public class DeathExplorer extends Module {
 	public void onRenderInGameHud(EventRenderInGameHud event) {
 		if (getSetting(0).asToggle().getState()) {
 			int length = mc.font.width("You are in dead");
-			drawContext.drawTextWithShadow(mc.font,"You are dead", mc.getWindow().getScaledWidth() / 2 - length / 2, 10, 0xcc4040);
+			drawContext.drawString(mc.font,"You are dead", mc.getWindow().getGuiScaledWidth() / 2 - length / 2, 10, 0xcc4040);
 		}
 	}
 

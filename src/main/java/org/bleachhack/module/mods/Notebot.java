@@ -71,7 +71,7 @@ public class Notebot extends Module {
 		super.onEnable(inWorld);
 		blockPitches.clear();
 
-		if (!mc.interactionManager.getCurrentGameMode().isSurvivalLike()) {
+		if (!mc.gameMode.getPlayerMode().isSurvival()) {
 			BleachLogger.error("Not In Survival Mode!");
 			setEnabled(false);
 			return;
@@ -83,7 +83,7 @@ public class Notebot extends Module {
 
 		timer = -10;
 
-		List<BlockPos> noteblocks = BlockPos.streamOutwards(BlockPos.ofFloored(mc.player.getEyePos()), 4, 4, 4)
+		List<BlockPos> noteblocks = BlockPos.withinManhattanStream(BlockPos.containing(mc.player.getEyePosition()), 4, 4, 4)
 				.filter(this::isNoteblock)
 				.map(BlockPos::toImmutable)
 				.toList();
@@ -143,13 +143,13 @@ public class Notebot extends Module {
 				if (note != e.getValue()) {
 					if (tuneMode <= 2) {
 						if (tuneMode >= 1) {
-							if (mc.player.age % 2 == 0 ||
-									(mc.player.age % 3 == 0 && tuneMode == 2))
+							if (mc.player.tickCount % 2 == 0 ||
+									(mc.player.tickCount % 3 == 0 && tuneMode == 2))
 								return;
 						}
 
-						mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND,
-								new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
+						mc.gameMode.interactBlock(mc.player, InteractionHand.MAIN_HAND,
+								new BlockHitResult(Vec3.atCenterOf(e.getKey(), 1), Direction.UP, e.getKey(), true));
 					} else if (tuneMode >= 3) {
 						if (tuneDelay < (tuneMode == 3 ? 3 : 5)) {
 							tuneDelay++;
@@ -159,8 +159,8 @@ public class Notebot extends Module {
 						int neededNote = e.getValue() < note ? e.getValue() + 25 : e.getValue();
 						int reqTunes = Math.min(tuneMode == 3 ? 5 : 25, neededNote - note);
 						for (int i = 0; i < reqTunes; i++)
-							mc.interactionManager.interactBlock(mc.player,
-									InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
+							mc.gameMode.interactBlock(mc.player,
+									InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(e.getKey(), 1), Direction.UP, e.getKey(), true));
 
 						tuneDelay = 0;
 					}
@@ -220,14 +220,14 @@ public class Notebot extends Module {
 	public boolean isNoteblock(BlockPos pos) {
 		// Checks if this block is a noteblock and the noteblock can be played
 		return mc.level.getBlockState(pos).getBlock() instanceof NoteBlock
-				&& mc.level.getBlockState(pos.up()).isAir();
+				&& mc.level.getBlockState(pos.above()).isAir();
 	}
 
 	public void playBlock(BlockPos pos) {
 		if (!isNoteblock(pos))
 			return;
 
-		mc.interactionManager.attackBlock(pos, Direction.UP);
+		mc.gameMode.attackBlock(pos, Direction.UP);
 		mc.player.swingHand(InteractionHand.MAIN_HAND);
 	}
 

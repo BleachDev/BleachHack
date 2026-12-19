@@ -22,7 +22,7 @@ public class PlayerInteractEntityC2SUtils {
 		FriendlyByteBuf packetBuf = new FriendlyByteBuf(Unpooled.buffer());
 		packet.write(packetBuf);
 
-		return Minecraft.getInstance().world.getEntityById(packetBuf.readVarInt());
+		return Minecraft.getInstance().level.getEntity(packetBuf.readVarInt());
 	}
 	
 	public static InteractType getInteractType(ServerboundInteractPacket packet) {
@@ -30,7 +30,7 @@ public class PlayerInteractEntityC2SUtils {
 		packet.write(packetBuf);
 
 		packetBuf.readVarInt();
-		return packetBuf.readEnumConstant(InteractType.class);
+		return packetBuf.readEnum(InteractType.class);
 	}
 
 	public enum InteractType {

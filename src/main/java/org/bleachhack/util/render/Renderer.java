@@ -92,7 +92,7 @@ public class Renderer {
 		// Outline
 		RenderSystem.disableCull();
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.lineWidth(lineWidth);
+		RenderSystem.setLineState(lineWidth);
 
 		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexBoxLines(matrices, buffer, Boxes.moveToZero(box), color, excludeDirs);
@@ -151,7 +151,7 @@ public class Renderer {
 		// Outline
 		RenderSystem.disableCull();
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.lineWidth(lineWidth);
+		RenderSystem.setLineState(lineWidth);
 
 		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), LineColor.gradient(colors[0], colors[1]));
@@ -182,7 +182,7 @@ public class Renderer {
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableCull();
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.lineWidth(width);
+		RenderSystem.setLineState(width);
 
 		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), color);
@@ -198,7 +198,7 @@ public class Renderer {
 	public static PoseStack matrixFrom(double x, double y, double z) {
 		PoseStack matrices = new PoseStack();
 
-		Camera camera = Minecraft.getInstance().gameRenderer.getCamera();
+		Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
 		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
 
@@ -214,9 +214,9 @@ public class Renderer {
 
 		double tickDelta = Minecraft.getInstance().getTickDelta();
 		return new Vec3(
-				e.getX() - Mth.lerp(tickDelta, e.lastRenderX, e.getX()),
-				e.getY() - Mth.lerp(tickDelta, e.lastRenderY, e.getY()),
-				e.getZ() - Mth.lerp(tickDelta, e.lastRenderZ, e.getZ()));
+				e.getX() - Mth.lerp(tickDelta, e.xOld, e.getX()),
+				e.getY() - Mth.lerp(tickDelta, e.yOld, e.getY()),
+				e.getZ() - Mth.lerp(tickDelta, e.zOld, e.getZ()));
 	}
 
 	public static void setup() {

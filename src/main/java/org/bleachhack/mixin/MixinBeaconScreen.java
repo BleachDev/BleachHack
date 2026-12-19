@@ -34,8 +34,8 @@ public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconSc
 
 	@Inject(method = "init", at = @At("RETURN"))
 	private void init(CallbackInfo callback) {
-		addDrawableChild(Button.builder(Component.literal("Unlock"), button -> unlocked = true)
-				.position((width - backgroundWidth) / 2 + 2, (height - backgroundHeight) / 2 - 15).size(46, 14).build());
+		addRenderableWidget(Button.builder(Component.literal("Unlock"), button -> unlocked = true)
+				.pos((width - imageWidth) / 2 + 2, (height - imageHeight) / 2 - 15).size(46, 14).build());
 	}
 
 	@Inject(method = "render", at = @At("HEAD"))

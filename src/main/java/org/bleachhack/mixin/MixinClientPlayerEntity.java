@@ -101,7 +101,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 	private void updateNausea_closeHandledScreen(ClientPlayerEntity player) {
 		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
 				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
-			closeHandledScreen();
+			closeContainer();
 		}
 	}
 

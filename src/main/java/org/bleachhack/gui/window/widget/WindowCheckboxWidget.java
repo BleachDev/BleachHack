@@ -36,10 +36,10 @@ public class WindowCheckboxWidget extends WindowWidget {
 		Window.fill(drawContext, x, y, x + 11, y + 11, color);
 
 		if (checked) {
-			drawContext.drawTextWithShadow(textRenderer, "\u2714", x + 2, y + 2, 0xffeeff);
+			drawContext.drawString(textRenderer, "\u2714", x + 2, y + 2, 0xffeeff);
 			//fill(matrix, x + 3, y + 3, x + 7, y + 7, 0xffffffff);
 		}
-		drawContext.drawTextWithShadow(textRenderer, text, x + 15, y + 2, 0xc0c0c0);
+		drawContext.drawString(textRenderer, text, x + 15, y + 2, 0xc0c0c0);
 	}
 
 	@Override
@@ -48,7 +48,7 @@ public class WindowCheckboxWidget extends WindowWidget {
 
 		if (mouseX >= windowX + x1 && mouseX <= windowX + x1 + 10 && mouseY >= windowY + y1 && mouseY <= windowY + y1 + 10) {
 			checked = !checked;
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 		}
 	}
 }

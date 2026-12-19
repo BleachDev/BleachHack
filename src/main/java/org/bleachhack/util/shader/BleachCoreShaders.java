@@ -16,7 +16,7 @@ public class BleachCoreShaders {
 	
 	static {
 		try {
-			COLOR_OVERLAY_SHADER = ShaderLoader.load(DefaultVertexFormat.POSITION_COLOR_TEXTURE, new Identifier("bleachhack", "color_overlay"));
+			COLOR_OVERLAY_SHADER = ShaderLoader.load(DefaultVertexFormat.POSITION_COLOR_TEX, new Identifier("bleachhack", "color_overlay"));
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to initilize BleachHack core shaders", e);
 		}

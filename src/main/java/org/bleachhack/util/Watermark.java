@@ -62,15 +62,15 @@ public class Watermark {
 	}
 
 	public MutableComponent getText() {
-		MutableComponent t1 = Component.literal(text1).styled(s -> s.withColor(color1));
-		return text2 == null ? t1 : t1.append(Component.literal(text2).styled(s -> s.withColor(color2)));
+		MutableComponent t1 = Component.literal(text1).withStyle(s -> s.withColor(color1));
+		return text2 == null ? t1 : t1.append(Component.literal(text2).withStyle(s -> s.withColor(color2)));
 	}
 
 	public MutableComponent getShortText() {
 		if (text2.isEmpty()) {
-			return Component.literal(text1.substring(0, 2)).styled(s -> s.withColor(color1));
+			return Component.literal(text1.substring(0, 2)).withStyle(s -> s.withColor(color1));
 		} else {
-			return Component.literal(text1.substring(0, 1)).styled(s -> s.withColor(color1)).append(Component.literal(text2.substring(0, 1)).styled(s -> s.withColor(color2)));
+			return Component.literal(text1.substring(0, 1)).withStyle(s -> s.withColor(color1)).append(Component.literal(text2.substring(0, 1)).withStyle(s -> s.withColor(color2)));
 		}
 	}
 }

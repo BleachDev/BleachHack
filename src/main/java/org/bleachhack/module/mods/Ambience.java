@@ -83,11 +83,11 @@ public class Ambience extends Module {
 			}
 
 			if (getSetting(0).asToggle().getChild(0).asMode().getMode() == 0) {
-				mc.level.getLevelProperties().setRaining(false);
-				mc.level.setRainGradient(0f);
+				mc.level.getLevelData().setRaining(false);
+				mc.level.setRainLevel(0f);
 			} else {
-				mc.level.getLevelProperties().setRaining(true);
-				mc.level.setRainGradient(getSetting(0).asToggle().getChild(1).asSlider().getValueFloat());
+				mc.level.getLevelData().setRaining(true);
+				mc.level.setRainLevel(getSetting(0).asToggle().getChild(1).asSlider().getValueFloat());
 			}
 		} else if (weatherManager.isActive()) {
 			weatherManager.applyWeather(mc.level);
@@ -95,7 +95,7 @@ public class Ambience extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState()) {
-			mc.level.setTimeOfDay(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
+			mc.level.setDayTime(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
 		}
 	}
 
@@ -103,13 +103,13 @@ public class Ambience extends Module {
 	public void readPacket(EventPacket.Read event) {
 		if (event.getPacket() instanceof ClientboundGameEventPacket && getSetting(0).asToggle().getState()) {
 			ClientboundGameEventPacket packet = (ClientboundGameEventPacket) event.getPacket();
-			if (packet.getReason() == ClientboundGameEventPacket.RAIN_STARTED) {
+			if (packet.getEvent() == ClientboundGameEventPacket.START_RAINING) {
 				weatherManager.setRain(1f);
-			} else if (packet.getReason() == ClientboundGameEventPacket.RAIN_STOPPED) {
+			} else if (packet.getEvent() == ClientboundGameEventPacket.STOP_RAINING) {
 				weatherManager.setRain(0f);
-			} else if (packet.getReason() == ClientboundGameEventPacket.RAIN_GRADIENT_CHANGED) {
+			} else if (packet.getEvent() == ClientboundGameEventPacket.RAIN_LEVEL_CHANGE) {
 				weatherManager.setRain(packet.getValue());
-			} else if (packet.getReason() == ClientboundGameEventPacket.THUNDER_GRADIENT_CHANGED) {
+			} else if (packet.getEvent() == ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE) {
 				weatherManager.setThunder(packet.getValue());
 			} else {
 				return;
@@ -162,7 +162,7 @@ public class Ambience extends Module {
 	}
 
 	private SettingToggle getCurrentDimSetting() {
-		return getSetting(mc.level.getRegistryKey() == World.END ? 4 : mc.level.getRegistryKey() == World.NETHER ? 3 : 2).asToggle();
+		return getSetting(mc.level.dimension() == World.END ? 4 : mc.level.dimension() == World.NETHER ? 3 : 2).asToggle();
 	}
 
 	private static class WeatherManager {
@@ -185,12 +185,12 @@ public class Ambience extends Module {
 
 		public void applyWeather(Level world) {
 			if (rain >= 0f) {
-				world.getLevelProperties().setRaining(rain > 0f);
-				world.setRainGradient(rain);
+				world.getLevelData().setRaining(rain > 0f);
+				world.setRainLevel(rain);
 			}
 
 			if (thunder >= 0f) {
-				world.setThunderGradient(thunder);
+				world.setThunderLevel(thunder);
 			}
 		}
 

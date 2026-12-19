@@ -57,17 +57,17 @@ public class Vertexer {
 		int[] color = quadColor.getAllColors();
 
 		if (cullMode != CULL_FRONT) {
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x1, y1, z1).color(color[0], color[1], color[2], color[3]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x2, y2, z2).color(color[4], color[5], color[6], color[7]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x3, y3, z3).color(color[8], color[9], color[10], color[11]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x4, y4, z4).color(color[12], color[13], color[14], color[15]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x1, y1, z1).color(color[0], color[1], color[2], color[3]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x2, y2, z2).color(color[4], color[5], color[6], color[7]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x3, y3, z3).color(color[8], color[9], color[10], color[11]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x4, y4, z4).color(color[12], color[13], color[14], color[15]).next();
 		}
 
 		if (cullMode != CULL_BACK) {
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x4, y4, z4).color(color[0], color[1], color[2], color[3]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x3, y3, z3).color(color[4], color[5], color[6], color[7]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x2, y2, z2).color(color[8], color[9], color[10], color[11]).next();
-			vertexConsumer.vertex(matrixStack.peek().getPositionMatrix(), x1, y1, z1).color(color[12], color[13], color[14], color[15]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x4, y4, z4).color(color[0], color[1], color[2], color[3]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x3, y3, z3).color(color[4], color[5], color[6], color[7]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x2, y2, z2).color(color[8], color[9], color[10], color[11]).next();
+			vertexConsumer.makeCornerVertex(matrixStack.last().pose(), x1, y1, z1).color(color[12], color[13], color[14], color[15]).next();
 		}
 	}
 
@@ -132,16 +132,16 @@ public class Vertexer {
 	}
 
 	public static void vertexLine(PoseStack matrixStack, VertexConsumer vertexConsumer, float x1, float y1, float z1, float x2, float y2, float z2, LineColor lineColor) {
-		Matrix4f model = matrixStack.peek().getPositionMatrix();
-		Matrix3f normal = matrixStack.peek().getNormalMatrix();
+		Matrix4f model = matrixStack.last().pose();
+		Matrix3f normal = matrixStack.last().normal();
 
 		Vector3f normalVec = getNormal(x1, y1, z1, x2, y2, z2);
 
 		int[] color1 = lineColor.getColor(x1, y1, z1, 0);
 		int[] color2 = lineColor.getColor(x2, y2, z2, 1);
 
-		vertexConsumer.vertex(model, x1, y1, z1).color(color1[0], color1[1], color1[2], color1[3]).normal(normal, normalVec.x(), normalVec.y(), normalVec.z()).next();
-		vertexConsumer.vertex(model, x2, y2, z2).color(color2[0], color2[1], color2[2], color2[3]).normal(normal, normalVec.x(), normalVec.y(), normalVec.z()).next();
+		vertexConsumer.makeCornerVertex(model, x1, y1, z1).color(color1[0], color1[1], color1[2], color1[3]).normal(normal, normalVec.x(), normalVec.y(), normalVec.z()).next();
+		vertexConsumer.makeCornerVertex(model, x2, y2, z2).color(color2[0], color2[1], color2[2], color2[3]).normal(normal, normalVec.x(), normalVec.y(), normalVec.z()).next();
 	}
 
 	public static Vector3f getNormal(float x1, float y1, float z1, float x2, float y2, float z2) {

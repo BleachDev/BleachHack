@@ -89,11 +89,11 @@ public class Nuker extends Module {
 		for (int x = Mth.ceil(range); x >= Mth.floor(-range); x--) {
 			for (int y = Mth.ceil(range); y >= (getSetting(8).asToggle().getState() ? -mc.player.getEyeHeight(mc.player.getPose()) + 0.2 : Mth.floor(-range)); y--) {
 				for (int z = Mth.ceil(range); z >= Mth.floor(-range); z--) {
-					BlockPos pos = BlockPos.ofFloored(mc.player.getEyePos().add(x, y, z));
+					BlockPos pos = BlockPos.containing(mc.player.getEyePosition().add(x, y, z));
 
 					double distTo = getSetting(3).asMode().getMode() == 0
 							? Mth.absMax(Mth.absMax(mc.player.getX() - (pos.getX() + 0.5), mc.player.getEyeY() - (pos.getY() + 0.5)), mc.player.getZ() - (pos.getZ() + 0.5))
-									: mc.player.getPos().distanceTo(Vec3.ofCenter(pos));
+									: mc.player.getPos().distanceTo(Vec3.atCenterOf(pos));
 
 					BlockState state = mc.level.getBlockState(pos);
 					if (distTo - 0.5 > getSetting(4).asSlider().getValue() || state.isAir() || state.getBlock() instanceof LiquidBlock)
@@ -113,7 +113,7 @@ public class Nuker extends Module {
 					if (vec != null) {
 						blocks.add(pos, vec);
 					} else if (!getSetting(7).asToggle().getState()) {
-						blocks.add(pos, Pair.of(Vec3.ofCenter(pos), Direction.UP));
+						blocks.add(pos, Pair.of(Vec3.atCenterOf(pos), Direction.UP));
 					}
 				}
 			}
@@ -126,10 +126,10 @@ public class Nuker extends Module {
 
 		int broken = 0;
 		for (ImmutablePair<BlockPos, Pair<Vec3, Direction>> pos : blocks) {
-			float breakingDelta = mc.level.getBlockState(pos.getKey()).calcBlockBreakingDelta(mc.player, mc.level, pos.getKey());
+			float breakingDelta = mc.level.getBlockState(pos.getKey()).getDestroyProgress(mc.player, mc.level, pos.getKey());
 
 			// Unbreakable block
-			if (mc.interactionManager.getCurrentGameMode().isSurvivalLike() && breakingDelta == 0) {
+			if (mc.gameMode.getPlayerMode().isSurvival() && breakingDelta == 0) {
 				continue;
 			}
 
@@ -142,7 +142,7 @@ public class Nuker extends Module {
 				WorldUtils.facePosAuto(v.x, v.y, v.z, getSetting(9).asRotate());
 			}
 
-			mc.interactionManager.updateBlockBreakingProgress(pos.getKey(), pos.getValue().getRight());
+			mc.gameMode.updateBlockBreakingProgress(pos.getKey(), pos.getValue().getRight());
 			renderBlocks.add(pos.getKey());
 
 			mc.player.swingHand(InteractionHand.MAIN_HAND);
@@ -162,10 +162,10 @@ public class Nuker extends Module {
 		if (getSetting(11).asToggle().getState()) {
 			int[] color = getSetting(11).asToggle().getChild(1).asColor().getRGBArray();
 
-			float breakingProgress = mc.interactionManager.currentBreakingProgress;
+			float breakingProgress = mc.gameMode.destroyProgress;
 
 			for (BlockPos pos: renderBlocks) {
-				VoxelShape shape = mc.level.getBlockState(pos).getOutlineShape(mc.level, pos);
+				VoxelShape shape = mc.level.getBlockState(pos).getShape(mc.level, pos);
 
 				if (!shape.isEmpty()) {
 					if (getSetting(11).asToggle().getChild(0).asMode().getMode() == 0) {
@@ -186,7 +186,7 @@ public class Nuker extends Module {
 			float width = getSetting(12).asToggle().getChild(0).asSlider().getValueFloat();
 
 			if (getSetting(3).asMode().getMode() == 0) {
-				Renderer.drawBoxOutline(new AABB(pos, pos).expand(range, 0, range), QuadColor.single(color), width,
+				Renderer.drawBoxOutline(new AABB(pos, pos).inflate(range, 0, range), QuadColor.single(color), width,
 						Direction.NORTH, Direction.WEST, Direction.SOUTH, Direction.EAST, Direction.DOWN);
 			} else {
 				double lastX = 0;
@@ -240,8 +240,8 @@ public class Nuker extends Module {
 		// so it doesn't mine itself down without clearing everything above first
 		Comparator<BlockPos> keepBlockUnderComparator = Comparator.comparing(BlockPos.ofFloored(mc.player.getPos().add(0, -0.8, 0))::equals);
 
-		Comparator<BlockPos> distComparator = Comparator.comparingDouble(b -> mc.player.getEyePos().distanceTo(Vec3.ofCenter(b)));
-		Comparator<BlockPos> hardnessComparator = Comparator.comparing(b -> mc.level.getBlockState(b).getHardness(mc.level, b));
+		Comparator<BlockPos> distComparator = Comparator.comparingDouble(b -> mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(b)));
+		Comparator<BlockPos> hardnessComparator = Comparator.comparing(b -> mc.level.getBlockState(b).getDestroySpeed(mc.level, b));
 
 		return switch (getSetting(5).asMode().getMode()) {
 			case 0 -> keepBlockUnderComparator.thenComparing(distComparator);

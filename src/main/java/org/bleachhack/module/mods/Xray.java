@@ -64,8 +64,8 @@ public class Xray extends Module {
 	public void onEnable(boolean inWorld) {
 		super.onEnable(inWorld);
 
-		mc.chunkCullingEnabled = false;
-		mc.worldRenderer.reload();
+		mc.smartCull = false;
+		mc.levelRenderer.allChanged();
 
 		gamma = mc.options.getGamma().getValue();
 	}
@@ -74,8 +74,8 @@ public class Xray extends Module {
 	public void onDisable(boolean inWorld) {
 		mc.options.getGamma().setValue(gamma);
 
-		mc.chunkCullingEnabled = true;
-		mc.worldRenderer.reload();
+		mc.smartCull = true;
+		mc.levelRenderer.allChanged();
 
 		super.onDisable(inWorld);
 	}
@@ -116,7 +116,7 @@ public class Xray extends Module {
 					return;
 				}
 
-				event.getVertexConsumer().fixedColor(-1, -1, -1, getSetting(1).asToggle().getChild(0).asSlider().getValueInt());
+				event.getVertexConsumer().defaultColor(-1, -1, -1, getSetting(1).asToggle().getChild(0).asSlider().getValueInt());
 			} else {
 				event.setCancelled(true);
 			}
@@ -126,7 +126,7 @@ public class Xray extends Module {
 	@BleachSubscribe
 	public void onRenderBlockLayer(EventRenderBlock.Layer event) {
 		if (getSetting(1).asToggle().getState() && !getSetting(2).asList(Block.class).contains(event.getState().getBlock())) {
-			event.setLayer(RenderType.getTranslucent());
+			event.setLayer(RenderType.translucent());
 		}
 	}
 

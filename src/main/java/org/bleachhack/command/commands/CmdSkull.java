@@ -37,7 +37,7 @@ public class CmdSkull extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws CmdSyntaxException, CommandSyntaxException {
-		if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
+		if (!mc.gameMode.getPlayerMode().isCreative()) {
 			BleachLogger.error("Not In Creative Mode!");
 			return;
 		}
@@ -71,11 +71,11 @@ public class CmdSkull extends Command {
 		} else if (args[0].equalsIgnoreCase("img")) {
 			CompoundTag tag = TagParser.parse(
 					"{SkullOwner:{Id:" + id + ",Properties:{textures:[{Value:\"" + encodeUrl(args[1]) + "\"}]}}}");
-			item.setNbt(tag);
+			item.setTag(tag);
 			BleachLogger.logger.info(tag);
 		}
 
-		mc.player.getInventory().addPickBlock(item);
+		mc.player.getInventory().setPickedItem(item);
 	}
 
 	private String encodeUrl(String url) {

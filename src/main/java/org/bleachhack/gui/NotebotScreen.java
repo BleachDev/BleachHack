@@ -68,7 +68,7 @@ public class NotebotScreen extends WindowScreen {
 		int xEnd = getWindow(0).x2 - getWindow(0).x1;
 
 		getWindow(0).addWidget(new WindowButtonWidget(xEnd - 30, 14, xEnd - 3, 24, "Help", () ->
-		Util.getOperatingSystem().open(URI.create("https://www.youtube.com/watch?v=Z6O80jItoAk"))));
+		Util.getPlatform().openUrl(URI.create("https://www.youtube.com/watch?v=Z6O80jItoAk"))));
 	}
 
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
@@ -89,10 +89,10 @@ public class NotebotScreen extends WindowScreen {
 			for (int i = y + 20; i < y + h - 27; i += 10)
 				pageEntries++;
 
-			drawContext.drawTextWithShadow(textRenderer, "Page " + (page + 1), x + 55, y + 5, 0xc0c0ff);
+			drawContext.drawString(font, "Page " + (page + 1), x + 55, y + 5, 0xc0c0ff);
 
 			fillButton(drawContext, x + 10, y + h - 13, x + 99, y + h - 3, 0xff3a3a3a, 0xff353535, mouseX, mouseY);
-			drawContext.drawTextWithShadow(textRenderer, "Download Songs..", x + 55, y + h - 12, 0xc0dfdf);
+			drawContext.drawString(font, "Download Songs..", x + 55, y + h - 12, 0xc0dfdf);
 
 			Song nbSong = ModuleManager.getModule(Notebot.class).song;
 			int c = 0, c1 = -1;
@@ -106,20 +106,20 @@ public class NotebotScreen extends WindowScreen {
 				fillButton(drawContext, x + 5, y + 15 + c * 10, x + 105, y + 25 + c * 10,
 						nbSong != null && s.equals(nbSong.filename) ? 0xf0408040 : entry != null && s.equals(entry.filename) ? 0xf0202020 : 0xf0404040, 0xf0303030, mouseX, mouseY);
 
-				drawContext.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(s, 100), x + 55, y + 16 + c * 10, -1);
+				drawContext.drawTextWithShadow(font, font.trimToWidth(s, 100), x + 55, y + 16 + c * 10, -1);
 
 				c++;
 			}
 
 			if (entry != null) {
 				int textX = x + w - w / 4;
-				drawContext.drawTextWithShadow(textRenderer,  entry.name, textX, y + 8, 0xffffff);
-				drawContext.drawTextWithShadow(textRenderer, "By: " + entry.author, textX, y + 18, 0xb0b0b0);
+				drawContext.drawString(font,  entry.name, textX, y + 8, 0xffffff);
+				drawContext.drawString(font, "By: " + entry.author, textX, y + 18, 0xb0b0b0);
 
-				drawContext.drawTextWithShadow(textRenderer,"Format: §a" + entry.format, textX, y + 35, 0xb0b0b0);
-				drawContext.drawTextWithShadow(textRenderer, "Length: §f" +  entry.length / 20 + "s", textX, y + 45, 0xb0b0b0);
+				drawContext.drawString(font,"Format: §a" + entry.format, textX, y + 35, 0xb0b0b0);
+				drawContext.drawString(font, "Length: §f" +  entry.length / 20 + "s", textX, y + 45, 0xb0b0b0);
 				//drawCenteredText(matrices, textRenderer, "Notes: §f" + entry.notes.size(), textX, y + 55, 0xb0b0b0);
-				drawContext.drawTextWithShadow(textRenderer, "Noteblocks: ", textX, y + 62, 0x80f080);
+				drawContext.drawString(font, "Noteblocks: ", textX, y + 62, 0x80f080);
 
 				int c2 = 0;
 				for (Entry<NoteBlockInstrument, ItemStack> e : NotebotUtils.INSTRUMENT_TO_ITEM.entrySet()) {
@@ -127,7 +127,7 @@ public class NotebotScreen extends WindowScreen {
 
 					if (count != 0) {
 						// itemRenderer.zOffset = 500 - c2 * 20;
-						drawContext.drawTextWithShadow(textRenderer, StringUtils.capitalize(e.getKey().asString()) + " x" + count,
+						drawContext.drawString(font, StringUtils.capitalize(e.getKey().getSerializedName()) + " x" + count,
 								textX, y + 74 + c2 * 10, 0x50f050);
 
 						DiffuseLighting.enableGuiDepthLighting();
@@ -145,9 +145,9 @@ public class NotebotScreen extends WindowScreen {
 				int pixels = (int) Math.round(Mth.clamp((w / 4d) * ((double) playTick / (double) entry.length), 0, w / 4d));
 				drawContext.fill(x + w - w / 4 - w / 8, y + h - 27, (x + w - w / 4 - w / 8) + pixels, y + h - 17, 0x507050ff);
 
-				drawContext.drawTextWithShadow(textRenderer, "Delete", (int) (x + w - w / 2.8), y + h - 14, 0xff0000);
-				drawContext.drawTextWithShadow(textRenderer, "Select", x + w - w / 8, y + h - 14, 0x00ff00);
-				drawContext.drawTextWithShadow(textRenderer, playing ? "Previewing.." : "Preview", x + w - w / 4, y + h - 26, 0x6060ff);
+				drawContext.drawString(font, "Delete", (int) (x + w - w / 2.8), y + h - 14, 0xff0000);
+				drawContext.drawString(font, "Select", x + w - w / 8, y + h - 14, 0x00ff00);
+				drawContext.drawString(font, playing ? "Previewing.." : "Preview", x + w - w / 4, y + h - 26, 0x6060ff);
 			}
 		}
 	}
@@ -180,7 +180,7 @@ public class NotebotScreen extends WindowScreen {
 				/* Pfft why use buttons when you can use meaningless rectangles with messy code */
 				if (mouseX > x + w - w / 2 + 10 && mouseX < x + w - w / 4 && mouseY > y + h - 15 && mouseY < y + h - 5) {
 					BleachFileMang.deleteFile("notebot/" + entry.filename);
-					client.setScreen(this);
+					minecraft.setScreen(this);
 				}
 				if (mouseX > x + w - w / 4 + 5 && mouseX < x + w - 5 && mouseY > y + h - 15 && mouseY < y + h - 5) {
 					ModuleManager.getModule(Notebot.class).song = entry;
