@@ -11,7 +11,7 @@ import org.bleachhack.util.BleachLogger;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.screen.CraftingScreenHandler;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.world.inventory.ClickAction;
 
 public class AutoCraft extends Module {
 
@@ -68,7 +68,7 @@ public class AutoCraft extends Module {
 				if (getSetting(0).asList(Item.class).contains(output)) {
 					mc.interactionManager.clickRecipe(currentScreenHandler.syncId, recipe, craftAll);
 					mc.interactionManager.clickSlot(currentScreenHandler.syncId, 0, 0,
-							drop ? SlotActionType.THROW : SlotActionType.QUICK_MOVE, mc.player);
+							drop ? ClickAction.THROW : ClickAction.QUICK_MOVE, mc.player);
 
 					crafted++;
 					return;

@@ -15,12 +15,12 @@ import net.minecraft.client.gui.screens.ingame.HandledScreen;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
-import net.minecraft.network.protocol.game.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.InventoryS2CPacket;
 import net.minecraft.network.protocol.game.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
@@ -118,7 +118,7 @@ public class AutoSteal extends Module {
 										&& currentItems.get(fi).equals(mc.player.getInventory().getStack(j)))) != 1;
 
 						if (openSlot) {
-							mc.interactionManager.clickSlot(currentSyncId, i, 0, SlotActionType.QUICK_MOVE, mc.player);
+							mc.interactionManager.clickSlot(currentSyncId, i, 0, ClickAction.QUICK_MOVE, mc.player);
 							currentItems.set(i, ItemStack.EMPTY);
 
 							lastSteal = currentTime + RandomUtils.nextInt(0, getSetting(2).asSlider().getValueInt() + 1);
@@ -220,8 +220,8 @@ public class AutoSteal extends Module {
 			currentSyncId = -1;
 		}
 
-		if (event.getPacket() instanceof PlayerInteractBlockC2SPacket) {
-			BlockPos pos = ((PlayerInteractBlockC2SPacket) event.getPacket()).getBlockHitResult().getBlockPos();
+		if (event.getPacket() instanceof ServerboundUseItemOnPacket) {
+			BlockPos pos = ((ServerboundUseItemOnPacket) event.getPacket()).getBlockHitResult().getBlockPos();
 
 			if (mc.world.getBlockState(pos).getBlock() instanceof ChestBlock) {
 				currentPos = pos;

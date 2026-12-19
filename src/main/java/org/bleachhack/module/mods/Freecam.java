@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityPose;
 import net.minecraft.world.entity.passive.AbstractHorseEntity;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 
@@ -105,7 +105,7 @@ public class Freecam extends Module {
 	public void onOpenScreen(EventOpenScreen event) {
 		if (getSetting(1).asToggle().getState() && riding instanceof AbstractHorseEntity) {
 			if (event.getScreen() instanceof InventoryScreen) {
-				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.OPEN_INVENTORY));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
 				event.setCancelled(true);
 			}
 		}

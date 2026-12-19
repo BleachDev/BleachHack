@@ -9,7 +9,7 @@
 package org.bleachhack.command.commands;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.protocol.game.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.protocol.game.CommandSuggestionsS2CPacket;
 import net.minecraft.network.chat.ClickEvent;
@@ -176,7 +176,7 @@ public class CmdServer extends Command {
 	}
 
 	public String getPing(boolean singleplayer) {
-		PlayerListEntry playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
 		return playerEntry == null ? "0" : Integer.toString(playerEntry.getLatency());
 	}
 

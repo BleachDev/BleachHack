@@ -21,7 +21,7 @@ import org.bleachhack.setting.module.SettingSlider;
 
 import net.minecraft.world.item.Items;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
@@ -109,7 +109,7 @@ public class ElytraFly extends Module {
 				break;
 			case 4:
 				if (shouldPacketFly()) {
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.START_FALL_FLYING));
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
 					double randMult = RandomUtils.nextDouble(0.9, 1.1);
 
 					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(

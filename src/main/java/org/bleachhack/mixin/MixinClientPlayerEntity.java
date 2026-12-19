@@ -35,7 +35,7 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.world.entity.MovementType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +75,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 	}
 
 	@Inject(method = "move", at = @At("HEAD"), cancellable = true)
-	private void move(MovementType type, Vec3 movement, CallbackInfo info) {
+	private void move(MoverType type, Vec3 movement, CallbackInfo info) {
 		EventClientMove event = new EventClientMove(type, movement);
 		BleachHack.eventBus.post(event);
 		if (event.isCancelled()) {

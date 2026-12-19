@@ -19,9 +19,9 @@ import org.bleachhack.util.InventoryUtils;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
 
-import net.minecraft.world.level.block.PistonBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.protocol.game.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
@@ -107,9 +107,9 @@ public class AutoBedrockBreak extends Module {
 					break;
 				default:
 					if (mc.world.getBlockState(pos).isAir()
-							|| mc.world.getBlockState(pos).getBlock() instanceof PistonBlock
-							|| (mc.world.getBlockState(pos.up()).getBlock() instanceof PistonBlock
-									&&  mc.world.getBlockState(pos.up()).get(PistonBlock.FACING) != Direction.UP)) {
+							|| mc.world.getBlockState(pos).getBlock() instanceof PistonBaseBlock
+							|| (mc.world.getBlockState(pos.up()).getBlock() instanceof PistonBaseBlock
+									&&  mc.world.getBlockState(pos.up()).get(PistonBaseBlock.FACING) != Direction.UP)) {
 						setEnabled(false);
 						return;
 					}
@@ -122,7 +122,7 @@ public class AutoBedrockBreak extends Module {
 					if (step > 84) {
 						InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.PISTON);
 						if (hand != null) {
-							mc.player.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(hand,
+							mc.player.networkHandler.sendPacket(new ServerboundUseItemOnPacket(hand,
 									new BlockHitResult(Vec3.ofBottomCenter(pos.up()), Direction.DOWN, pos.up(), false), 0));
 						}
 					}

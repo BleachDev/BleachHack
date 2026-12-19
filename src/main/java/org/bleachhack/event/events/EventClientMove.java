@@ -8,25 +8,25 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.world.entity.MovementType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.event.Event;
 
 public class EventClientMove extends Event {
 
-	private MovementType type;
+	private MoverType type;
 	private Vec3 vec;
 
-	public EventClientMove(MovementType type, Vec3 vec) {
+	public EventClientMove(MoverType type, Vec3 vec) {
 		this.type = type;
 		this.vec = vec;
 	}
 
-	public MovementType getType() {
+	public MoverType getType() {
 		return type;
 	}
 
-	public void setType(MovementType type) {
+	public void setType(MoverType type) {
 		this.type = type;
 	}
 

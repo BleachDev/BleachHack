@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ShapeContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.VoxelShapes;
 import net.minecraft.world.BlockCollisionSpliterator;
 import net.minecraft.world.BlockView;
 

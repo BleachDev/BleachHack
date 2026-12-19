@@ -21,10 +21,10 @@ import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.client.renderer.LightmapTextureManager;
-import net.minecraft.client.renderer.OverlayTexture;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.entity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
@@ -95,7 +95,7 @@ public class BlockHighlight extends Module {
 				if (renderer != null) {
 					renderer.render(be, mc.getTickDelta(), matrices,
 							colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
-							LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
+							LightTexture.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
 				} else {
 					mc.getBlockRenderManager().getModelRenderer().renderFlat(
 							mc.world, mc.getBlockRenderManager().getModel(state), state, pos, matrices,

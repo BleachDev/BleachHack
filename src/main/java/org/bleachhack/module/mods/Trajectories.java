@@ -34,13 +34,13 @@ import net.minecraft.world.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.world.entity.projectile.thrown.EggEntity;
 import net.minecraft.world.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
-import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.VoxelShapes;
 
 public class Trajectories extends Module {
 
@@ -78,7 +78,7 @@ public class Trajectories extends Module {
 			for (Entity e : mc.world.getEntities()) {
 				if (e instanceof ThrowableItemProjectile || e instanceof PersistentProjectileEntity) {
 					if (!getSetting(4).asToggle().getChild(0).asToggle().getState()
-							&& (e instanceof SnowballEntity || e instanceof EggEntity || e instanceof EnderPearlEntity)) {
+							&& (e instanceof Snowball || e instanceof EggEntity || e instanceof EnderPearlEntity)) {
 						continue;
 					}
 

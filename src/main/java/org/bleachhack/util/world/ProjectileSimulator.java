@@ -17,7 +17,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
-import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.entity.EntitySelector;
@@ -58,7 +58,7 @@ public class ProjectileSimulator {
 				return e;
 			}
 		} else if (hand.getItem() instanceof SnowballItem || hand.getItem() instanceof EggItem || hand.getItem() instanceof EnderPearlItem) {
-			Entity e = new SnowballEntity(mc.world, mc.player);
+			Entity e = new Snowball(mc.world, mc.player);
 			initProjectile(e, thrower, 0f, 1.5f);
 			return e;
 		} else if (hand.getItem() instanceof ExperienceBottleItem) {

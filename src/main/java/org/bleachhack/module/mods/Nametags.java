@@ -14,7 +14,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -22,7 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStandEntity;
-import net.minecraft.world.entity.mob.Monster;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.passive.FoxEntity;
 import net.minecraft.world.entity.passive.AbstractHorseEntity;
 import net.minecraft.world.entity.passive.TameableEntity;
@@ -259,7 +259,7 @@ public class Nametags extends Module {
 		List<Component> lines = new ArrayList<>();
 		List<Component> mainText = new ArrayList<>();
 
-		PlayerListEntry playerEntry = mc.player.networkHandler.getPlayerListEntry(player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.networkHandler.getPlayerListEntry(player.getGameProfile().getId());
 
 		if (getSetting(1).asToggle().getChild(4).asToggle().getState() && playerEntry != null) { // Ping
 			mainText.add(Component.literal(playerEntry.getLatency() + "ms").formatted(ChatFormatting.GRAY));
@@ -310,7 +310,7 @@ public class Nametags extends Module {
 				} else {
 					// Try to see if the owner is online on the server before calling the mojang api
 					Optional<GameProfile> owner = mc.player.networkHandler.getPlayerList().stream()
-							.map(PlayerListEntry::getProfile)
+							.map(PlayerInfo::getProfile)
 							.filter(profile -> profile != null && ownerUUID.equals(profile.getId()) && profile.getName() != null)
 							.findFirst();
 

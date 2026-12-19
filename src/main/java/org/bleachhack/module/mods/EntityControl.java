@@ -22,7 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.passive.LlamaEntity;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.EntityPassengersSetS2CPacket;
 import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
 import net.minecraft.world.InteractionHand;
@@ -123,8 +123,8 @@ public class EntityControl extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (getSetting(6).asToggle().getState()) {
-			if (event.getPacket() instanceof VehicleMoveC2SPacket) {
-				VehicleMoveC2SPacket packet = (VehicleMoveC2SPacket) event.getPacket();
+			if (event.getPacket() instanceof ServerboundMoveVehiclePacket) {
+				ServerboundMoveVehiclePacket packet = (ServerboundMoveVehiclePacket) event.getPacket();
 				packet.yaw = getSetting(6).asToggle().getChild(0).asSlider().getValueFloat();
 				packet.pitch = getSetting(6).asToggle().getChild(1).asSlider().getValueFloat();
 			} else if (event.getPacket() instanceof ServerboundMovePlayerPacket
@@ -136,7 +136,7 @@ public class EntityControl extends Module {
 			}
 		}
 
-		if (getSetting(7).asToggle().getState() && event.getPacket() instanceof VehicleMoveC2SPacket && mc.player.hasVehicle()) {
+		if (getSetting(7).asToggle().getState() && event.getPacket() instanceof ServerboundMoveVehiclePacket && mc.player.hasVehicle()) {
 			mc.interactionManager.interactEntity(mc.player, mc.player.getVehicle(), InteractionHand.MAIN_HAND);
 		}
 	}

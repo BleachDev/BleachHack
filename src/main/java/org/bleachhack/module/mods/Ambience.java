@@ -21,9 +21,9 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.client.renderer.DimensionEffects;
-import net.minecraft.network.protocol.s2c.common.DisconnectS2CPacket;
+import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.GameStateChangeS2CPacket;
-import net.minecraft.network.protocol.game.WorldTimeUpdateS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.World;
 
@@ -116,9 +116,9 @@ public class Ambience extends Module {
 			}
 
 			event.setCancelled(true);
-		} else if (event.getPacket() instanceof DisconnectS2CPacket && getSetting(0).asToggle().getState()) {
+		} else if (event.getPacket() instanceof ClientboundDisconnectPacket && getSetting(0).asToggle().getState()) {
 			weatherManager.reset();
-		} else if (event.getPacket() instanceof WorldTimeUpdateS2CPacket && getSetting(1).asToggle().getState()) {
+		} else if (event.getPacket() instanceof ClientboundSetTimePacket && getSetting(1).asToggle().getState()) {
 			event.setCancelled(true);
 		}
 	}

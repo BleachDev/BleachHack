@@ -11,22 +11,22 @@ package org.bleachhack.util;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.protocol.game.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 
 /* Mojang how */
 /* HOW */
 public class PlayerInteractEntityC2SUtils {
 
-	public static Entity getEntity(PlayerInteractEntityC2SPacket packet) {
-		PacketByteBuf packetBuf = new PacketByteBuf(Unpooled.buffer());
+	public static Entity getEntity(ServerboundInteractPacket packet) {
+		FriendlyByteBuf packetBuf = new FriendlyByteBuf(Unpooled.buffer());
 		packet.write(packetBuf);
 
 		return Minecraft.getInstance().world.getEntityById(packetBuf.readVarInt());
 	}
 	
-	public static InteractType getInteractType(PlayerInteractEntityC2SPacket packet) {
-		PacketByteBuf packetBuf = new PacketByteBuf(Unpooled.buffer());
+	public static InteractType getInteractType(ServerboundInteractPacket packet) {
+		FriendlyByteBuf packetBuf = new FriendlyByteBuf(Unpooled.buffer());
 		packet.write(packetBuf);
 
 		packetBuf.readVarInt();

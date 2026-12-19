@@ -13,14 +13,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.network.protocol.s2c.common.DisconnectS2CPacket;
+import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.GameJoinS2CPacket;
 import net.minecraft.network.protocol.game.PlayerRespawnS2CPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.VoxelShapes;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.event.events.EventWorldRender;
@@ -162,7 +162,7 @@ public class Search extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (event.getPacket() instanceof DisconnectS2CPacket
+		if (event.getPacket() instanceof ClientboundDisconnectPacket
 				|| event.getPacket() instanceof GameJoinS2CPacket
 				|| event.getPacket() instanceof PlayerRespawnS2CPacket) {
 			foundBlocks.clear();

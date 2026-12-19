@@ -11,10 +11,10 @@ package org.bleachhack.module.mods;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.protocol.game.WorldTimeUpdateS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -211,7 +211,7 @@ public class UI extends Module {
 				.append(colorText(Integer.toString(fps), Math.min(fps, 120) / 360f));
 
 		// Ping
-		PlayerListEntry playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.networkHandler.getPlayerListEntry(mc.player.getGameProfile().getId());
 		int ping = playerEntry == null ? 0 : playerEntry.getLatency();
 		pingText = Component.literal("Ping: ")
 				.append(colorText(Integer.toString(ping), (800 - Mth.clamp(ping, 0, 800)) / 2400f));
@@ -475,7 +475,7 @@ public class UI extends Module {
 	public void readPacket(EventPacket.Read event) {
 		lastPacket = System.currentTimeMillis();
 
-		if (event.getPacket() instanceof WorldTimeUpdateS2CPacket) {
+		if (event.getPacket() instanceof ClientboundSetTimePacket) {
 			long time = System.currentTimeMillis();
 			long timeOffset = Math.abs(1000 - (time - prevTime)) + 1000;
 			tps = Math.round(Mth.clamp(20 / (timeOffset / 1000d), 0, 20) * 100d) / 100d;

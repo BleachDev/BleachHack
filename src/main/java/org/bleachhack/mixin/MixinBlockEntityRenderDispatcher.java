@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.mojang.blaze3d.vertex.VertexConsumerProvider;
-import net.minecraft.client.renderer.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.renderer.block.entity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 @Mixin(BlockEntityRenderDispatcher.class)

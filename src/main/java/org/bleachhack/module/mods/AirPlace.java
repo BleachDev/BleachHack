@@ -21,7 +21,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
 
-import net.minecraft.network.protocol.game.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
@@ -54,11 +54,11 @@ public class AirPlace extends Module {
 
 		if (getSetting(1).asMode().getMode() == 0) {
 			if (((AccessorMinecraftClient) mc).getItemUseCooldown() == 4 && isKeyUsePressed) {
-				mc.getNetworkHandler().sendPacket(new PlayerInteractBlockC2SPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.crosshairTarget, 0));
+				mc.getNetworkHandler().sendPacket(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.crosshairTarget, 0));
 			}
 		} else if (getSetting(1).asMode().getMode() == 1) {
 			if (!pressed && isKeyUsePressed) {
-				mc.getNetworkHandler().sendPacket(new PlayerInteractBlockC2SPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.crosshairTarget, 0));
+				mc.getNetworkHandler().sendPacket(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.crosshairTarget, 0));
 				pressed = true;
 			} else if (!isKeyUsePressed) {
 				pressed = false;

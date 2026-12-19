@@ -21,7 +21,7 @@ import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
 import net.minecraft.world.phys.Vec3;
 
@@ -132,7 +132,7 @@ public class PacketFly extends Module {
 			//target.noClip = true;
 			target.updatePositionAndAngles(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYaw(), mc.player.getPitch());
 			if (target != mc.player) {
-				mc.player.networkHandler.sendPacket(new VehicleMoveC2SPacket(target));
+				mc.player.networkHandler.sendPacket(new ServerboundMoveVehiclePacket(target));
 			} else {
 				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
 				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));

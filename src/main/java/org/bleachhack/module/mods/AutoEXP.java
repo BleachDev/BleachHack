@@ -20,16 +20,16 @@ import org.bleachhack.util.InventoryUtils;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
-import net.minecraft.network.protocol.game.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.PlayerInteractItemC2SPacket;
-import net.minecraft.network.protocol.game.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,8 +83,8 @@ public class AutoEXP extends Module {
 					if (!stack.isEmpty()) {
 						for (int j = 5; j <= 8; j++) {
 							if (mc.player.currentScreenHandler.getSlot(j).canInsert(stack)) {
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, SlotActionType.PICKUP, mc.player);
+								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
+								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, ClickAction.PICKUP, mc.player);
 								return;
 							}
 						}
@@ -94,10 +94,10 @@ public class AutoEXP extends Module {
 				if (slot >= 46) {
 					if (slot - 46 != mc.player.getInventory().selectedSlot) {
 						mc.player.getInventory().selectedSlot = slot - 46;
-						mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot - 46));
+						mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot - 46));
 					}
 
-					mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
 				}
 
 				delay = 0;
@@ -110,10 +110,10 @@ public class AutoEXP extends Module {
 					for (int j = 1; j <= 4; j++) {
 						ItemStack craftingStack = mc.player.currentScreenHandler.getSlot(j).getStack();
 						if (!craftingStack.isDamageable()) {
-							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, SlotActionType.PICKUP, mc.player);
-							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, SlotActionType.PICKUP, mc.player);
+							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, i, 0, ClickAction.PICKUP, mc.player);
+							mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 0, ClickAction.PICKUP, mc.player);
 							if (!craftingStack.isEmpty())
-								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 1, SlotActionType.THROW, mc.player);
+								mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, j, 1, ClickAction.THROW, mc.player);
 
 							return;
 						}
@@ -124,10 +124,10 @@ public class AutoEXP extends Module {
 			if (slot > 8 && slot < 45) {
 				if (slot - 36 != mc.player.getInventory().selectedSlot) {
 					mc.player.getInventory().selectedSlot = slot - 36;
-					mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot - 36));
+					mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot - 36));
 				}
 
-				mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ORIGIN, Direction.DOWN));
 				slot += 10; // hack
 				return;
 			}

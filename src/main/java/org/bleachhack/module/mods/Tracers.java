@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemEntity;
 import net.minecraft.world.entity.decoration.ArmorStandEntity;
 import net.minecraft.world.entity.decoration.EndCrystalEntity;
-import net.minecraft.world.entity.mob.Monster;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.world.entity.vehicle.BoatEntity;

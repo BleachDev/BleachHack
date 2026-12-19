@@ -17,15 +17,15 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.world.level.block.CactusBlock;
-import net.minecraft.world.level.block.CobwebBlock;
+import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
-import net.minecraft.fluid.LavaFluid;
+import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.VehicleMoveC2SPacket;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.world.phys.shapes.VoxelShapes;
 
 public class Solidify extends Module {
 
@@ -46,7 +46,7 @@ public class Solidify extends Module {
 		if ((getSetting(0).asToggle().getState() && event.getState().getBlock() instanceof CactusBlock)
 				|| (getSetting(1).asToggle().getState() && event.getState().getBlock() instanceof FireBlock)
 				|| (getSetting(2).asToggle().getState() && event.getState().getFluidState().getFluid() instanceof LavaFluid)
-				|| (getSetting(3).asToggle().getState() && event.getState().getBlock() instanceof CobwebBlock)
+				|| (getSetting(3).asToggle().getState() && event.getState().getBlock() instanceof WebBlock)
 				|| (getSetting(4).asToggle().getState() && event.getState().getBlock() instanceof SweetBerryBushBlock)
 				|| (getSetting(5).asToggle().getState() && event.getState().getBlock() instanceof HoneyBlock)
 				|| (getSetting(6).asToggle().getState() && event.getState().getBlock() instanceof PowderSnowBlock)) {
@@ -66,8 +66,8 @@ public class Solidify extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (getSetting(7).asToggle().getState()) {
-			if (event.getPacket() instanceof VehicleMoveC2SPacket) {
-				VehicleMoveC2SPacket packet = (VehicleMoveC2SPacket) event.getPacket();
+			if (event.getPacket() instanceof ServerboundMoveVehiclePacket) {
+				ServerboundMoveVehiclePacket packet = (ServerboundMoveVehiclePacket) event.getPacket();
 				if (!mc.world.getChunkManager().isChunkLoaded((int) packet.getX() >> 4, (int) packet.getZ() >> 4)) {
 					mc.player.getVehicle().updatePosition(mc.player.getVehicle().prevX, mc.player.getVehicle().prevY, mc.player.getVehicle().prevZ);
 					event.setCancelled(true);

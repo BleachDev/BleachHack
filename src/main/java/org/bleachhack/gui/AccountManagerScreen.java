@@ -17,7 +17,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.session.Session;
+import net.minecraft.client.User;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.world.item.ItemStack;
@@ -279,7 +279,7 @@ public class AccountManagerScreen extends WindowScreen {
 		addWindow.addWidget(new WindowButtonWidget(100, h - 20, 157, h - 3, "Add", () -> {
 			Account account = new Account(type, 0, null, null, tf.stream().map(t -> t.textField.getText()).toArray(String[]::new));
 			try {
-				Session session = account.getSession();
+				User session = account.getSession();
 				account.uuid = NO_UUID;
 				account.username = session.getUsername();
 				addAccount(account);
@@ -329,7 +329,7 @@ public class AccountManagerScreen extends WindowScreen {
 
 		if (account.uuid == null) {
 			try {
-				Session session = account.getSession();
+				User session = account.getSession();
 				account.uuid = session.getUuidOrNull().toString();
 				account.username = session.getUsername();
 				account.textures.clear();
@@ -397,7 +397,7 @@ public class AccountManagerScreen extends WindowScreen {
 
 		public AuthenticationException login() {
 			try {
-				Session session = getSession();
+				User session = getSession();
 
 			} catch (AuthenticationException e) {
 				return e;
@@ -405,7 +405,7 @@ public class AccountManagerScreen extends WindowScreen {
             return null;
         }
 
-		public Session getSession() throws AuthenticationException {
+		public User getSession() throws AuthenticationException {
 			return type.createSession(input);
 		}
 
@@ -441,9 +441,9 @@ public class AccountManagerScreen extends WindowScreen {
 				if (id.length() == 32)
 					id = id.substring(0, 8) + "-" + id.substring(8, 12) + "-" + id.substring(12, 16) + "-" + id.substring(16, 20) + "-" + id.substring(20);
 
-				return new Session(input[0], UUID.fromString(id), "", Optional.empty(), Optional.empty(), Session.AccountType.MOJANG);
+				return new User(input[0], UUID.fromString(id), "", Optional.empty(), Optional.empty(), User.AccountType.MOJANG);
 			} catch (Exception e) {
-				return new Session(input[0], UUID.randomUUID(), "", Optional.empty(), Optional.empty(), Session.AccountType.MOJANG);
+				return new User(input[0], UUID.randomUUID(), "", Optional.empty(), Optional.empty(), User.AccountType.MOJANG);
 			}
 		}, Pair.of("Username", false));
 		/*MOJANG(input -> {
@@ -466,13 +466,13 @@ public class AccountManagerScreen extends WindowScreen {
 			return inputs;
 		}
 
-		public Session createSession(String... input) throws AuthenticationException {
+		public User createSession(String... input) throws AuthenticationException {
 			return sessionCreator.apply(input);
 		}
 	}
 
 	@FunctionalInterface
 	private interface SessionCreator {
-		Session apply(String[] input) throws AuthenticationException;
+		User apply(String[] input) throws AuthenticationException;
 	}
 }

@@ -36,7 +36,7 @@ import net.minecraft.client.gui.tooltip.TooltipComponent;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.BufferRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexConsumerProvider;
@@ -54,7 +54,7 @@ import org.joml.Matrix4f;
 
 public class Peek extends Module {
 
-	private static final RenderLayer MAP_BACKGROUND_CHECKERBOARD = RenderLayer.getText(new Identifier("textures/map/map_background_checkerboard.png"));
+	private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderType.getText(new Identifier("textures/map/map_background_checkerboard.png"));
 
 	private List<List<String>> pages;
 	private int slotX = -1;

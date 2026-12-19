@@ -19,8 +19,8 @@ import org.bleachhack.util.PlayerInteractEntityC2SUtils.InteractType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
-import net.minecraft.network.protocol.game.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 /**
@@ -35,8 +35,8 @@ public class Criticals extends Module {
 
 	@BleachSubscribe
 	public void sendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof PlayerInteractEntityC2SPacket) {
-			PlayerInteractEntityC2SPacket packet = (PlayerInteractEntityC2SPacket) event.getPacket();
+		if (event.getPacket() instanceof ServerboundInteractPacket) {
+			ServerboundInteractPacket packet = (ServerboundInteractPacket) event.getPacket();
 			if (PlayerInteractEntityC2SUtils.getInteractType(packet) == InteractType.ATTACK
 					&& PlayerInteractEntityC2SUtils.getEntity(packet) instanceof LivingEntity) {
 				sendCritPackets();

@@ -16,7 +16,7 @@ import org.bleachhack.module.ModuleCategory;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.world.inventory.ClickAction;
 
 public class ElytraReplace extends Module {
 
@@ -49,10 +49,10 @@ public class ElytraReplace extends Module {
 				return;
 			}
 
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, SlotActionType.PICKUP, mc.player);
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, elytraSlot < 9 ? (elytraSlot + 36) : (elytraSlot), 0, SlotActionType.PICKUP,
+			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, ClickAction.PICKUP, mc.player);
+			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, elytraSlot < 9 ? (elytraSlot + 36) : (elytraSlot), 0, ClickAction.PICKUP,
 					mc.player);
-			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, SlotActionType.PICKUP, mc.player);
+			mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 6, 0, ClickAction.PICKUP, mc.player);
 
 			mc.options.jumpKey.setPressed(true); // Make them fly again
 			jump = true;

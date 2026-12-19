@@ -44,7 +44,7 @@ public class Speed extends Module {
 		if (getSetting(0).asMode().getMode() <= 1) {
 			if ((mc.player.forwardSpeed != 0 || mc.player.sidewaysSpeed != 0) /*&& mc.player.isOnGround()*/) {
 				if (!mc.player.isSprinting()) {
-					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.START_SPRINTING));
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
 				}
 
 				mc.player.setVelocity(new Vec3(0, mc.player.getVelocity().y, 0));

@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.fluid.FlowableFluid;
+import net.minecraft.world.level.material.FlowableFluid;
 import net.minecraft.core.Direction;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.NoVelocity;

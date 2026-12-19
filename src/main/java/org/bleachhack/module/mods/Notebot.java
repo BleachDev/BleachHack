@@ -9,7 +9,7 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.enums.Instrument;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
@@ -203,9 +203,9 @@ public class Notebot extends Module {
 		}
 	}
 
-	public Instrument getInstrument(BlockPos pos) {
+	public NoteBlockInstrument getInstrument(BlockPos pos) {
 		if (!isNoteblock(pos))
-			return Instrument.HARP;
+			return NoteBlockInstrument.HARP;
 
 		return mc.world.getBlockState(pos).get(NoteBlock.INSTRUMENT);
 	}

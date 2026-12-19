@@ -9,8 +9,8 @@
 package org.bleachhack.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.InteractionHand;
 
 import java.util.Comparator;
@@ -50,27 +50,27 @@ public class InventoryUtils {
 			if (slot < 9) {
 				if (slot != mc.player.getInventory().selectedSlot) {
 					mc.player.getInventory().selectedSlot = slot;
-					mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot));
+					mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(slot));
 				}
 
 				return InteractionHand.MAIN_HAND;
 			} else if (mc.player.playerScreenHandler == mc.player.currentScreenHandler) {
 				for (int i = 0; i <= 8; i++) {
 					if (mc.player.getInventory().getStack(i).isEmpty()) {
-						mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, SlotActionType.QUICK_MOVE, mc.player);
+						mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, ClickAction.QUICK_MOVE, mc.player);
 
 						if (i != mc.player.getInventory().selectedSlot) {
 							mc.player.getInventory().selectedSlot = i;
-							mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
+							mc.player.networkHandler.sendPacket(new ServerboundSetCarriedItemPacket(i));
 						}
 
 						return InteractionHand.MAIN_HAND;
 					}
 				}
 
-				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, SlotActionType.PICKUP, mc.player);
-				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 36 + mc.player.getInventory().selectedSlot, 0, SlotActionType.PICKUP, mc.player);
-				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, SlotActionType.PICKUP, mc.player);
+				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, ClickAction.PICKUP, mc.player);
+				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 36 + mc.player.getInventory().selectedSlot, 0, ClickAction.PICKUP, mc.player);
+				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, ClickAction.PICKUP, mc.player);
 				return InteractionHand.MAIN_HAND;
 			}
 		} else if (slot == 40) {

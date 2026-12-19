@@ -18,7 +18,7 @@ public class ColorVertexConsumerProvider {
 	private final VertexConsumerProvider.Immediate plainDrawer = VertexConsumerProvider.immediate(new BufferBuilder(256));
 
 	private Supplier<ShaderProgram> shader;
-	private Function<TextureBase, RenderLayer> layerCreator;
+	private Function<TextureBase, RenderType> layerCreator;
 
 	public ColorVertexConsumerProvider(RenderTarget framebuffer, Supplier<ShaderProgram> shader) {
 		this.shader = shader;
@@ -29,13 +29,13 @@ public class ColorVertexConsumerProvider {
 		return layer -> {
 			VertexConsumer parentBuffer = parent.getBuffer(layer);
 
-			if (!(layer instanceof RenderLayer.MultiPhase)
-					|| ((RenderLayer.MultiPhase) layer).getPhases().outlineMode == RenderLayer.OutlineMode.NONE) {
+			if (!(layer instanceof RenderType.MultiPhase)
+					|| ((RenderType.MultiPhase) layer).getPhases().outlineMode == RenderType.OutlineMode.NONE) {
 				return parentBuffer;
 			}
 
 			VertexConsumer plainBuffer = this.plainDrawer.getBuffer(
-					layerCreator.apply(((RenderLayer.MultiPhase) layer).getPhases().texture));
+					layerCreator.apply(((RenderType.MultiPhase) layer).getPhases().texture));
 			ColorVertexConsumer outlineVertexConsumer = new ColorVertexConsumer(plainBuffer, red, green, blue, alpha);
 			return VertexConsumers.union(outlineVertexConsumer, parentBuffer);
 		};
@@ -45,19 +45,19 @@ public class ColorVertexConsumerProvider {
 		return layer -> {
 			VertexConsumer parentBuffer = parent.getBuffer(layer);
 
-			if (!(layer instanceof RenderLayer.MultiPhase)
-					|| ((RenderLayer.MultiPhase) layer).getPhases().outlineMode == RenderLayer.OutlineMode.NONE) {
+			if (!(layer instanceof RenderType.MultiPhase)
+					|| ((RenderType.MultiPhase) layer).getPhases().outlineMode == RenderType.OutlineMode.NONE) {
 				return parentBuffer;
 			}
 
 			VertexConsumer plainBuffer = this.plainDrawer.getBuffer(
-					layerCreator.apply(((RenderLayer.MultiPhase) layer).getPhases().texture));
+					layerCreator.apply(((RenderType.MultiPhase) layer).getPhases().texture));
 			return new ColorVertexConsumer(plainBuffer, red, green, blue, alpha);
 		};
 	}
 
 	public void setFramebuffer(RenderTarget framebuffer) {
-		layerCreator = memoizeTexture(texture -> new RenderLayer(
+		layerCreator = memoizeTexture(texture -> new RenderType(
 				"bleachhack_outline", DefaultVertexFormat.POSITION_COLOR_TEXTURE, VertexFormat.DrawMode.QUADS, 256, false, false,
 				() -> {
 					texture.startDrawing();
@@ -67,11 +67,11 @@ public class ColorVertexConsumerProvider {
 				() -> Minecraft.getInstance().getFramebuffer().beginWrite(false)) {});
 	}
 
-	private Function<TextureBase, RenderLayer> memoizeTexture(Function<TextureBase, RenderLayer> function) {
+	private Function<TextureBase, RenderType> memoizeTexture(Function<TextureBase, RenderType> function) {
 		return new Function<>() {
-			private final Map<Identifier, RenderLayer> cache = new HashMap<>();
+			private final Map<Identifier, RenderType> cache = new HashMap<>();
 
-			public RenderLayer apply(TextureBase texture) {
+			public RenderType apply(TextureBase texture) {
 				return this.cache.computeIfAbsent(texture.getId().get(), id -> function.apply(texture));
 			}
 		};

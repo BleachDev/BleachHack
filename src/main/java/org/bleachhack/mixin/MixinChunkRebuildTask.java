@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.renderer.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -39,7 +39,7 @@ import net.minecraft.client.renderer.chunk.ChunkBuilder;
 import net.minecraft.client.renderer.chunk.ChunkOcclusionDataBuilder;
 import net.minecraft.client.renderer.chunk.ChunkRendererRegion;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.fluid.FluidState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.core.BlockPos;
 
 /**
@@ -74,7 +74,7 @@ public class MixinChunkRebuildTask {
 		PoseStack matrixStack = new PoseStack();
 		if (chunkRendererRegion != null) {
 			BlockModelRenderer.enableBrightnessCache();
-			Set<RenderLayer> set = new ReferenceArraySet(RenderLayer.getBlockLayers().size());
+			Set<RenderType> set = new ReferenceArraySet(RenderType.getBlockLayers().size());
 			net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
 			BlockRenderManager blockRenderManager = Minecraft.getInstance().getBlockRenderManager();
 			Iterator var15 = BlockPos.iterate(blockPos, blockPos2).iterator();
@@ -95,7 +95,7 @@ public class MixinChunkRebuildTask {
 
 				BlockState blockState2 = chunkRendererRegion.getBlockState(blockPos3);
 				FluidState fluidState = blockState2.getFluidState();
-				RenderLayer renderLayer;
+				RenderType renderLayer;
 				BufferBuilder bufferBuilder;
 				if (!fluidState.isEmpty()) {
 					renderLayer = RenderType.getFluidLayer(fluidState);
@@ -134,8 +134,8 @@ public class MixinChunkRebuildTask {
 				}
 			}
 
-			if (set.contains(RenderLayer.getTranslucent())) {
-				BufferBuilder bufferBuilder2 = buffers.get(RenderLayer.getTranslucent());
+			if (set.contains(RenderType.getTranslucent())) {
+				BufferBuilder bufferBuilder2 = buffers.get(RenderType.getTranslucent());
 				if (!bufferBuilder2.isBatchEmpty()) {
 					//bufferBuilder2.sortFrom(cameraX - (float)blockPos.getX(), cameraY - (float)blockPos.getY(), cameraZ - (float)blockPos.getZ());
 					renderData.translucencySortingData = bufferBuilder2.getSortingData();
@@ -145,7 +145,7 @@ public class MixinChunkRebuildTask {
 			var15 = set.iterator();
 
 			while(var15.hasNext()) {
-				RenderLayer renderLayer2 = (RenderLayer)var15.next();
+				RenderType renderLayer2 = (RenderType)var15.next();
 				BufferBuilder.BuiltBuffer builtBuffer = buffers.get(renderLayer2).endNullable();
 				if (builtBuffer != null) {
 					renderData.buffers.put(renderLayer2, builtBuffer);

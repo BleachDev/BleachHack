@@ -9,7 +9,7 @@
 package org.bleachhack.event.events;
 
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.BlockPos;
@@ -106,17 +106,17 @@ public class EventRenderBlock extends Event {
 
 	public static class Layer extends EventRenderBlock {
 
-		private RenderLayer layer;
+		private RenderType layer;
 
 		public Layer(BlockState state) {
 			super(state);
 		}
 
-		public RenderLayer getLayer() {
+		public RenderType getLayer() {
 			return layer;
 		}
 
-		public void setLayer(RenderLayer layer) {
+		public void setLayer(RenderType layer) {
 			this.layer = layer;
 		}
 	}

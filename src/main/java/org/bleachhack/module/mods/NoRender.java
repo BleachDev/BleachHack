@@ -36,7 +36,7 @@ import net.minecraft.world.entity.ExperienceOrbEntity;
 import net.minecraft.world.entity.FallingBlockEntity;
 import net.minecraft.world.entity.ItemEntity;
 import net.minecraft.world.entity.decoration.ArmorStandEntity;
-import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.particle.ParticleTypes;
 
@@ -139,7 +139,7 @@ public class NoRender extends Module {
 		if ((isEntityToggled(0) && event.getEntity() instanceof ArmorStandEntity)
 				|| (isEntityToggled(1) && event.getEntity() instanceof FallingBlockEntity)
 				|| (isEntityToggled(2) && event.getEntity() instanceof AbstractMinecartEntity)
-				|| (isEntityToggled(3) && event.getEntity() instanceof SnowballEntity)
+				|| (isEntityToggled(3) && event.getEntity() instanceof Snowball)
 				|| (isEntityToggled(4) && event.getEntity() instanceof ExperienceOrbEntity)
 				|| (isEntityToggled(5) && event.getEntity() instanceof ItemEntity)) {
 			event.setCancelled(true);

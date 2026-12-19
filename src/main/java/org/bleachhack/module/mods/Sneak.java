@@ -24,7 +24,7 @@ public class Sneak extends Module {
 		mc.options.sneakKey.setPressed(false);
 
 		if (inWorld)
-			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.RELEASE_SHIFT_KEY));
+			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY));
 	
 		super.onDisable(inWorld);
 	}
@@ -35,7 +35,7 @@ public class Sneak extends Module {
 
 		if (getSetting(0).asMode().getMode() == 1) {
 			if (inWorld)
-				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.PRESS_SHIFT_KEY));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
 
 			packetSent = true;
 		}
@@ -46,7 +46,7 @@ public class Sneak extends Module {
 		if (getSetting(0).asMode().getMode() == 0) {
 			mc.options.sneakKey.setPressed(true);
 		} else if (getSetting(0).asMode().getMode() == 1 && !packetSent) {
-			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.PRESS_SHIFT_KEY));
+			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
 			packetSent = true;
 		}
 	}
@@ -55,7 +55,7 @@ public class Sneak extends Module {
 	public void onSendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ServerboundPlayerCommandPacket) {
 			ServerboundPlayerCommandPacket p = (ServerboundPlayerCommandPacket) event.getPacket();
-			if (p.getMode() == ServerboundPlayerCommandPacket.Mode.RELEASE_SHIFT_KEY)
+			if (p.getMode() == ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY)
 				event.setCancelled(true);
 		}
 	}

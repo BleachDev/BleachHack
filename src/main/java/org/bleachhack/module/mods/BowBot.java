@@ -26,8 +26,8 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.RangedWeaponItem;
-import net.minecraft.network.protocol.game.PlayerActionC2SPacket;
-import net.minecraft.network.protocol.game.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,12 +55,12 @@ public class BowBot extends Module {
 			if (mc.player.getMainHandStack().getItem() == Items.CROSSBOW
 					&& (float) mc.player.getItemUseTime() / (float) CrossbowItem.getPullTime(mc.player.getMainHandStack()) >= 1f) {
 				mc.player.stopUsingItem();
-				mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.UP));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.UP));
 				mc.interactionManager.interactItem(mc.player, InteractionHand.MAIN_HAND);
 			} else if (mc.player.getMainHandStack().getItem() == Items.BOW
 					&& BowItem.getPullProgress(mc.player.getItemUseTime()) >= getSetting(0).asToggle().getChild(0).asSlider().getValueFloat()) {
 				mc.player.stopUsingItem();
-				mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.UP));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.UP));
 			}
 		}
 
