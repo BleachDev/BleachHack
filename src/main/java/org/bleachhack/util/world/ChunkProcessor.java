@@ -1,12 +1,12 @@
 package org.bleachhack.util.world;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
+import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventPacket;

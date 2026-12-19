@@ -22,7 +22,7 @@ import org.bleachhack.setting.module.SettingMode;
 
 import com.google.gson.JsonSyntaxException;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public class ShaderRender extends Module {
 

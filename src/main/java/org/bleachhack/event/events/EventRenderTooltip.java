@@ -8,7 +8,7 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import org.bleachhack.event.Event;
@@ -18,7 +18,7 @@ import java.util.List;
 public class EventRenderTooltip extends Event {
 
 	private Screen screen;
-	private GuiGraphics context;
+	private GuiGraphicsExtractor context;
 	private List<TooltipComponent> components;
 	private int x;
 	private int y;
@@ -26,7 +26,7 @@ public class EventRenderTooltip extends Event {
 	private int mouseY;
 	private float delta;
 
-	public EventRenderTooltip(Screen screen, GuiGraphics context, int mouseX, int mouseY, float delta) {
+	public EventRenderTooltip(Screen screen, GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		this.context = context;
 		this.screen = screen;
 		this.mouseX = mouseX;
@@ -38,11 +38,11 @@ public class EventRenderTooltip extends Event {
 		return screen;
 	}
 
-	public GuiGraphics drawContext() {
+	public GuiGraphicsExtractor drawContext() {
 		return context;
 	}
 
-	public void setMatrix(GuiGraphics context) {
+	public void setMatrix(GuiGraphicsExtractor context) {
 		this.context = context;
 	}
 

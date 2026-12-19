@@ -26,7 +26,7 @@ import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class Freecam extends Module {
 
@@ -84,7 +84,7 @@ public class Freecam extends Module {
 			mc.player.getAbilities().setFlySpeed(prevFlySpeed);
 	
 			mc.player.refreshPositionAndAngles(playerPos[0], playerPos[1], playerPos[2], playerRot[0], playerRot[1]);
-			mc.player.setVelocity(Vec3d.ZERO);
+			mc.player.setVelocity(Vec3.ZERO);
 	
 			if (riding != null && mc.world.getEntityById(riding.getId()) != null) {
 				mc.player.startRiding(riding);

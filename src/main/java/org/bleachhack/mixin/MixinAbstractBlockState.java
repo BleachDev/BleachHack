@@ -1,7 +1,7 @@
 package org.bleachhack.mixin;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
+import net.minecraft.world.level.block.AbstractBlock;
+import net.minecraft.world.level.block.BlockState;
 
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventRenderBlock;

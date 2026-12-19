@@ -1,8 +1,8 @@
 package org.bleachhack.util.shader;
 
 import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.renderer.VertexFormats;
-import net.minecraft.util.Identifier;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 
@@ -16,7 +16,7 @@ public class BleachCoreShaders {
 	
 	static {
 		try {
-			COLOR_OVERLAY_SHADER = ShaderLoader.load(VertexFormats.POSITION_COLOR_TEXTURE, new Identifier("bleachhack", "color_overlay"));
+			COLOR_OVERLAY_SHADER = ShaderLoader.load(DefaultVertexFormat.POSITION_COLOR_TEXTURE, new Identifier("bleachhack", "color_overlay"));
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to initilize BleachHack core shaders", e);
 		}

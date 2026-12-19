@@ -23,24 +23,24 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.world.level.block.BlockRenderType;
+import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.RenderLayer;
-import net.minecraft.client.renderer.RenderLayers;
-import net.minecraft.client.renderer.VertexFormat;
-import net.minecraft.client.renderer.VertexFormats;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.block.BlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockRenderManager;
 import net.minecraft.client.renderer.chunk.BlockBufferBuilderStorage;
 import net.minecraft.client.renderer.chunk.ChunkBuilder;
 import net.minecraft.client.renderer.chunk.ChunkOcclusionDataBuilder;
 import net.minecraft.client.renderer.chunk.ChunkRendererRegion;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 /**
  * Blocks are still tesselated even if they're transparent because Minecraft's
@@ -71,11 +71,11 @@ public class MixinChunkRebuildTask {
 		ChunkOcclusionDataBuilder chunkOcclusionDataBuilder = new ChunkOcclusionDataBuilder();
 		ChunkRendererRegion chunkRendererRegion = this.region;
 		this.region = null;
-		MatrixStack matrixStack = new MatrixStack();
+		PoseStack matrixStack = new PoseStack();
 		if (chunkRendererRegion != null) {
 			BlockModelRenderer.enableBrightnessCache();
 			Set<RenderLayer> set = new ReferenceArraySet(RenderLayer.getBlockLayers().size());
-			net.minecraft.util.math.random.Random random = net.minecraft.util.math.random.Random.create();
+			net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
 			BlockRenderManager blockRenderManager = Minecraft.getInstance().getBlockRenderManager();
 			Iterator var15 = BlockPos.iterate(blockPos, blockPos2).iterator();
 
@@ -98,7 +98,7 @@ public class MixinChunkRebuildTask {
 				RenderLayer renderLayer;
 				BufferBuilder bufferBuilder;
 				if (!fluidState.isEmpty()) {
-					renderLayer = RenderLayers.getFluidLayer(fluidState);
+					renderLayer = RenderType.getFluidLayer(fluidState);
 					bufferBuilder = buffers.get(renderLayer);
 
 					EventRenderFluid event = new EventRenderFluid(fluidState, blockPos3, bufferBuilder);
@@ -108,17 +108,17 @@ public class MixinChunkRebuildTask {
 						continue;
 
 					if (set.add(renderLayer)) {
-						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
 					}
 
 					blockRenderManager.renderFluid(blockPos3, chunkRendererRegion, bufferBuilder, blockState2, fluidState);
 				}
 
 				if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
-					renderLayer = RenderLayers.getBlockLayer(blockState);
+					renderLayer = RenderType.getBlockLayer(blockState);
 					bufferBuilder = buffers.get(renderLayer);
 					if (set.add(renderLayer)) {
-						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
 					}
 
 					EventRenderBlock.Tesselate event = new EventRenderBlock.Tesselate(blockState, blockPos3, matrixStack, bufferBuilder);

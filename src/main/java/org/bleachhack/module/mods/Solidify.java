@@ -16,12 +16,12 @@ import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.block.CactusBlock;
-import net.minecraft.block.CobwebBlock;
-import net.minecraft.block.FireBlock;
-import net.minecraft.block.HoneyBlock;
-import net.minecraft.block.PowderSnowBlock;
-import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.CobwebBlock;
+import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.HoneyBlock;
+import net.minecraft.world.level.block.PowderSnowBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.fluid.LavaFluid;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;

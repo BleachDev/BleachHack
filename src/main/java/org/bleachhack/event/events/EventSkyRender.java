@@ -9,7 +9,7 @@
 package org.bleachhack.event.events;
 
 import net.minecraft.client.renderer.DimensionEffects;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.event.Event;
 
 public class EventSkyRender extends Event {
@@ -34,7 +34,7 @@ public class EventSkyRender extends Event {
 	public static class Color extends EventSkyRender {
 
 		private float tickDelta;
-		private Vec3d color = null;
+		private Vec3 color = null;
 
 		public Color(float tickDelta) {
 			this.tickDelta = tickDelta;
@@ -44,11 +44,11 @@ public class EventSkyRender extends Event {
 			return tickDelta;
 		}
 
-		public void setColor(Vec3d color) {
+		public void setColor(Vec3 color) {
 			this.color = color;
 		}
 
-		public Vec3d getColor() {
+		public Vec3 getColor() {
 			return color;
 		}
 

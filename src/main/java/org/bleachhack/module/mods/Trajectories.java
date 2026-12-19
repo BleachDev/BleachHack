@@ -36,15 +36,15 @@ import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.entity.projectile.thrown.ThrownEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class Trajectories extends Module {
 
-	private List<Triple<List<Vec3d>, Entity, BlockPos>> poses = new ArrayList<>();
+	private List<Triple<List<Vec3>, Entity, BlockPos>> poses = new ArrayList<>();
 
 	public Trajectories() {
 		super("Trajectories", KEY_UNBOUND, ModuleCategory.RENDER, "Shows the trajectories of projectiles.",
@@ -89,7 +89,7 @@ public class Trajectories extends Module {
 					if (!Streams.stream(mc.world.getBlockCollisions(e, e.getBoundingBox())).allMatch(VoxelShape::isEmpty))
 						continue;
 
-					Triple<List<Vec3d>, Entity, BlockPos> p = ProjectileSimulator.simulate(e);
+					Triple<List<Vec3>, Entity, BlockPos> p = ProjectileSimulator.simulate(e);
 
 					if (p.getLeft().size() >= 2)
 						poses.add(p);
@@ -118,7 +118,7 @@ public class Trajectories extends Module {
 		int[] col = getSetting(6).asColor().getRGBArray();
 		int opacity = (int) (getSetting(8).asSlider().getValueFloat() * 255);
 
-		for (Triple<List<Vec3d>, Entity, BlockPos> t : poses) {
+		for (Triple<List<Vec3>, Entity, BlockPos> t : poses) {
 			if (t.getLeft().size() >= 2) {
 				if (getSetting(0).asMode().getMode() == 0) {
 					for (int i = 1; i < t.getLeft().size(); i++) {
@@ -129,8 +129,8 @@ public class Trajectories extends Module {
 								getSetting(7).asSlider().getValueFloat());
 					}
 				} else {
-					for (Vec3d v : t.getLeft()) {
-						Renderer.drawBoxFill(new Box(v, v).expand(0.08), QuadColor.single(col[0], col[1], col[2], opacity));
+					for (Vec3 v : t.getLeft()) {
+						Renderer.drawBoxFill(new AABB(v, v).expand(0.08), QuadColor.single(col[0], col[1], col[2], opacity));
 					}
 				}
 			}
@@ -138,7 +138,7 @@ public class Trajectories extends Module {
 			VoxelShape hitbox = t.getMiddle() != null ? VoxelShapes.cuboid(t.getMiddle().getBoundingBox())
 					: t.getRight() != null ? mc.world.getBlockState(t.getRight()).getCollisionShape(mc.world, t.getRight()).offset(t.getRight().getX(), t.getRight().getY(), t.getRight().getZ())
 							: null;
-			Vec3d lastVec = !t.getLeft().isEmpty() ? t.getLeft().get(t.getLeft().size() - 1)
+			Vec3 lastVec = !t.getLeft().isEmpty() ? t.getLeft().get(t.getLeft().size() - 1)
 					: mc.player.getEyePos();
 
 			if (hitbox != null) {
@@ -146,7 +146,7 @@ public class Trajectories extends Module {
 				Renderer.drawLine(lastVec.x, lastVec.y + 0.25, lastVec.z, lastVec.x, lastVec.y - 0.25, lastVec.z, LineColor.single(col[0], col[1], col[2], 255), 1.75f);
 				Renderer.drawLine(lastVec.x, lastVec.y, lastVec.z + 0.25, lastVec.x, lastVec.y, lastVec.z - 0.25, LineColor.single(col[0], col[1], col[2], 255), 1.75f);
 
-				for (Box box: hitbox.getBoundingBoxes()) {
+				for (AABB box: hitbox.getBoundingBoxes()) {
 					Renderer.drawBoxOutline(box, QuadColor.single(col[0], col[1], col[2], 190), 1f);
 				}
 			}

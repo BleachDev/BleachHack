@@ -8,22 +8,22 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.event.Event;
 
 public class EventRenderCrosshair extends Event {
 
-	private GuiGraphics context;
+	private GuiGraphicsExtractor context;
 
-	public EventRenderCrosshair(GuiGraphics context) {
+	public EventRenderCrosshair(GuiGraphicsExtractor context) {
 		this.setMatrices(context);
 	}
 
-	public GuiGraphics getMatrices() {
+	public GuiGraphicsExtractor getMatrices() {
 		return context;
 	}
 
-	public void setMatrices(GuiGraphics context) {
+	public void setMatrices(GuiGraphicsExtractor context) {
 		this.context = context;
 	}
 }

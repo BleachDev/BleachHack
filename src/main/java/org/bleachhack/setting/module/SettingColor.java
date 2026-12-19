@@ -8,18 +8,18 @@
  */
 package org.bleachhack.setting.module;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.gui.clickgui.window.ModuleWindow;
 import org.bleachhack.gui.window.Window;
 import org.bleachhack.setting.SettingDataHandlers;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.Tesselator;
-import net.minecraft.client.renderer.VertexFormat;
-import net.minecraft.client.renderer.VertexFormats;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
 public class SettingColor extends ModuleSetting<float[]> {
 
@@ -27,7 +27,7 @@ public class SettingColor extends ModuleSetting<float[]> {
 		super(text, rgbToHsv(r, g, b), float[]::clone, SettingDataHandlers.FLOAT_ARRAY);
 	}
 
-	public void render(ModuleWindow window, GuiGraphics drawContext, int x, int y, int len) {
+	public void render(ModuleWindow window, GuiGraphicsExtractor drawContext, int x, int y, int len) {
 		int sx = x + 3;
 		int sy = y + 2;
 		int ex = x + len - 18;
@@ -47,7 +47,7 @@ public class SettingColor extends ModuleSetting<float[]> {
 		// Color square
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
-		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 		bufferBuilder.vertex(ex, sy, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
 		bufferBuilder.vertex(sx, sy, 0).color(255, 255, 255, 255).next();
 		bufferBuilder.vertex(sx, ey, 0).color(255, 255, 255, 255).next();
@@ -77,10 +77,10 @@ public class SettingColor extends ModuleSetting<float[]> {
 		drawContext.fill(cursorX, cursorY - 2, cursorX + 1, cursorY, 0xffd0d0d0);
 		drawContext.fill(cursorX, cursorY + 1, cursorX + 1, cursorY + 3, 0xffd0d0d0);
 
-		drawContext.getMatrices().push();
-		drawContext.getMatrices().scale(0.75f, 0.75f, 1f);
+		drawContext.pose().push();
+		drawContext.pose().scale(0.75f, 0.75f, 1f);
 		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
-		drawContext.getMatrices().pop();
+		drawContext.pose().pop();
 
 		// Hue bar
 		sx = ex + 5;

@@ -9,8 +9,8 @@
 package org.bleachhack.util.operation;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public abstract class Operation {
 

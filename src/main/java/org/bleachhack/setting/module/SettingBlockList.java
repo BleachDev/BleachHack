@@ -12,14 +12,14 @@ import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.registry.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.bleachhack.setting.SettingDataHandlers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import net.minecraft.block.Block;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
@@ -36,12 +36,12 @@ public class SettingBlockList extends SettingList<Block> {
 
 	private static Collection<Block> getAllBlocks(Predicate<Block> filter) {
 		return filter == null
-				? Registries.BLOCK.stream().collect(Collectors.toList())
-						: Registries.BLOCK.stream().filter(filter).collect(Collectors.toList());
+				? BuiltInRegistries.BLOCK.stream().collect(Collectors.toList())
+						: BuiltInRegistries.BLOCK.stream().filter(filter).collect(Collectors.toList());
 	}
 
 	@Override
-	public void renderItem(Minecraft mc, GuiGraphics drawContext, Block item, int x, int y, int w, int h) {
+	public void renderItem(Minecraft mc, GuiGraphicsExtractor drawContext, Block item, int x, int y, int w, int h) {
 		if (item == null || item.asItem() == Items.AIR) {
 			super.renderItem(mc, drawContext, item, x, y, w, h);
 		} else {

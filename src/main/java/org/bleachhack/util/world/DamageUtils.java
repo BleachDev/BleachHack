@@ -16,9 +16,9 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.explosion.Explosion;
 
@@ -94,12 +94,12 @@ public class DamageUtils {
 		return damage;
 	}
 
-	public static float getExplosionDamage(Vec3d explosionPos, float power, LivingEntity target) {
+	public static float getExplosionDamage(Vec3 explosionPos, float power, LivingEntity target) {
 		if (mc.world.getDifficulty() == Difficulty.PEACEFUL)
 			return 0f;
 
 		double maxDist = power * 2;
-		if (!mc.world.getOtherEntities(null, new Box(
+		if (!mc.world.getOtherEntities(null, new AABB(
 				Mth.floor(explosionPos.x - maxDist - 1.0),
 				Mth.floor(explosionPos.y - maxDist - 1.0),
 				Mth.floor(explosionPos.z - maxDist - 1.0),

@@ -23,10 +23,10 @@ import net.minecraft.world.item.*;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.RaycastContext;
 import org.apache.commons.lang3.tuple.Triple;
 
@@ -94,7 +94,7 @@ public class ProjectileSimulator {
 		float velY = -Mth.sin((thrower.getPitch() + addPitch) * 0.017453292F);
 		float velZ = Mth.cos(thrower.getYaw() * 0.017453292F) * Mth.cos(thrower.getPitch() * 0.017453292F);
 
-		Vec3d velVec = new Vec3d(velX, velY, velZ).normalize().multiply(strength);
+		Vec3 velVec = new Vec3(velX, velY, velZ).normalize().multiply(strength);
 		e.setVelocity(velVec);
 		float float_3 = Mth.sqrt((float) velVec.horizontalLengthSquared());
 		e.setYaw((float) (Mth.atan2(velVec.x, velVec.z) * 57.2957763671875));
@@ -105,13 +105,13 @@ public class ProjectileSimulator {
 		e.setVelocity(velVec.add(thrower.getVelocity().x, thrower.isOnGround() ? 0.0D : thrower.getVelocity().y, thrower.getVelocity().z));
 	}
 
-	public static Triple<List<Vec3d>, Entity, BlockPos> simulate(Entity e) {
-		List<Vec3d> vecs = new ArrayList<>();
+	public static Triple<List<Vec3>, Entity, BlockPos> simulate(Entity e) {
+		List<Vec3> vecs = new ArrayList<>();
 
 		SimulatedProjectile spoofE = new SimulatedProjectile(e);
 		for (int i = 0; i < 100; i++) {
-			Vec3d vel = spoofE.velocity;
-			Vec3d newVec = spoofE.getPos().add(vel);
+			Vec3 vel = spoofE.velocity;
+			Vec3 newVec = spoofE.getPos().add(vel);
 			// EntityHitResult entityHit = ProjectileUtil.raycast(mc.player, e.getPos(),
 			// newVec, e.getBoundingBox(), null, 1f);
 			List<LivingEntity> entities = mc.world.getEntitiesByClass(LivingEntity.class, spoofE.getBoundingBox().expand(0.15),
@@ -134,7 +134,7 @@ public class ProjectileSimulator {
 
 			double gravity = e instanceof PotionEntity ? 0.05
 					: e instanceof ExperienceBottleEntity ? 0.07 : e instanceof ThrownEntity ? 0.03 : 0.05000000074505806;
-			spoofE.velocity = new Vec3d(vel.x * 0.99, vel.y * 0.99 - gravity, vel.z * 0.99);
+			spoofE.velocity = new Vec3(vel.x * 0.99, vel.y * 0.99 - gravity, vel.z * 0.99);
 			spoofE.setPos(spoofE.getPos().x + spoofE.velocity.x,
 					spoofE.getPos().y + spoofE.velocity.y, spoofE.getPos().z + spoofE.velocity.z);
 
@@ -156,7 +156,7 @@ public class ProjectileSimulator {
 		public float pitch;
 		public float prevPitch = 0f;
 
-		public Vec3d velocity;
+		public Vec3 velocity;
 
 		private float width;
 		private float height;
@@ -174,8 +174,8 @@ public class ProjectileSimulator {
 			height = realProjectile.getHeight();
 		}
 
-		public Vec3d getPos() {
-			return new Vec3d(x, y, z);
+		public Vec3 getPos() {
+			return new Vec3(x, y, z);
 		}
 
 		public void setPos(double x, double y, double z) {
@@ -184,8 +184,8 @@ public class ProjectileSimulator {
 			this.z = z;
 		}
 
-		public Box getBoundingBox() {
-			return new Box(x - width / 2, y - height / 2, z - width / 2, x + width / 2, y + height / 2, z + width / 2);
+		public AABB getBoundingBox() {
+			return new AABB(x - width / 2, y - height / 2, z - width / 2, x + width / 2, y + height / 2, z + width / 2);
 		}
 	}
 }

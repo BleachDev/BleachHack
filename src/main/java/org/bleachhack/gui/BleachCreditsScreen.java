@@ -9,7 +9,7 @@
 package org.bleachhack.gui;
 
 import com.google.gson.JsonObject;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.HoverEvent;
@@ -126,7 +126,7 @@ public class BleachCreditsScreen extends WindowScreen {
 						Component.literal(pair.getRight()).styled(s1 -> s1.withColor(color)))));
 	}
 
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		this.renderBackground(drawContext, mouseX, mouseY, delta);
 		
 		if (!boostersLoaded && boosterList != null) {

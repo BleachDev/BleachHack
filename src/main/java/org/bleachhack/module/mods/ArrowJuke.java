@@ -25,8 +25,8 @@ import org.bleachhack.util.world.WorldUtils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class ArrowJuke extends Module {
 
@@ -47,11 +47,11 @@ public class ArrowJuke extends Module {
 			int mode = getSetting(0).asMode().getMode();
 			int steps = getSetting(2).asSlider().getValueInt();
 
-			Box playerBox = mc.player.getBoundingBox().expand(0.3);
-			List<Box> futureBoxes = new ArrayList<>(steps);
+			AABB playerBox = mc.player.getBoundingBox().expand(0.3);
+			List<AABB> futureBoxes = new ArrayList<>(steps);
 
-			Box currentBox = e.getBoundingBox();
-			Vec3d currentVel = e.getVelocity();
+			AABB currentBox = e.getBoundingBox();
+			Vec3 currentVel = e.getVelocity();
 
 			for (int i = 0; i < steps; i++) {
 				currentBox = currentBox.offset(currentVel);
@@ -63,10 +63,10 @@ public class ArrowJuke extends Module {
 				}
 			}
 
-			for (Box box: futureBoxes) {
+			for (AABB box: futureBoxes) {
 				if (playerBox.intersects(box)) {
-					for (Vec3d vel : getMoveVecs(e.getVelocity())) {
-						Box newBox = mc.player.getBoundingBox().offset(vel);
+					for (Vec3 vel : getMoveVecs(e.getVelocity())) {
+						AABB newBox = mc.player.getBoundingBox().offset(vel);
 
 						if (!WorldUtils.doesBoxCollide(newBox) && futureBoxes.stream().noneMatch(playerBox.offset(vel)::intersects)) {
 							if (mode == 0 && vel.y == 0) {
@@ -85,17 +85,17 @@ public class ArrowJuke extends Module {
 		}
 	}
 
-	private List<Vec3d> getMoveVecs(Vec3d arrowVec) {
+	private List<Vec3> getMoveVecs(Vec3 arrowVec) {
 		double speed = getSetting(1).asSlider().getValue();
 
-		List<Vec3d> list = new ArrayList<>(Arrays.asList(
+		List<Vec3> list = new ArrayList<>(Arrays.asList(
 				arrowVec.subtract(0, arrowVec.y, 0).normalize().multiply(speed).rotateY((float) -Math.toRadians(90f)),
 				arrowVec.subtract(0, arrowVec.y, 0).normalize().multiply(speed).rotateY((float) Math.toRadians(90f))));
 
 		Collections.shuffle(list);
 
 		if (getSetting(3).asToggle().getState()) {
-			list.add(new Vec3d(0, 2, 0));
+			list.add(new Vec3(0, 2, 0));
 		}
 
 		return list;

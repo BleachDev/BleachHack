@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.GameMode;
 import org.apache.commons.lang3.StringUtils;
 import org.bleachhack.BleachHack;
@@ -163,7 +163,7 @@ public class Nametags extends Module {
 				continue;
 			}
 
-			Vec3d rPos = entity.getPos().subtract(Renderer.getInterpolationOffset(entity)).add(0, entity.getHeight() + 0.25, 0);
+			Vec3 rPos = entity.getPos().subtract(Renderer.getInterpolationOffset(entity)).add(0, entity.getHeight() + 0.25, 0);
 
 			if (entity instanceof PlayerEntity && getSetting(1).asToggle().getState()) {
 				double scale = Math.max(getSetting(1).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
@@ -209,7 +209,7 @@ public class Nametags extends Module {
 		double offset = lines.size() * 0.25 * scale;
 
 		for (Component t: lines) {
-			WorldRenderer.drawText(t, x, y + offset, z, scale, true);
+			WorldRenderer.text(t, x, y + offset, z, scale, true);
 			offset -= 0.25 * scale;
 		}
 	}
@@ -229,7 +229,7 @@ public class Nametags extends Module {
 		WorldRenderer.drawGuiItem(x, y, z, offX * scale, offY * scale, scale, item);
 
 		double w = mc.textRenderer.getWidth("x" + item.getCount()) / 52d;
-		WorldRenderer.drawText(Component.literal("x" + item.getCount()),
+		WorldRenderer.text(Component.literal("x" + item.getCount()),
 				x, y, z, (offX - w) * scale, (offY - 0.07) * scale, scale * 1.75, false);
 
 		int c = 0;
@@ -243,7 +243,7 @@ public class Nametags extends Module {
 
 			String subText = text.substring(0, Math.min(text.length(), 2)) + m.getValue();
 
-			WorldRenderer.drawText(Component.literal(subText).styled(s -> s.withColor(TextColor.fromRgb(m.getKey().isCursed() ? 0xff5050 : 0xffb0e0))),
+			WorldRenderer.text(Component.literal(subText).styled(s -> s.withColor(TextColor.fromRgb(m.getKey().isCursed() ? 0xff5050 : 0xffb0e0))),
 					x, y, z, (offX + 0.02) * scale, (offY + 0.75 - c * 0.34) * scale, scale * 1.4, false);
 			c--;
 		}

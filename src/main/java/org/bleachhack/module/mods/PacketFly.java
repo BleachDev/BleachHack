@@ -23,11 +23,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class PacketFly extends Module {
 
-	private Vec3d cachedPos;
+	private Vec3 cachedPos;
 	private int timer = 0;
 
 	public PacketFly() {
@@ -51,7 +51,7 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onMovementPackets(EventSendMovementPackets event) {
-		mc.player.setVelocity(Vec3d.ZERO);
+		mc.player.setVelocity(Vec3.ZERO);
 		event.setCancelled(true);
 	}
 
@@ -98,8 +98,8 @@ public class PacketFly extends Module {
 		double vspeed = getSetting(2).asSlider().getValue();
 		timer++;
 
-		Vec3d forward = new Vec3d(0, 0, hspeed).rotateY(-(float) Math.toRadians(mc.player.getYaw()));
-		Vec3d moveVec = Vec3d.ZERO;
+		Vec3 forward = new Vec3(0, 0, hspeed).rotateY(-(float) Math.toRadians(mc.player.getYaw()));
+		Vec3 moveVec = Vec3.ZERO;
 
 		if (mc.player.input.pressingForward) {
 			moveVec = moveVec.add(forward);
@@ -138,7 +138,7 @@ public class PacketFly extends Module {
 				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
-			//moveVec = Vec3d.ZERO;
+			//moveVec = Vec3.ZERO;
 			/*if (mc.player.headYaw != mc.player.yaw) {
 				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookOnly(
 						mc.player.headYaw, mc.player.pitch, mc.player.isOnGround()));
@@ -151,7 +151,7 @@ public class PacketFly extends Module {
 				mouseY = -0.062;*/
 
 			if (timer > getSetting(3).asSlider().getValue()) {
-				moveVec = new Vec3d(0, -vspeed, 0);
+				moveVec = new Vec3(0, -vspeed, 0);
 				timer = 0;
 			}
 

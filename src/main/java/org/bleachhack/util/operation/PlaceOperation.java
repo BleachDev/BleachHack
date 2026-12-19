@@ -8,15 +8,15 @@
  */
 package org.bleachhack.util.operation;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.renderer.RenderLayers;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.world.level.block.BlockState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.ArrayUtils;
 import org.bleachhack.util.InventoryUtils;
 import org.bleachhack.util.render.Renderer;
@@ -39,7 +39,7 @@ public class PlaceOperation extends Operation {
 
 	@Override
 	public boolean canExecute() {
-		if (mc.player.getEyePos().distanceTo(Vec3d.ofCenter(pos)) > 4.5)
+		if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) > 4.5)
 			return false;
 
 		return InventoryUtils.getSlot(true, i -> ArrayUtils.contains(items, mc.player.getInventory().getStack(i).getItem())) != -1;
@@ -65,17 +65,17 @@ public class PlaceOperation extends Operation {
 	public void render() {
 		Item item = getItems()[0];
 		if (item instanceof BlockItem) {
-			MatrixStack matrices = WorldRenderer.matrixFrom(pos.getX(), pos.getY(), pos.getZ());
+			PoseStack matrices = WorldRenderer.matrixFrom(pos.getX(), pos.getY(), pos.getZ());
 
 			BlockState state = ((BlockItem) item).getBlock().getDefaultState();
 
 			mc.getBlockRenderManager().renderBlock(state, pos, mc.world, matrices,
-					mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderLayers.getMovingBlockLayer(state)),
+					mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderType.getMovingBlockLayer(state)),
 					false, Random.create(0L));
 
-			mc.getBufferBuilders().getEntityVertexConsumers().draw(RenderLayers.getMovingBlockLayer(state));
+			mc.getBufferBuilders().getEntityVertexConsumers().draw(RenderType.getMovingBlockLayer(state));
 
-			for (Box box: state.getOutlineShape(mc.world, pos).getBoundingBoxes()) {
+			for (AABB box: state.getOutlineShape(mc.world, pos).getBoundingBoxes()) {
 				Renderer.drawBoxFill(box.offset(pos), QuadColor.single(0.45f, 0.7f, 1f, 0.4f));
 			}
 		} else {

@@ -16,7 +16,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.session.Session;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.util.DefaultSkinHelper;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bleachhack.gui.window.Window;
 import org.bleachhack.gui.window.WindowScreen;
@@ -135,7 +135,7 @@ public class AccountManagerScreen extends WindowScreen {
 				() -> openAddAccWindow(AccountType.MICROSOFT, "Microsoft", new ItemStack(Items.PURPLE_GLAZED_TERRACOTTA))));*/
 	}
 
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		this.renderBackground(drawContext, mouseX, mouseY, delta);
 
 		drawContext.drawTextWithShadow(textRenderer, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
@@ -147,7 +147,7 @@ public class AccountManagerScreen extends WindowScreen {
 		super.render(drawContext, mouseX, mouseY, delta);
 	}
 
-	public void onRenderWindow(GuiGraphics drawContext, int window, int mouseX, int mouseY) {
+	public void onRenderWindow(GuiGraphicsExtractor drawContext, int window, int mouseX, int mouseY) {
 		super.onRenderWindow(drawContext, window, mouseX, mouseY);
 
 		if (window == 0) {
@@ -176,7 +176,7 @@ public class AccountManagerScreen extends WindowScreen {
 		}
 	}
 
-	private void drawEntry(GuiGraphics drawContext, Account acc, int x, int y, int width, int height, int color) {
+	private void drawEntry(GuiGraphicsExtractor drawContext, Account acc, int x, int y, int width, int height, int color) {
 		Window.fill(drawContext, x, y, x + width, y + height, color);
 
 		if (acc.bindSkin()) {

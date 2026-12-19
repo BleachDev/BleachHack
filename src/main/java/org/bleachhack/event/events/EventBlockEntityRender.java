@@ -8,9 +8,9 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.renderer.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.bleachhack.event.Event;
 
 public class EventBlockEntityRender extends Event {
@@ -18,14 +18,14 @@ public class EventBlockEntityRender extends Event {
 	public static class Single extends EventBlockEntityRender {
 
 		protected BlockEntity blockEntity;
-		protected MatrixStack matrices;
+		protected PoseStack matrices;
 		protected VertexConsumerProvider vertex;
 
 		public BlockEntity getBlockEntity() {
 			return blockEntity;
 		}
 
-		public MatrixStack getMatrices() {
+		public PoseStack getMatrices() {
 			return matrices;
 		}
 
@@ -35,7 +35,7 @@ public class EventBlockEntityRender extends Event {
 
 		public static class Pre extends Single {
 
-			public Pre(BlockEntity blockEntity, MatrixStack matrices, VertexConsumerProvider vertex) {
+			public Pre(BlockEntity blockEntity, PoseStack matrices, VertexConsumerProvider vertex) {
 				this.blockEntity = blockEntity;
 				this.matrices = matrices;
 				this.vertex = vertex;
@@ -45,7 +45,7 @@ public class EventBlockEntityRender extends Event {
 				this.blockEntity = blockEntity;
 			}
 
-			public void setMatrices(MatrixStack matrices) {
+			public void setMatrices(PoseStack matrices) {
 				this.matrices = matrices;
 			}
 
@@ -55,7 +55,7 @@ public class EventBlockEntityRender extends Event {
 		}
 
 		public static class Post extends Single {
-			public Post(BlockEntity blockEntity, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
+			public Post(BlockEntity blockEntity, PoseStack matrices, VertexConsumerProvider vertexConsumers) {
 				this.blockEntity = blockEntity;
 				this.matrices = matrices;
 				this.vertex = vertexConsumers;

@@ -1,6 +1,6 @@
 package org.bleachhack.mixin;
 
-import net.minecraft.client.renderer.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.BufferVertexConsumer;
 import net.minecraft.client.renderer.FixedColorVertexConsumer;
 import org.spongepowered.asm.mixin.Mixin;

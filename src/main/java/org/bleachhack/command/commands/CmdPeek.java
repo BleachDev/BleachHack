@@ -8,7 +8,7 @@
  */
 package org.bleachhack.command.commands;
 
-import net.minecraft.block.*;
+import net.minecraft.world.level.block.*;
 import net.minecraft.client.gui.screens.ingame.ShulkerBoxScreen;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;

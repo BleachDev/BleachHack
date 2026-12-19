@@ -12,7 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import net.minecraft.registry.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.bleachhack.command.Command;
@@ -108,7 +108,7 @@ public class CmdEnchant extends Command {
 		ItemStack item = mc.player.getInventory().getMainHandStack();
 
 		if (args[0].equalsIgnoreCase("all")) {
-			for (Enchantment e : Registries.ENCHANTMENT) {
+			for (Enchantment e : BuiltInRegistries.ENCHANTMENT) {
 				enchant(item, e, level);
 			}
 
@@ -140,7 +140,7 @@ public class CmdEnchant extends Command {
 
 		NbtList listnbt = item.getNbt().getList("Enchantments", 10);
 		NbtCompound compoundnbt = new NbtCompound();
-		compoundnbt.putString("id", String.valueOf(Registries.ENCHANTMENT.getId(e)));
+		compoundnbt.putString("id", String.valueOf(BuiltInRegistries.ENCHANTMENT.getId(e)));
 		compoundnbt.putInt("lvl", level);
 		listnbt.add(compoundnbt);
 	}

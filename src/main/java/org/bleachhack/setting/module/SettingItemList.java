@@ -12,9 +12,9 @@ import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.registry.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.bleachhack.setting.SettingDataHandlers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -36,12 +36,12 @@ public class SettingItemList extends SettingList<Item> {
 
 	private static Collection<Item> getAllItems(Predicate<Item> filter) {
 		return filter == null
-				? Registries.ITEM.stream().collect(Collectors.toList())
-						: Registries.ITEM.stream().filter(filter).collect(Collectors.toList());
+				? BuiltInRegistries.ITEM.stream().collect(Collectors.toList())
+						: BuiltInRegistries.ITEM.stream().filter(filter).collect(Collectors.toList());
 	}
 
 	@Override
-	public void renderItem(Minecraft mc, GuiGraphics drawContext, Item item, int x, int y, int w, int h) {
+	public void renderItem(Minecraft mc, GuiGraphicsExtractor drawContext, Item item, int x, int y, int w, int h) {
 		if (item == null || item == Items.AIR) {
 			super.renderItem(mc, drawContext, item, x, y, w, h);
 		} else {

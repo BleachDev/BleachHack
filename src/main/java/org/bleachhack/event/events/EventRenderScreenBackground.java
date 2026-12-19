@@ -8,19 +8,19 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.bleachhack.event.Event;
 
 public class EventRenderScreenBackground extends Event {
 	
-	public GuiGraphics context;
+	public GuiGraphicsExtractor context;
 
-	public EventRenderScreenBackground(GuiGraphics context) {
+	public EventRenderScreenBackground(GuiGraphicsExtractor context) {
 		this.context = context;
 	}
 
-	public MatrixStack getMatrices() {
-		return context.getMatrices();
+	public PoseStack getMatrices() {
+		return context.pose();
 	}
 }

@@ -28,7 +28,7 @@ import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class Tracers extends Module {
 
@@ -69,8 +69,8 @@ public class Tracers extends Module {
 			int[] col = getColor(e);
 
 			if (col != null) {
-				Vec3d vec = e.getPos().subtract(Renderer.getInterpolationOffset(e));
-				Vec3d vec2 = new Vec3d(0, 0, 75)
+				Vec3 vec = e.getPos().subtract(Renderer.getInterpolationOffset(e));
+				Vec3 vec2 = new Vec3(0, 0, 75)
 						.rotateX(-(float) Math.toRadians(mc.gameRenderer.getCamera().getPitch()))
 						.rotateY(-(float) Math.toRadians(mc.gameRenderer.getCamera().getYaw()))
 						.add(mc.cameraEntity.getEyePos());

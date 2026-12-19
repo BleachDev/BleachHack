@@ -11,7 +11,7 @@ package org.bleachhack.mixin;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.util.Mth;
@@ -32,7 +32,7 @@ public class MixinGameRenderer {
 	@Shadow private PostEffectProcessor postProcessor;
 
 	@Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true)
-	private void onTiltViewWhenHurt(MatrixStack matrixStack, float f, CallbackInfo ci) {
+	private void onTiltViewWhenHurt(PoseStack matrixStack, float f, CallbackInfo ci) {
 		if (ModuleManager.getModule(NoRender.class).isOverlayToggled(2)) {
 			ci.cancel();
 		}

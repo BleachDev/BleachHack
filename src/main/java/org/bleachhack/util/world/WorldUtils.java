@@ -9,8 +9,8 @@
 package org.bleachhack.util.world;
 
 import com.google.common.collect.Sets;
-import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -21,8 +21,8 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.*;
-import net.minecraft.util.math.Direction.Axis;
+import net.minecraft.core.*;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.chunk.WorldChunk;
@@ -96,7 +96,7 @@ public class WorldUtils {
 		return list;
 	}
 
-	public static boolean doesBoxTouchBlock(Box box, Block block) {
+	public static boolean doesBoxTouchBlock(AABB box, Block block) {
 		for (int x = (int) Math.floor(box.minX); x < Math.ceil(box.maxX); x++) {
 			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
 				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
@@ -110,7 +110,7 @@ public class WorldUtils {
 		return false;
 	}
 
-	public static boolean doesBoxCollide(Box box) {
+	public static boolean doesBoxCollide(AABB box) {
 		for (int x = (int) Math.floor(box.minX); x < Math.ceil(box.maxX); x++) {
 			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
 				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
@@ -143,7 +143,7 @@ public class WorldUtils {
 			if (!airPlace && neighborBlock.getDefaultState().isReplaceable())
 				continue;
 
-			Vec3d vec = getLegitLookPos(pos.offset(d), d.getOpposite(), true, 5);
+			Vec3 vec = getLegitLookPos(pos.offset(d), d.getOpposite(), true, 5);
 
 			if (vec == null) {
 				if (forceLegit) {
@@ -181,7 +181,7 @@ public class WorldUtils {
 			}
 
 			mc.interactionManager.interactBlock(mc.player, hand,
-					new BlockHitResult(Vec3d.ofCenter(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
+					new BlockHitResult(Vec3.ofCenter(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
 				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
@@ -194,20 +194,20 @@ public class WorldUtils {
 		return false;
 	}
 
-	public static Vec3d getLegitLookPos(BlockPos pos, Direction dir, boolean raycast, int res) {
-		return getLegitLookPos(new Box(pos), dir, raycast, res, 0.01);
+	public static Vec3 getLegitLookPos(BlockPos pos, Direction dir, boolean raycast, int res) {
+		return getLegitLookPos(new AABB(pos), dir, raycast, res, 0.01);
 	}
 
-	public static Vec3d getLegitLookPos(Box box, Direction dir, boolean raycast, int res, double extrude) {
-		Vec3d eyePos = mc.player.getEyePos();
-		Vec3d blockPos = new Vec3d(box.minX, box.minY, box.minZ).add(
+	public static Vec3 getLegitLookPos(AABB box, Direction dir, boolean raycast, int res, double extrude) {
+		Vec3 eyePos = mc.player.getEyePos();
+		Vec3 blockPos = new Vec3(box.minX, box.minY, box.minZ).add(
 				(dir == Direction.WEST ? -extrude : dir.getOffsetX() * box.getLengthX() + extrude),
 				(dir == Direction.DOWN ? -extrude : dir.getOffsetY() * box.getLengthY() + extrude),
 				(dir == Direction.NORTH ? -extrude : dir.getOffsetZ() * box.getLengthZ() + extrude));
 
 		for (double i = 0; i <= 1; i += 1d / (double) res) {
 			for (double j = 0; j <= 1; j += 1d / (double) res) {
-				Vec3d lookPos = blockPos.add(
+				Vec3 lookPos = blockPos.add(
 						(dir.getAxis() == Axis.X ? 0 : i * box.getLengthX()),
 						(dir.getAxis() == Axis.Y ? 0 : dir.getAxis() == Axis.Z ? j * box.getLengthY() : i * box.getLengthY()),
 						(dir.getAxis() == Axis.Z ? 0 : j * box.getLengthZ()));
@@ -234,7 +234,7 @@ public class WorldUtils {
 			return false;
 		}
 
-		Box box = new Box(pos);
+		AABB box = new AABB(pos);
 		for (Entity e : mc.world.getEntities()) {
 			if (e instanceof LivingEntity && box.intersects(e.getBoundingBox())) {
 				return false;

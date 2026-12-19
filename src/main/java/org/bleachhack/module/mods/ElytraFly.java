@@ -25,7 +25,7 @@ import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class ElytraFly extends Module {
 
@@ -43,19 +43,19 @@ public class ElytraFly extends Module {
 		/* Cancel the retarded auto elytra movement */
 		if (getSetting(0).asMode().getMode() == 2 && mc.player.isFallFlying()) {
 			if (!mc.options.jumpKey.isPressed() && !mc.options.sneakKey.isPressed()) {
-				event.setVec(new Vec3d(event.getVec().x, 0, event.getVec().z));
+				event.setVec(new Vec3(event.getVec().x, 0, event.getVec().z));
 			}
 
 			if (!mc.options.backKey.isPressed() && !mc.options.leftKey.isPressed()
 					&& !mc.options.rightKey.isPressed() && !mc.options.forwardKey.isPressed()) {
-				event.setVec(new Vec3d(0, event.getVec().y, 0));
+				event.setVec(new Vec3(0, event.getVec().y, 0));
 			}
 		}
 	}
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		Vec3d vec3d = new Vec3d(0, 0, getSetting(3).asSlider().getValue())
+		Vec3 vec3d = new Vec3(0, 0, getSetting(3).asSlider().getValue())
 				.rotateY(-(float) Math.toRadians(mc.player.getYaw()));
 
 		double currentVel = Math.abs(mc.player.getVelocity().x) + Math.abs(mc.player.getVelocity().y) + Math.abs(mc.player.getVelocity().z);
@@ -134,7 +134,7 @@ public class ElytraFly extends Module {
 	@BleachSubscribe
 	public void onMovement(EventSendMovementPackets event) {
 		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly()) {
-			mc.player.setVelocity(Vec3d.ZERO);
+			mc.player.setVelocity(Vec3.ZERO);
 			event.setCancelled(true);
 		}
 	}

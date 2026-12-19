@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map.Entry;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.gui.clickgui.window.ClickGuiWindow.Tooltip;
 import org.bleachhack.setting.SettingDataHandlers;
 import org.bleachhack.gui.clickgui.window.ModuleWindow;
@@ -37,7 +37,7 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 		return getValue().booleanValue();
 	}
 
-	public void render(ModuleWindow window, GuiGraphics drawContext, int x, int y, int len) {
+	public void render(ModuleWindow window, GuiGraphicsExtractor drawContext, int x, int y, int len) {
 		String color2 = getValue() ? "§a" : "§c";
 
 		if (window.mouseOver(x, y, x + len, y + 12)) {
@@ -65,13 +65,13 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 				drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, color2 + "∨",
 						x + len - 8, y + 3, -1);
 			} else {
-				drawContext.getMatrices().push();
+				drawContext.pose().push();
 
-				drawContext.getMatrices().scale(0.75f, 0.75f, 1f);
+				drawContext.pose().scale(0.75f, 0.75f, 1f);
 				drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, color2 + "§l>",
 						(int) ((x + len - 7) * 1 / 0.75), (int) ((y + 4) * 1 / 0.75), -1);
 
-				drawContext.getMatrices().pop();
+				drawContext.pose().pop();
 			}
 		}
 

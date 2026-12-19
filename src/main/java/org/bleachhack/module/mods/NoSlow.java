@@ -19,7 +19,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 import org.lwjgl.glfw.GLFW;
 
-import net.minecraft.block.Blocks;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ingame.AnvilScreen;
@@ -34,13 +34,13 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class NoSlow extends Module {
 
-	private Vec3d addVelocity = Vec3d.ZERO;
+	private Vec3 addVelocity = Vec3.ZERO;
 	private long lastTime;
 
 	public NoSlow() {
@@ -70,7 +70,7 @@ public class NoSlow extends Module {
 					&& mc.player.getVelocity().x > -0.15 && mc.player.getVelocity().x < 0.15
 					&& mc.player.getVelocity().z > -0.15 && mc.player.getVelocity().z < 0.15) {
 				mc.player.setVelocity(mc.player.getVelocity().add(addVelocity));
-				addVelocity = addVelocity.add(new Vec3d(0, 0, 0.05).rotateY(-(float) Math.toRadians(mc.player.getYaw())));
+				addVelocity = addVelocity.add(new Vec3(0, 0, 0.05).rotateY(-(float) Math.toRadians(mc.player.getYaw())));
 			} else {
 				addVelocity = addVelocity.multiply(0.75, 0.75, 0.75);
 			}
@@ -94,13 +94,13 @@ public class NoSlow extends Module {
 		/* Web */
 		if (getSetting(3).asToggle().getState() && WorldUtils.doesBoxTouchBlock(mc.player.getBoundingBox(), Blocks.COBWEB)) {
 			// still kinda scuffed until i get an actual mixin
-			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3d(1.75, 1.75, 1.75));
+			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3(1.75, 1.75, 1.75));
 		}
 
 		/* Berry Bush */
 		if (getSetting(4).asToggle().getState() && WorldUtils.doesBoxTouchBlock(mc.player.getBoundingBox(), Blocks.SWEET_BERRY_BUSH)) {
 			// also scuffed
-			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3d(1.7, 1.7, 1.7));
+			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3(1.7, 1.7, 1.7));
 		}
 
 		// Items handled in MixinPlayerEntity:sendMovementPackets_isUsingItem

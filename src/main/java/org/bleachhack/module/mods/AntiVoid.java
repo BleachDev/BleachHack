@@ -19,7 +19,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class AntiVoid extends Module {
 
@@ -77,7 +77,7 @@ public class AntiVoid extends Module {
 		}
 		
 		if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.world.getBottomY() && event.getVec().y < 0) {
-			event.setVec(new Vec3d(event.getVec().x, 0, event.getVec().z));
+			event.setVec(new Vec3(event.getVec().x, 0, event.getVec().z));
 			mc.player.addVelocity(0, -mc.player.getVelocity().y, 0);
 		}
 	}

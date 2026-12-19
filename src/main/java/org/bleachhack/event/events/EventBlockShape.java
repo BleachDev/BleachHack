@@ -8,8 +8,8 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.BlockState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import org.bleachhack.event.Event;
 

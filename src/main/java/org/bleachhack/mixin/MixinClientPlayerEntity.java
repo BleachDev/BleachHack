@@ -38,7 +38,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.MovementType;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(ClientPlayerEntity.class)
 public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
@@ -75,7 +75,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 	}
 
 	@Inject(method = "move", at = @At("HEAD"), cancellable = true)
-	private void move(MovementType type, Vec3d movement, CallbackInfo info) {
+	private void move(MovementType type, Vec3 movement, CallbackInfo info) {
 		EventClientMove event = new EventClientMove(type, movement);
 		BleachHack.eventBus.post(event);
 		if (event.isCancelled()) {

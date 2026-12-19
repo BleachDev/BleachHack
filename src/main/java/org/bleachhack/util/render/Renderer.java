@@ -11,9 +11,9 @@ package org.bleachhack.util.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.*;
+import net.minecraft.core.*;
 import org.bleachhack.util.Boxes;
 import org.bleachhack.util.render.color.LineColor;
 import org.bleachhack.util.render.color.QuadColor;
@@ -23,10 +23,10 @@ public class Renderer {
 	// -------------------- Fill + Outline Boxes --------------------
 
 	public static void drawBoxBoth(BlockPos blockPos, QuadColor color, float lineWidth, Direction... excludeDirs) {
-		drawBoxBoth(new Box(blockPos), color, lineWidth, excludeDirs);
+		drawBoxBoth(new AABB(blockPos), color, lineWidth, excludeDirs);
 	}
 
-	public static void drawBoxBoth(Box box, QuadColor color, float lineWidth, Direction... excludeDirs) {
+	public static void drawBoxBoth(AABB box, QuadColor color, float lineWidth, Direction... excludeDirs) {
 		QuadColor outlineColor = color.clone();
 		outlineColor.overwriteAlpha(255);
 
@@ -34,10 +34,10 @@ public class Renderer {
 	}
 
 	public static void drawBoxBoth(BlockPos blockPos, QuadColor fillColor, QuadColor outlineColor, float lineWidth, Direction... excludeDirs) {
-		drawBoxBoth(new Box(blockPos), fillColor, outlineColor, lineWidth, excludeDirs);
+		drawBoxBoth(new AABB(blockPos), fillColor, outlineColor, lineWidth, excludeDirs);
 	}
 
-	public static void drawBoxBoth(Box box, QuadColor fillColor, QuadColor outlineColor, float lineWidth, Direction... excludeDirs) {
+	public static void drawBoxBoth(AABB box, QuadColor fillColor, QuadColor outlineColor, float lineWidth, Direction... excludeDirs) {
 		drawBoxFill(box, fillColor, excludeDirs);
 		drawBoxOutline(box, outlineColor, lineWidth, excludeDirs);
 	}
@@ -45,17 +45,17 @@ public class Renderer {
 	// -------------------- Fill Boxes --------------------
 
 	public static void drawBoxFill(BlockPos blockPos, QuadColor color, Direction... excludeDirs) {
-		drawBoxFill(new Box(blockPos), color, excludeDirs);
+		drawBoxFill(new AABB(blockPos), color, excludeDirs);
 	}
 
-	public static void drawBoxFill(Box box, QuadColor color, Direction... excludeDirs) {
+	public static void drawBoxFill(AABB box, QuadColor color, Direction... excludeDirs) {
 		if (!FrustumUtils.isBoxVisible(box)) {
 			return;
 		}
 
 		setup();
 
-		MatrixStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
+		PoseStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
@@ -63,7 +63,7 @@ public class Renderer {
 		// Fill
 		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
 
-		buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+		buffer.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 		Vertexer.vertexBoxQuads(matrices, buffer, Boxes.moveToZero(box), color, excludeDirs);
 		tessellator.draw();
 
@@ -73,17 +73,17 @@ public class Renderer {
 	// -------------------- Outline Boxes --------------------
 
 	public static void drawBoxOutline(BlockPos blockPos, QuadColor color, float lineWidth, Direction... excludeDirs) {
-		drawBoxOutline(new Box(blockPos), color, lineWidth, excludeDirs);
+		drawBoxOutline(new AABB(blockPos), color, lineWidth, excludeDirs);
 	}
 
-	public static void drawBoxOutline(Box box, QuadColor color, float lineWidth, Direction... excludeDirs) {
+	public static void drawBoxOutline(AABB box, QuadColor color, float lineWidth, Direction... excludeDirs) {
 		if (!FrustumUtils.isBoxVisible(box)) {
 			return;
 		}
 
 		setup();
 
-		MatrixStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
+		PoseStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
@@ -93,7 +93,7 @@ public class Renderer {
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
 		RenderSystem.lineWidth(lineWidth);
 
-		buffer.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
+		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexBoxLines(matrices, buffer, Boxes.moveToZero(box), color, excludeDirs);
 		tessellator.draw();
 
@@ -112,7 +112,7 @@ public class Renderer {
 
 		setup();
 
-		MatrixStack matrices = matrixFrom(x1, y1, z1);
+		PoseStack matrices = matrixFrom(x1, y1, z1);
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
@@ -120,7 +120,7 @@ public class Renderer {
 		// Fill
 		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
 
-		buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+		buffer.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 		Vertexer.vertexQuad(matrices, buffer,
 				0f, 0f, 0f,
 				(float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1),
@@ -140,7 +140,7 @@ public class Renderer {
 
 		setup();
 
-		MatrixStack matrices = matrixFrom(x1, y1, z1);
+		PoseStack matrices = matrixFrom(x1, y1, z1);
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
@@ -152,7 +152,7 @@ public class Renderer {
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
 		RenderSystem.lineWidth(lineWidth);
 
-		buffer.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
+		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), LineColor.gradient(colors[0], colors[1]));
 		Vertexer.vertexLine(matrices, buffer, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), (float) (x3 - x1), (float) (y3 - y1), (float) (z3 - z1), LineColor.gradient(colors[1], colors[2]));
 		Vertexer.vertexLine(matrices, buffer, (float) (x3 - x1), (float) (y3 - y1), (float) (z3 - z1), (float) (x4 - x1), (float) (y4 - y1), (float) (z4 - z1), LineColor.gradient(colors[2], colors[3]));
@@ -172,7 +172,7 @@ public class Renderer {
 
 		setup();
 
-		MatrixStack matrices = matrixFrom(x1, y1, z1);
+		PoseStack matrices = matrixFrom(x1, y1, z1);
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder buffer = tessellator.getBuffer();
@@ -183,7 +183,7 @@ public class Renderer {
 		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
 		RenderSystem.lineWidth(width);
 
-		buffer.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
+		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
 		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), color);
 		tessellator.draw();
 
@@ -194,8 +194,8 @@ public class Renderer {
 
 	// -------------------- Utils --------------------
 
-	public static MatrixStack matrixFrom(double x, double y, double z) {
-		MatrixStack matrices = new MatrixStack();
+	public static PoseStack matrixFrom(double x, double y, double z) {
+		PoseStack matrices = new PoseStack();
 
 		Camera camera = Minecraft.getInstance().gameRenderer.getCamera();
 		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
@@ -206,13 +206,13 @@ public class Renderer {
 		return matrices;
 	}
 
-	public static Vec3d getInterpolationOffset(Entity e) {
+	public static Vec3 getInterpolationOffset(Entity e) {
 		if (Minecraft.getInstance().isPaused()) {
-			return Vec3d.ZERO;
+			return Vec3.ZERO;
 		}
 
 		double tickDelta = Minecraft.getInstance().getTickDelta();
-		return new Vec3d(
+		return new Vec3(
 				e.getX() - Mth.lerp(tickDelta, e.lastRenderX, e.getX()),
 				e.getY() - Mth.lerp(tickDelta, e.lastRenderY, e.getY()),
 				e.getZ() - Mth.lerp(tickDelta, e.lastRenderZ, e.getZ()));

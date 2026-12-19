@@ -8,7 +8,7 @@
  */
 package org.bleachhack.gui.clickgui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +50,7 @@ public abstract class ClickGuiScreen extends WindowScreen {
 		return false;
 	}
 
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		this.renderBackground(drawContext, mouseX, mouseY, delta);
 
 		for (Window w : getWindows()) {
@@ -61,8 +61,8 @@ public abstract class ClickGuiScreen extends WindowScreen {
 
 		super.render(drawContext, mouseX, mouseY, delta);
 
-		drawContext.getMatrices().push();
-		drawContext.getMatrices().translate(0, 0, 250);
+		drawContext.pose().push();
+		drawContext.pose().translate(0, 0, 250);
 
 		for (Window w : getWindows()) {
 			if (w instanceof ClickGuiWindow) {
@@ -114,7 +114,7 @@ public abstract class ClickGuiScreen extends WindowScreen {
 			warningOpacity -= 3;
 		}
 
-		drawContext.getMatrices().pop();
+		drawContext.pose().pop();
 
 		lmDown = false;
 		rmDown = false;

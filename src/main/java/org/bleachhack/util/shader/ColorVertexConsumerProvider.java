@@ -6,7 +6,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.RenderPhase.TextureBase;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -58,7 +58,7 @@ public class ColorVertexConsumerProvider {
 
 	public void setFramebuffer(Framebuffer framebuffer) {
 		layerCreator = memoizeTexture(texture -> new RenderLayer(
-				"bleachhack_outline", VertexFormats.POSITION_COLOR_TEXTURE, VertexFormat.DrawMode.QUADS, 256, false, false,
+				"bleachhack_outline", DefaultVertexFormat.POSITION_COLOR_TEXTURE, VertexFormat.DrawMode.QUADS, 256, false, false,
 				() -> {
 					texture.startDrawing();
 					RenderSystem.setShader(shader);

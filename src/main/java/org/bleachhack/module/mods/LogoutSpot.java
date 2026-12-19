@@ -3,7 +3,7 @@ package org.bleachhack.module.mods;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.bleachhack.event.events.EventEntityRender;
@@ -137,11 +137,11 @@ public class LogoutSpot extends Module {
 			if (getSetting(1).asToggle().getState()) {
 				PlayerCopyEntity player = playerPair.getLeft();
 
-				Vec3d rVec = new Vec3d(player.lastRenderX + (player.getX() - player.lastRenderX) * mc.getTickDelta(),
+				Vec3 rVec = new Vec3(player.lastRenderX + (player.getX() - player.lastRenderX) * mc.getTickDelta(),
 						player.lastRenderY + (player.getY() - player.lastRenderY) * mc.getTickDelta() + player.getHeight(),
 						player.lastRenderZ + (player.getZ() - player.lastRenderZ) * mc.getTickDelta());
 
-				Vec3d offset = new Vec3d(0, 0, 0.45 + mc.textRenderer.getWidth(player.getDisplayName().getString()) / 90d)
+				Vec3 offset = new Vec3(0, 0, 0.45 + mc.textRenderer.getWidth(player.getDisplayName().getString()) / 90d)
 						.rotateY((float) -Math.toRadians(mc.player.getYaw() + 90));
 
 				List<String> lines = new ArrayList<>();
@@ -160,7 +160,7 @@ public class LogoutSpot extends Module {
 					lines.add("§c" + getTimeElapsed(playerPair.getRight()));
 
 				for (int i = 0; i < lines.size(); i++) {
-					WorldRenderer.drawText(Component.literal(lines.get(i)), rVec.x + offset.x, rVec.y + 0.1 - i * 0.25, rVec.z + offset.z, 1, true);
+					WorldRenderer.text(Component.literal(lines.get(i)), rVec.x + offset.x, rVec.y + 0.1 - i * 0.25, rVec.z + offset.z, 1, true);
 				}
 			}
 		}

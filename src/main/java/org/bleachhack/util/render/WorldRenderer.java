@@ -13,10 +13,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.model.json.ModelTransformationMode;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.core.RotationAxis;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.joml.Vector3f;
 
@@ -42,7 +42,7 @@ public class WorldRenderer {
 
 	/** Draws text in the world. **/
 	public static void drawText(Component text, double x, double y, double z, double offX, double offY, double scale, boolean fill) {
-		MatrixStack matrices = matrixFrom(x, y, z);
+		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getCamera();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
@@ -82,7 +82,7 @@ public class WorldRenderer {
 			return;
 		}
 
-		MatrixStack matrices = matrixFrom(x, y, z);
+		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getCamera();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
@@ -110,8 +110,8 @@ public class WorldRenderer {
 		RenderSystem.disableBlend();
 	}
 
-	public static MatrixStack matrixFrom(double x, double y, double z) {
-		MatrixStack matrices = new MatrixStack();
+	public static PoseStack matrixFrom(double x, double y, double z) {
+		PoseStack matrices = new PoseStack();
 
 		Camera camera = mc.gameRenderer.getCamera();
 		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));

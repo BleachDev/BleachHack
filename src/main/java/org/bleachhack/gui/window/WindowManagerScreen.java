@@ -9,7 +9,7 @@
 package org.bleachhack.gui.window;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Element;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
@@ -106,7 +106,7 @@ public class WindowManagerScreen extends WindowScreen {
 		}
 
 		@Override
-		public void render(GuiGraphics drawContext, int windowX, int windowY, int mouseX, int mouseY) {
+		public void render(GuiGraphicsExtractor drawContext, int windowX, int windowY, int mouseX, int mouseY) {
 			int bx1 = windowX + x1;
 			int by1 = windowY + y1;
 			int bx2 = windowX + x2;

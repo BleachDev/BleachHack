@@ -9,9 +9,9 @@
 package org.bleachhack.util.operation;
 
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
 
@@ -27,7 +27,7 @@ public class RemoveOperation extends Operation {
 
 	@Override
 	public boolean canExecute() {
-		if (mc.player.getEyePos().distanceTo(Vec3d.ofCenter(pos)) < 4.5) {
+		if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) < 4.5) {
 			for (Direction d: Direction.values()) {
 				if (!mc.world.getBlockState(pos.offset(d)).isSideSolidFullSquare(mc.world, pos.offset(d), d.getOpposite())) {
 					return true;

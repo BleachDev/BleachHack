@@ -20,7 +20,7 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 
 public class Step extends Module {
 
@@ -110,7 +110,7 @@ public class Step extends Module {
 		}
 	}
 
-	private boolean isTouchingWall(Box box) {
+	private boolean isTouchingWall(AABB box) {
 		// Check in 2 calls instead of just box.expand(0.01, 0, 0.01) to prevent it getting stuck in corners
 		return !mc.world.isSpaceEmpty(box.expand(0.01, 0, 0)) || !mc.world.isSpaceEmpty(box.expand(0, 0, 0.01));
 	}

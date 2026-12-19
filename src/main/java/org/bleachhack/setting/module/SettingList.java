@@ -10,7 +10,7 @@ package org.bleachhack.setting.module;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +43,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 		this.itemPool = new LinkedHashSet<>(itemPool);
 	}
 
-	public void render(ModuleWindow window, GuiGraphics drawContext, int x, int y, int len) {
+	public void render(ModuleWindow window, GuiGraphicsExtractor drawContext, int x, int y, int len) {
 		if (window.mouseOver(x, y, x + len, y + 12)) {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
@@ -63,17 +63,17 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 		return getValue().contains(item);
 	}
 
-	public void renderItem(Minecraft mc, GuiGraphics drawContext, T item, int x, int y, int w, int h) {
-		drawContext.getMatrices().push();
+	public void renderItem(Minecraft mc, GuiGraphicsExtractor drawContext, T item, int x, int y, int w, int h) {
+		drawContext.pose().push();
 
 		float scale = (h - 2) / 10f;
 		float offset = 1f / scale;
 
-		drawContext.getMatrices().scale(scale, scale, 1f);
+		drawContext.pose().scale(scale, scale, 1f);
 
 		drawContext.drawTextWithShadow(mc.textRenderer, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
 
-		drawContext.getMatrices().pop();
+		drawContext.pose().pop();
 	}
 
 	/**
@@ -141,12 +141,12 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			scrollbar = getWindow(0).addWidget(new WindowScrollbarWidget(x2 - 11, 12, 0, y2 - 39, scrollbar == null ? 0 : scrollbar.getPageOffset()));
 		}
 
-		public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+		public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 			renderBackground(drawContext, mouseX, mouseY, delta);
 			super.render(drawContext, mouseX, mouseY, delta);
 		}
 
-		public void onRenderWindow(GuiGraphics drawContext, int window, int mouseX, int mouseY) {
+		public void onRenderWindow(GuiGraphicsExtractor drawContext, int window, int mouseX, int mouseY) {
 			super.onRenderWindow(drawContext, window, mouseX, mouseY);
 
 			toAddItem = null;
@@ -195,22 +195,22 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 					RenderSystem.getModelViewStack().push();
 					RenderSystem.getModelViewStack().translate(0, 0, 150);
 
-					drawContext.getMatrices().push();
-					drawContext.getMatrices().translate(0, 0, 150);
+					drawContext.pose().push();
+					drawContext.pose().translate(0, 0, 150);
 
 					for (T e: toDraw) {
 						drawSearchEntry(drawContext, e, x1 + inputField.x1, curY, longest + 23, 16, mouseX, mouseY);
 						curY += 17;
 					}
 
-					drawContext.getMatrices().pop();
+					drawContext.pose().pop();
 					RenderSystem.getModelViewStack().pop();
 					RenderSystem.applyModelViewMatrix();
 				}
 			}
 		}
 
-		private void drawEntry(GuiGraphics drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
+		private void drawEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
 			boolean mouseOverDelete = mouseX >= x + width - 14 && mouseX <= x + width - 1 && mouseY >= y + 2 && mouseY <= y + height - 2;
 			Window.fill(drawContext, x + width - 14, y + 2, x + width - 1, y + height - 2, mouseOverDelete ? 0x4fb070f0 : 0x60606090);
 
@@ -224,7 +224,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			drawContext.drawTextWithShadow(textRenderer, "§cx", x + width - 10, y + 5, -1);
 		}
 
-		private void drawSearchEntry(GuiGraphics drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
+		private void drawSearchEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
 			boolean mouseOver = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
 			drawContext.fill(x, y - 1, x + width, y + height, mouseOver ? 0xdf8070d0 : 0xb0606090);
 

@@ -8,7 +8,7 @@
  */
 package org.bleachhack.command.commands;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.command.Command;
 import org.bleachhack.command.CommandCategory;
 import org.bleachhack.command.exception.CmdSyntaxException;
@@ -44,7 +44,7 @@ public class CmdInvPeek extends Command {
 							return false;
 						}
 
-						protected void drawBackground(GuiGraphics drawContext, float delta, int mouseX, int mouseY) {
+						protected void drawBackground(GuiGraphicsExtractor drawContext, float delta, int mouseX, int mouseY) {
 							RenderSystem.setShader(GameRenderer::getPositionTexProgram);
 							RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 							RenderSystem.setShaderTexture(0, BACKGROUND_TEXTURE);

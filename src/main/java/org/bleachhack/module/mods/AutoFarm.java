@@ -8,7 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.block.*;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -16,7 +16,7 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.*;
+import net.minecraft.core.*;
 import net.minecraft.world.gen.feature.TreeFeature;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bleachhack.event.events.EventTick;
@@ -86,7 +86,7 @@ public class AutoFarm extends Module {
 			int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.BONE_MEAL);
 			if (slot != -1) {
 				BlockPos bestBlock = BlockPos.streamOutwards(BlockPos.ofFloored(mc.player.getEyePos()), ceilRange, ceilRange, ceilRange)
-						.filter(b -> mc.player.getEyePos().distanceTo(Vec3d.ofCenter(b)) <= range && !mossMap.containsKey(b))
+						.filter(b -> mc.player.getEyePos().distanceTo(Vec3.ofCenter(b)) <= range && !mossMap.containsKey(b))
 						.map(b -> Pair.of(b.toImmutable(), getMossSpots(b)))
 						.filter(p -> p.getRight() > 10)
 						.map(Pair::getLeft)
@@ -99,7 +99,7 @@ public class AutoFarm extends Module {
 
 					Hand hand = InventoryUtils.selectSlot(slot);
 					mc.interactionManager.interactBlock(mc.player, hand,
-							new BlockHitResult(Vec3d.ofCenter(bestBlock, 1), Direction.UP, bestBlock, false));
+							new BlockHitResult(Vec3.ofCenter(bestBlock, 1), Direction.UP, bestBlock, false));
 					mossMap.put(bestBlock, 100);
 					return;
 				}
@@ -107,7 +107,7 @@ public class AutoFarm extends Module {
 		}
 
 		for (BlockPos pos: BlockPos.iterateOutwards(BlockPos.ofFloored(mc.player.getEyePos()), ceilRange, ceilRange, ceilRange)) {
-			if (mc.player.getEyePos().distanceTo(Vec3d.ofCenter(pos)) > range)
+			if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) > range)
 				continue;
 
 			BlockState state = mc.world.getBlockState(pos);
@@ -120,7 +120,7 @@ public class AutoFarm extends Module {
 					
 					if (hand != null) {
 						mc.interactionManager.interactBlock(mc.player, hand,
-								new BlockHitResult(Vec3d.ofCenter(pos, 1), Direction.UP, pos, false));
+								new BlockHitResult(Vec3.ofCenter(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}
@@ -140,7 +140,7 @@ public class AutoFarm extends Module {
 				}
 			}
 
-			if (plantSetting.getState() && mc.world.getOtherEntities(null, new Box(pos.up()), EntityPredicates.VALID_LIVING_ENTITY).isEmpty()) {
+			if (plantSetting.getState() && mc.world.getOtherEntities(null, new AABB(pos.up()), EntityPredicates.VALID_LIVING_ENTITY).isEmpty()) {
 				if (block instanceof FarmlandBlock && mc.world.isAir(pos.up())) {
 					int slot = InventoryUtils.getSlot(true, i -> {
 						Item item = mc.player.getInventory().getStack(i).getItem();
@@ -180,7 +180,7 @@ public class AutoFarm extends Module {
 							|| (bonemealSetting.getChild(5).asToggle().getState() && (block instanceof SaplingBlock || block instanceof AzaleaBlock) && canPlaceSapling(pos))) {
 						Hand hand = InventoryUtils.selectSlot(slot);
 						mc.interactionManager.interactBlock(mc.player, hand,
-								new BlockHitResult(Vec3d.ofCenter(pos, 1), Direction.UP, pos, false));
+								new BlockHitResult(Vec3.ofCenter(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}

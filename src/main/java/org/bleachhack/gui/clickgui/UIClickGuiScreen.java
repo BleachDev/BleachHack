@@ -8,7 +8,7 @@
  */
 package org.bleachhack.gui.clickgui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
@@ -47,7 +47,7 @@ public class UIClickGuiScreen extends ClickGuiScreen {
 				200, 200, 75, "Render", new ItemStack(Items.YELLOW_STAINED_GLASS)));
 	}
 
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		BleachFileHelper.SCHEDULE_SAVE_UI.set(true);
 
 		uiContainer.updatePositions(width, height);

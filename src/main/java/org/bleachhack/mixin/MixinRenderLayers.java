@@ -1,8 +1,8 @@
 package org.bleachhack.mixin;
 
-import net.minecraft.block.BlockState;
+import net.minecraft.world.level.block.BlockState;
 import net.minecraft.client.renderer.RenderLayer;
-import net.minecraft.client.renderer.RenderLayers;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventRenderBlock;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(RenderLayers.class)
+@Mixin(RenderType.class)
 public class MixinRenderLayers {
 
 	@Inject(method = "getBlockLayer", at = @At("HEAD"), cancellable = true)

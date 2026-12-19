@@ -10,7 +10,7 @@ package org.bleachhack.module.mods;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.bleachhack.BleachHack;
@@ -56,7 +56,7 @@ public class UI extends Module {
 	private Component durabilityText = Component.empty();
 	private Component serverText = Component.empty();
 	private Component timestampText = Component.empty();
-	GuiGraphics drawContext = new GuiGraphics(mc, mc.getBufferBuilders().getEffectVertexConsumers());
+	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.getBufferBuilders().getEffectVertexConsumers());
 
 	private long prevTime = 0;
 	private double tps = 20;
@@ -285,7 +285,7 @@ public class UI extends Module {
 		return new int[] { mc.textRenderer.getWidth(moduleListText.get(0)) + inner + outer, moduleListText.size() * 10 };
 	}
 
-	public void drawModuleList(GuiGraphics drawContext, int x, int y) {
+	public void drawModuleList(GuiGraphicsExtractor drawContext, int x, int y) {
 		if (moduleListText.isEmpty()) return;
 
 		int arrayCount = 0;
@@ -335,7 +335,7 @@ public class UI extends Module {
 		return new int[] { nameLengths.get(0) + 2, nameLengths.size() * 10 + 1 };
 	}
 
-	public void drawPlayerList(GuiGraphics drawContext, int x, int y) {
+	public void drawPlayerList(GuiGraphicsExtractor drawContext, int x, int y) {
 		drawContext.drawTextWithShadow(mc.textRenderer, "Players:", x + 1, y + 1, 0xff0000);
 
 		int count = 1;
@@ -367,7 +367,7 @@ public class UI extends Module {
 		return new int[] { 144, 10 };
 	}
 
-	public void drawLagMeter(GuiGraphics drawContext, int x, int y) {
+	public void drawLagMeter(GuiGraphicsExtractor drawContext, int x, int y) {
 		long time = System.currentTimeMillis();
 		if (time - lastPacket > 500) {
 			String text = "Server Lagging For: " + String.format(Locale.ENGLISH, "%.2f", (time - lastPacket) / 1000d) + "s";
@@ -390,7 +390,7 @@ public class UI extends Module {
 		return new int[] { vertical ? 18 : 74, vertical ? 62 : 16 };
 	}
 
-	public void drawArmor(GuiGraphics drawContext, int x, int y) {
+	public void drawArmor(GuiGraphicsExtractor drawContext, int x, int y) {
 		boolean vertical = getSetting(9).asToggle().getChild(0).asToggle().getState();
 
 		for (int count = 0; count < mc.player.getInventory().armor.size(); count++) {
@@ -406,30 +406,30 @@ public class UI extends Module {
 
 			int durcolor = is.isDamageable() ? 0xff000000 | Mth.hsvToRgb((float) (is.getMaxDamage() - is.getDamage()) / is.getMaxDamage() / 3.0F, 1.0F, 1.0F) : 0;
 
-			drawContext.getMatrices().push();
-			drawContext.getMatrices().translate(0, 0, /*mc.getItemRenderer().zOffset +*/ 200);
+			drawContext.pose().push();
+			drawContext.pose().translate(0, 0, /*mc.getItemRenderer().zOffset +*/ 200);
 			
 			if (is.getCount() > 1) {
-				drawContext.getMatrices().push();
+				drawContext.pose().push();
 				String s = Integer.toString(is.getCount());
 
-				drawContext.getMatrices().translate(curX + 19 - mc.textRenderer.getWidth(s), curY + 9, 0);
-				drawContext.getMatrices().scale(0.85f, 0.85f, 1f);
+				drawContext.pose().translate(curX + 19 - mc.textRenderer.getWidth(s), curY + 9, 0);
+				drawContext.pose().scale(0.85f, 0.85f, 1f);
 
 				drawContext.drawTextWithShadow(mc.textRenderer, s, 0, 0, 0xffffff);
-				drawContext.getMatrices().pop();
+				drawContext.pose().pop();
 			}
 
 			if (is.isDamageable()) {
 				int mode = getSetting(9).asToggle().getChild(1).asMode().getMode();
 				if (mode == 0) {
-					drawContext.getMatrices().push();
-					drawContext.getMatrices().scale(0.75f, 0.75f, 1f);
+					drawContext.pose().push();
+					drawContext.pose().scale(0.75f, 0.75f, 1f);
 
 					String dur = Integer.toString(is.getMaxDamage() - is.getDamage());
 					drawContext.drawTextWithShadow(mc.textRenderer, dur, (int) ((curX + 7 - mc.textRenderer.getWidth(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
 
-					drawContext.getMatrices().pop();
+					drawContext.pose().pop();
 				} else if (mode == 1) {
 					int barLength = Math.round(13.0F - is.getDamage() * 13.0F / is.getMaxDamage());
 					drawContext.fill(curX + 2, curY + 13, curX + 15, curY + 15, 0xff000000);
@@ -441,7 +441,7 @@ public class UI extends Module {
 				}
 			}
 
-			drawContext.getMatrices().pop();
+			drawContext.pose().pop();
 		}
 	}
 
@@ -451,12 +451,12 @@ public class UI extends Module {
 		return new int[] { 155, 53 };
 	}
 
-	public void drawInventory(GuiGraphics drawContext, int x, int y) {
+	public void drawInventory(GuiGraphicsExtractor drawContext, int x, int y) {
 		if (getSetting(11).asToggle().getState()) {
 			drawContext.fill(x + 155, y, x, y + 53,
 					(getSetting(11).asToggle().getChild(0).asSlider().getValueInt() << 24) | 0x212120);
 
-			drawContext.getMatrices().push();
+			drawContext.pose().push();
 			for (int i = 0; i < 27; i++) {
 				ItemStack itemStack = mc.player.getInventory().getStack(i + 9);
 				int offsetX = x + 1 + (i % 9) * 17;
@@ -467,7 +467,7 @@ public class UI extends Module {
 
 			//mc.getItemRenderer().zOffset = 0.0F;
 			RenderSystem.enableDepthTest();
-			drawContext.getMatrices().pop();
+			drawContext.pose().pop();
 		}
 	}
 

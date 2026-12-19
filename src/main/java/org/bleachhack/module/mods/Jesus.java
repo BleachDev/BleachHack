@@ -17,8 +17,8 @@ import org.bleachhack.setting.module.SettingMode;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class Jesus extends Module {
@@ -58,7 +58,7 @@ public class Jesus extends Module {
 		}
 	}
 	
-	private boolean isSubmerged(Vec3d pos) {
+	private boolean isSubmerged(Vec3 pos) {
 		BlockPos bp = BlockPos.ofFloored(pos);
 		FluidState state = mc.world.getFluidState(bp);
 

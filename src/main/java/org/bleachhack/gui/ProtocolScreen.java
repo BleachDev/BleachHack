@@ -11,7 +11,7 @@ package org.bleachhack.gui;
 import net.minecraft.MinecraftVersion;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -78,7 +78,7 @@ public class ProtocolScreen extends Screen {
 				button -> brandField.setText("forge")).position(width / 2 + 79, height / 2 + 14).size(20, 20).build());
 	}
 
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		renderBackground(drawContext, mouseX, mouseY, delta);
 		drawContext.drawTextWithShadow(textRenderer, "NOTE: This will not make the game compatible with other versions", width / 5, 5, 0xaaaaaa);
 		drawContext.drawTextWithShadow(textRenderer, "It will only change what the client says it is to servers.", width / 5, 15, 0xaaaaaa);

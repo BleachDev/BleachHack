@@ -10,7 +10,7 @@ package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.biome.ColorResolver;
 import org.bleachhack.BleachHack;

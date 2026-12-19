@@ -29,9 +29,9 @@ import net.minecraft.world.item.RangedWeaponItem;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket.Action;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 
 public class BowBot extends Module {
 
@@ -85,7 +85,7 @@ public class BowBot extends Module {
 			velocity = Math.min(1f, (velocity * velocity + velocity * 2) / 3);
 
 			// set position to aim at
-			Vec3d newTargetVec = target.getPos().add(target.getVelocity());
+			Vec3 newTargetVec = target.getPos().add(target.getVelocity());
 			double d = mc.player.getEyePos().distanceTo(target.getBoundingBox().offset(target.getVelocity()).getCenter());
 			double x = newTargetVec.x + (newTargetVec.x - target.getX()) * d - mc.player.getX();
 			double y = newTargetVec.y + (newTargetVec.y - target.getY()) * d + target.getHeight() * 0.5 - mc.player.getY() - mc.player.getEyeHeight(mc.player.getPose());

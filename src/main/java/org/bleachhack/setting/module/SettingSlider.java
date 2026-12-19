@@ -11,7 +11,7 @@ package org.bleachhack.setting.module;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.gui.clickgui.window.ModuleWindow;
 import org.bleachhack.gui.window.Window;
 import org.bleachhack.setting.SettingDataHandlers;
@@ -46,7 +46,7 @@ public class SettingSlider extends ModuleSetting<Double> {
 		return getValue().longValue();
 	}
 
-	public void render(ModuleWindow window, GuiGraphics drawContext, int x, int y, int len) {
+	public void render(ModuleWindow window, GuiGraphicsExtractor drawContext, int x, int y, int len) {
 		boolean mo = window.mouseOver(x, y, x + len, y + 12);
 		if (mo) {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);

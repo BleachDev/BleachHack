@@ -11,7 +11,7 @@ package org.bleachhack.gui.window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.Int2IntMap.Entry;
 import it.unimi.dsi.fastutil.ints.*;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.*;
 import net.minecraft.network.chat.Component;
@@ -117,7 +117,7 @@ public abstract class WindowScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		super.render(drawContext, mouseX, mouseY, delta);
 		
 		for (WindowWidget w : globalWidgets) {
@@ -147,7 +147,7 @@ public abstract class WindowScreen extends Screen {
 		if (autoClose && close) this.close();
 	}
 
-	public void onRenderWindow(GuiGraphics drawContext, int window, int mouseX, int mouseY) {
+	public void onRenderWindow(GuiGraphicsExtractor drawContext, int window, int mouseX, int mouseY) {
 		if (!windows.get(window).closed) {
 			windows.get(window).render(drawContext, mouseX, mouseY);
 		}
@@ -239,7 +239,7 @@ public abstract class WindowScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackgroundTexture(GuiGraphics drawContext) {
+	public void renderBackgroundTexture(GuiGraphicsExtractor drawContext) {
 		int colorOffset = (int) ((System.currentTimeMillis() / 75) % 100);
 		if (colorOffset > 50)
 			colorOffset = 50 - (colorOffset - 50);
@@ -253,7 +253,7 @@ public abstract class WindowScreen extends Screen {
 
 		Tesselator tessellator = Tesselator.getInstance();
 		BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
-		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 		bufferBuilder.vertex(width, 0, 0).color(30, 20, 80, 255).next();
 		bufferBuilder.vertex(0, 0, 0).color(30 + colorOffset / 3, 20, 80, 255).next();
 		bufferBuilder.vertex(0, height + 16, 0).color(90, 54, 159, 255).next();

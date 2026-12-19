@@ -8,7 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.event.events.EventOpenScreen;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -81,7 +81,7 @@ public class AutoReconnect extends Module {
 			}).position(width / 2 - 100, buttonH + 44).size(200, 20).build());
 		}
 
-		public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
+		public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 			super.render(drawContext, mouseX, mouseY, delta);
 
 			int startTime = (int) (getSetting(0).asToggle().getChild(0).asSlider().getValue() * 1000);

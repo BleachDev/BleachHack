@@ -10,7 +10,7 @@ package org.bleachhack.event.events;
 
 import net.minecraft.client.renderer.VertexConsumer;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 import org.bleachhack.event.Event;
 
 public class EventRenderFluid extends Event {

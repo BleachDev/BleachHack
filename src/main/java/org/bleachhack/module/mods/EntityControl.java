@@ -26,8 +26,8 @@ import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 public class EntityControl extends Module {
 
@@ -67,7 +67,7 @@ public class EntityControl extends Module {
 		}
 
 		if (getSetting(5).asToggle().getState() && forward == 0 && strafe == 0) {
-			e.setVelocity(new Vec3d(0, e.getVelocity().y, 0));
+			e.setVelocity(new Vec3(0, e.getVelocity().y, 0));
 		}
 
 		if (getSetting(0).asToggle().getState()) {
@@ -108,7 +108,7 @@ public class EntityControl extends Module {
 		}
 
 		if (getSetting(4).asToggle().getState()) {
-			Vec3d vel = e.getVelocity().multiply(2);
+			Vec3 vel = e.getVelocity().multiply(2);
 			if (WorldUtils.doesBoxCollide(e.getBoundingBox().offset(vel.x, 0, vel.z))) {
 				for (int i = 2; i < 10; i++) {
 					if (!WorldUtils.doesBoxCollide(e.getBoundingBox().offset(vel.x / i, 0, vel.z / i))) {

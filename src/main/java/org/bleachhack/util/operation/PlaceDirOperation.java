@@ -9,10 +9,10 @@
 package org.bleachhack.util.operation;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction.Axis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.ArrayUtils;
 import org.bleachhack.util.InventoryUtils;
 import org.bleachhack.util.world.WorldUtils;
@@ -45,7 +45,7 @@ public class PlaceDirOperation extends PlaceOperation {
 			faced = false;
 			return slot != -1 && WorldUtils.placeBlock(pos, slot, 0, false, false, true);
 		} else {
-			Vec3d lookPos = mc.player.getEyePos().add(dir.getOffsetX(), dir.getOffsetY(), dir.getOffsetZ());
+			Vec3 lookPos = mc.player.getEyePos().add(dir.getOffsetX(), dir.getOffsetY(), dir.getOffsetZ());
 			WorldUtils.facePosPacket(lookPos.getX(), lookPos.getY(), lookPos.getZ());
 
 			faced = true;

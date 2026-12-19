@@ -79,8 +79,8 @@ public class CommandSuggestor {
 			}
 
 			if (!suggestions.isEmpty()) {
-				event.getContext().getMatrices().push();
-				event.getContext().getMatrices().translate(0, 0, 200);
+				event.getContext().pose().push();
+				event.getContext().pose().translate(0, 0, 200);
 
 				int length = suggestions.stream()
 						.map(s -> Minecraft.getInstance().textRenderer.getWidth(s))
@@ -99,7 +99,7 @@ public class CommandSuggestor {
 					startY += 12;
 				}
 
-				event.getContext().getMatrices().pop();
+				event.getContext().pose().pop();
 			}
 		}
 	}

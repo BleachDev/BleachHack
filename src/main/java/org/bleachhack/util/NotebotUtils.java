@@ -10,7 +10,7 @@ package org.bleachhack.util;
 
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
-import net.minecraft.block.enums.Instrument;
+import net.minecraft.world.level.block.enums.Instrument;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +18,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundCategory;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Util;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.RandomSource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.bleachhack.module.mods.Notebot.Note;
@@ -105,7 +105,7 @@ public class NotebotUtils {
 
 	private static void play(SoundEvent sound, float pitch) {
 		Minecraft mc = Minecraft.getInstance();
-		Vec3d vec = mc.player == null ? Vec3d.ZERO : mc.player.getPos();
+		Vec3 vec = mc.player == null ? Vec3.ZERO : mc.player.getPos();
 		mc.getSoundManager().play(new SimpleSoundInstance(sound, SoundCategory.RECORDS, 3.0F, pitch, Random.create(0L), vec.x, vec.y, vec.z));
 	}
 

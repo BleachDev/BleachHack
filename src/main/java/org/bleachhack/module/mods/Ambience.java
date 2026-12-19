@@ -24,7 +24,7 @@ import net.minecraft.client.renderer.DimensionEffects;
 import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.World;
 
 public class Ambience extends Module {
@@ -136,7 +136,7 @@ public class Ambience extends Module {
 	public void onSkyColor(EventSkyRender.Color event) {
 		if (getCurrentDimSetting().getState() && getCurrentDimSetting().getChild(0).asToggle().getState()) {
 			int[] color = getCurrentDimSetting().getChild(0).asToggle().getChild(1).asColor().getRGBArray();
-			event.setColor(new Vec3d(color[0] / 255d, color[1] / 255d, color[2] / 255d));
+			event.setColor(new Vec3(color[0] / 255d, color[1] / 255d, color[2] / 255d));
 		}
 	}
 
@@ -146,7 +146,7 @@ public class Ambience extends Module {
 				&& getCurrentDimSetting().getChild(0).asToggle().getChild(0).asToggle().getState()) {
 			event.setSky(new DimensionEffects(event.getSky().getCloudsHeight(), false, DimensionEffects.SkyType.END, true, false) {
 
-				public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
+				public Vec3 adjustFogColor(Vec3 color, float sunHeight) {
 					return color.multiply(0.15000000596046448D);
 				}
 

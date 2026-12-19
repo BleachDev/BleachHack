@@ -8,13 +8,13 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.block.NoteBlock;
-import net.minecraft.block.enums.Instrument;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.enums.Instrument;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 
 import org.bleachhack.command.Command;
 import org.bleachhack.event.events.EventTick;
@@ -149,7 +149,7 @@ public class Notebot extends Module {
 						}
 
 						mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
-								new BlockHitResult(Vec3d.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
+								new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
 					} else if (tuneMode >= 3) {
 						if (tuneDelay < (tuneMode == 3 ? 3 : 5)) {
 							tuneDelay++;
@@ -160,7 +160,7 @@ public class Notebot extends Module {
 						int reqTunes = Math.min(tuneMode == 3 ? 5 : 25, neededNote - note);
 						for (int i = 0; i < reqTunes; i++)
 							mc.interactionManager.interactBlock(mc.player,
-									Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
+									Hand.MAIN_HAND, new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
 
 						tuneDelay = 0;
 					}

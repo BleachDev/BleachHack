@@ -38,7 +38,7 @@ import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class Killaura extends Module {
 
@@ -118,7 +118,7 @@ public class Killaura extends Module {
 
 		if (getSetting(0).asMode().getMode() == 0) {
 			comparator = Comparator.comparing(e -> {
-				Vec3d center = e.getBoundingBox().getCenter();
+				Vec3 center = e.getBoundingBox().getCenter();
 
 				double diffX = center.x - mc.player.getX();
 				double diffY = center.y - mc.player.getEyeY();

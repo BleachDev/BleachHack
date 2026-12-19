@@ -8,7 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.event.events.EventOpenScreen;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventRenderInGameHud;
@@ -25,7 +25,7 @@ import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 public class DeathExplorer extends Module {
 
 	private boolean dead;
-	GuiGraphics drawContext = new GuiGraphics(mc, mc.getBufferBuilders().getEffectVertexConsumers());
+	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.getBufferBuilders().getEffectVertexConsumers());
 
 	public DeathExplorer() {
 		super("DeathExplorer", KEY_UNBOUND, ModuleCategory.PLAYER, "Allows you to explore the world after you've died.",

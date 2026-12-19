@@ -2,8 +2,8 @@ package org.bleachhack.util.render;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Frustum;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.mixin.AccessorFrustum;
 import org.bleachhack.mixin.AccessorWorldRenderer;
 
@@ -13,11 +13,11 @@ public class FrustumUtils {
 		return ((AccessorWorldRenderer) Minecraft.getInstance().worldRenderer).getFrustum();
 	}
 
-	public static boolean isBoxVisible(Box box) {
+	public static boolean isBoxVisible(AABB box) {
 		return getFrustum().isVisible(box);
 	}
 
-	public static boolean isPointVisible(Vec3d vec) {
+	public static boolean isPointVisible(Vec3 vec) {
 		return isPointVisible(vec.x, vec.y, vec.z);
 	}
 
