@@ -85,7 +85,7 @@ public class DamageUtils {
 		if (damage <= 0f) {
 			damage = 0f;
 		} else {
-			int protAmount = EnchantmentHelper.getProtectionAmount(target.getArmorItems(), mc.world.getDamageSources().playerAttack(attacker));
+			int protAmount = EnchantmentHelper.getProtectionAmount(target.getArmorItems(), mc.level.getDamageSources().playerAttack(attacker));
 			if (protAmount > 0) {
 				damage = DamageUtil.getInflictedDamage(damage, protAmount);
 			}
@@ -95,11 +95,11 @@ public class DamageUtils {
 	}
 
 	public static float getExplosionDamage(Vec3 explosionPos, float power, LivingEntity target) {
-		if (mc.world.getDifficulty() == Difficulty.PEACEFUL)
+		if (mc.level.getDifficulty() == Difficulty.PEACEFUL)
 			return 0f;
 
 		double maxDist = power * 2;
-		if (!mc.world.getOtherEntities(null, new AABB(
+		if (!mc.level.getOtherEntities(null, new AABB(
 				Mth.floor(explosionPos.x - maxDist - 1.0),
 				Mth.floor(explosionPos.y - maxDist - 1.0),
 				Mth.floor(explosionPos.z - maxDist - 1.0),
@@ -123,9 +123,9 @@ public class DamageUtils {
 					float toDamage = (float) Math.floor((finalExposure * finalExposure + finalExposure) / 2.0 * 7.0 * maxDist + 1.0);
 
 					if (target instanceof Player) {
-						if (mc.world.getDifficulty() == Difficulty.EASY) {
+						if (mc.level.getDifficulty() == Difficulty.EASY) {
 							toDamage = Math.min(toDamage / 2f + 1f, toDamage);
-						} else if (mc.world.getDifficulty() == Difficulty.HARD) {
+						} else if (mc.level.getDifficulty() == Difficulty.HARD) {
 							toDamage = toDamage * 3f / 2f;
 						}
 					}
@@ -144,7 +144,7 @@ public class DamageUtils {
 					if (toDamage <= 0f) {
 						toDamage = 0f;
 					} else {
-						int protAmount = EnchantmentHelper.getProtectionAmount(target.getArmorItems(), mc.world.getDamageSources().explosion(null, null));
+						int protAmount = EnchantmentHelper.getProtectionAmount(target.getArmorItems(), mc.level.getDamageSources().explosion(null, null));
 						if (protAmount > 0) {
 							toDamage = DamageUtil.getInflictedDamage(toDamage, protAmount);
 						}

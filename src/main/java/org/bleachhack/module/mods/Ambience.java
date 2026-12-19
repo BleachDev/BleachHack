@@ -67,7 +67,7 @@ public class Ambience extends Module {
 	@Override
 	public void onDisable(boolean inWorld) {
 		if (inWorld)
-			weatherManager.applyWeather(mc.world);
+			weatherManager.applyWeather(mc.level);
 
 		weatherManager.reset();
 
@@ -78,24 +78,24 @@ public class Ambience extends Module {
 	public void onTick(EventTick event) {
 		if (getSetting(0).asToggle().getState()) {
 			if (!weatherManager.isActive()) {
-				weatherManager.setRain(mc.world.getRainGradient(mc.getTickDelta()));
-				weatherManager.setThunder(mc.world.getThunderGradient(mc.getTickDelta()));
+				weatherManager.setRain(mc.level.getRainGradient(mc.getTickDelta()));
+				weatherManager.setThunder(mc.level.getThunderGradient(mc.getTickDelta()));
 			}
 
 			if (getSetting(0).asToggle().getChild(0).asMode().getMode() == 0) {
-				mc.world.getLevelProperties().setRaining(false);
-				mc.world.setRainGradient(0f);
+				mc.level.getLevelProperties().setRaining(false);
+				mc.level.setRainGradient(0f);
 			} else {
-				mc.world.getLevelProperties().setRaining(true);
-				mc.world.setRainGradient(getSetting(0).asToggle().getChild(1).asSlider().getValueFloat());
+				mc.level.getLevelProperties().setRaining(true);
+				mc.level.setRainGradient(getSetting(0).asToggle().getChild(1).asSlider().getValueFloat());
 			}
 		} else if (weatherManager.isActive()) {
-			weatherManager.applyWeather(mc.world);
+			weatherManager.applyWeather(mc.level);
 			weatherManager.reset();
 		}
 
 		if (getSetting(1).asToggle().getState()) {
-			mc.world.setTimeOfDay(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
+			mc.level.setTimeOfDay(getSetting(1).asToggle().getChild(0).asSlider().getValueLong());
 		}
 	}
 
@@ -162,7 +162,7 @@ public class Ambience extends Module {
 	}
 
 	private SettingToggle getCurrentDimSetting() {
-		return getSetting(mc.world.getRegistryKey() == World.END ? 4 : mc.world.getRegistryKey() == World.NETHER ? 3 : 2).asToggle();
+		return getSetting(mc.level.getRegistryKey() == World.END ? 4 : mc.level.getRegistryKey() == World.NETHER ? 3 : 2).asToggle();
 	}
 
 	private static class WeatherManager {

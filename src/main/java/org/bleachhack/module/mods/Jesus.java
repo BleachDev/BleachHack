@@ -50,7 +50,7 @@ public class Jesus extends Module {
 	@BleachSubscribe
 	public void onBlockShape(EventBlockShape event) {
 		if (getSetting(0).asMode().getMode() == 1
-				&& !mc.world.getFluidState(event.getPos()).isEmpty()
+				&& !mc.level.getFluidState(event.getPos()).isEmpty()
 				&& !mc.player.isSneaking()
 				&& !mc.player.isTouchingWater()
 				&& mc.player.getY() >= event.getPos().getY() + 0.9) {
@@ -60,7 +60,7 @@ public class Jesus extends Module {
 	
 	private boolean isSubmerged(Vec3 pos) {
 		BlockPos bp = BlockPos.ofFloored(pos);
-		FluidState state = mc.world.getFluidState(bp);
+		FluidState state = mc.level.getFluidState(bp);
 
 		return !state.isEmpty() && pos.y - bp.getY() <= state.getHeight();
 	}

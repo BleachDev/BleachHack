@@ -102,7 +102,7 @@ public class StorageESP extends Module {
 									0xF000F0, OverlayTexture.DEFAULT_UV);
 						} else {
 							BlockState state = be.getCachedState();
-							mc.getBlockRenderManager().getModelRenderer().renderFlat(mc.world,
+							mc.getBlockRenderManager().getModelRenderer().renderFlat(mc.level,
 									mc.getBlockRenderManager().getModel(state), state, be.getPos(), matrices,
 									colorVertexer.createSingleProvider(mc.getBufferBuilders().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockLayer(state)),
 									false, Random.create(0L), 0L, OverlayTexture.DEFAULT_UV);
@@ -120,7 +120,7 @@ public class StorageESP extends Module {
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 
-			for (Entity e: mc.world.getEntities()) {
+			for (Entity e: mc.level.getEntities()) {
 				int[] color = getColorForEntity(e);
 				AABB box = e.getBoundingBox();
 
@@ -144,7 +144,7 @@ public class StorageESP extends Module {
 					continue;
 
 				int[] color = getColorForBlock(be);
-				AABB box = be.getCachedState().getOutlineShape(mc.world, be.getPos()).getBoundingBox().offset(be.getPos());
+				AABB box = be.getCachedState().getOutlineShape(mc.level, be.getPos()).getBoundingBox().offset(be.getPos());
 
 				Direction dir = getChestDirection(be);
 				if (dir != null) {

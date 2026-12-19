@@ -223,7 +223,7 @@ public class AutoSteal extends Module {
 		if (event.getPacket() instanceof ServerboundUseItemOnPacket) {
 			BlockPos pos = ((ServerboundUseItemOnPacket) event.getPacket()).getBlockHitResult().getBlockPos();
 
-			if (mc.world.getBlockState(pos).getBlock() instanceof ChestBlock) {
+			if (mc.level.getBlockState(pos).getBlock() instanceof ChestBlock) {
 				currentPos = pos;
 			}
 		}

@@ -207,20 +207,20 @@ public class Notebot extends Module {
 		if (!isNoteblock(pos))
 			return NoteBlockInstrument.HARP;
 
-		return mc.world.getBlockState(pos).get(NoteBlock.INSTRUMENT);
+		return mc.level.getBlockState(pos).get(NoteBlock.INSTRUMENT);
 	}
 
 	public int getNote(BlockPos pos) {
 		if (!isNoteblock(pos))
 			return -1;
 
-		return mc.world.getBlockState(pos).get(NoteBlock.NOTE);
+		return mc.level.getBlockState(pos).get(NoteBlock.NOTE);
 	}
 
 	public boolean isNoteblock(BlockPos pos) {
 		// Checks if this block is a noteblock and the noteblock can be played
-		return mc.world.getBlockState(pos).getBlock() instanceof NoteBlock
-				&& mc.world.getBlockState(pos.up()).isAir();
+		return mc.level.getBlockState(pos).getBlock() instanceof NoteBlock
+				&& mc.level.getBlockState(pos.up()).isAir();
 	}
 
 	public void playBlock(BlockPos pos) {

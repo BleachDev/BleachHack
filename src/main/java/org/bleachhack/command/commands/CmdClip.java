@@ -38,7 +38,7 @@ public class CmdClip extends Command {
 				box = box.union(mc.player.getVehicle().getBoundingBox());
 			}
 
-			for (int y = Mth.floor(box.minY) + moveStep; !mc.world.isOutOfHeightLimit(y - 1); y += moveStep) {
+			for (int y = Mth.floor(box.minY) + moveStep; !mc.level.isOutOfHeightLimit(y - 1); y += moveStep) {
 				if (WorldUtils.doesBoxCollide(new AABB(box.minX, y - 1, box.minZ, box.maxX, y - 0.01, box.maxZ))
 						&& !WorldUtils.doesBoxCollide(box.offset(0, -box.minY + y, 0))) {
 					move(0, y - box.minY, 0);

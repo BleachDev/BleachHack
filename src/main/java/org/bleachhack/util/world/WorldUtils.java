@@ -78,7 +78,7 @@ public class WorldUtils {
 
 		for (int x = -viewDist; x <= viewDist; x++) {
 			for (int z = -viewDist; z <= viewDist; z++) {
-				LevelChunk chunk = mc.world.getChunkManager().getWorldChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
+				LevelChunk chunk = mc.level.getChunkManager().getWorldChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
 
 				if (chunk != null) {
 					chunks.add(chunk);
@@ -101,7 +101,7 @@ public class WorldUtils {
 		for (int x = (int) Math.floor(box.minX); x < Math.ceil(box.maxX); x++) {
 			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
 				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
-					if (mc.world.getBlockState(new BlockPos(x, y, z)).getBlock() == block) {
+					if (mc.level.getBlockState(new BlockPos(x, y, z)).getBlock() == block) {
 						return true;
 					}
 				}
@@ -116,7 +116,7 @@ public class WorldUtils {
 			for (int y = (int) Math.floor(box.minY); y < Math.ceil(box.maxY); y++) {
 				for (int z = (int) Math.floor(box.minZ); z < Math.ceil(box.maxZ); z++) {
 					int fx = x, fy = y, fz = z;
-					if (mc.world.getBlockState(new BlockPos(x, y, z)).getCollisionShape(mc.world, new BlockPos(x, y, z)).getBoundingBoxes().stream()
+					if (mc.level.getBlockState(new BlockPos(x, y, z)).getCollisionShape(mc.level, new BlockPos(x, y, z)).getBoundingBoxes().stream()
 							.anyMatch(b -> b.offset(fx, fy, fz).intersects(box))) {
 						return true;
 					}
@@ -132,14 +132,14 @@ public class WorldUtils {
 	}
 
 	public static boolean placeBlock(BlockPos pos, int slot, int rotateMode, boolean forceLegit, boolean airPlace, boolean swingHand) {
-		if (!mc.world.isInBuildLimit(pos) || !isBlockEmpty(pos))
+		if (!mc.level.isInBuildLimit(pos) || !isBlockEmpty(pos))
 			return false;
 
 		for (Direction d : Direction.values()) {
-			if (!mc.world.isInBuildLimit(pos.offset(d)))
+			if (!mc.level.isInBuildLimit(pos.offset(d)))
 				continue;
 
-			Block neighborBlock = mc.world.getBlockState(pos.offset(d)).getBlock();
+			Block neighborBlock = mc.level.getBlockState(pos.offset(d)).getBlock();
 
 			if (!airPlace && neighborBlock.getDefaultState().isReplaceable())
 				continue;
@@ -217,7 +217,7 @@ public class WorldUtils {
 					continue;
 
 				if (raycast) {
-					if (mc.world.raycast(new ClipContext(eyePos, lookPos,
+					if (mc.level.raycast(new ClipContext(eyePos, lookPos,
 							ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS) {
 						return lookPos;
 					}
@@ -231,12 +231,12 @@ public class WorldUtils {
 	}
 
 	public static boolean isBlockEmpty(BlockPos pos) {
-		if (!mc.world.getBlockState(pos).isReplaceable()) {
+		if (!mc.level.getBlockState(pos).isReplaceable()) {
 			return false;
 		}
 
 		AABB box = new AABB(pos);
-		for (Entity e : mc.world.getEntities()) {
+		for (Entity e : mc.level.getEntities()) {
 			if (e instanceof LivingEntity && box.intersects(e.getBoundingBox())) {
 				return false;
 			}
@@ -288,10 +288,10 @@ public class WorldUtils {
 	}
 
 	public static int getTopBlockIgnoreLeaves(int x, int z) {
-		int top = mc.world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+		int top = mc.level.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
 
-		while (top > mc.world.getBottomY()) {
-			BlockState state = mc.world.getBlockState(new BlockPos(x, top, z));
+		while (top > mc.level.getBottomY()) {
+			BlockState state = mc.level.getBlockState(new BlockPos(x, top, z));
 
 			if (!(state.isAir() || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof PlantBlock)) {
 				break;

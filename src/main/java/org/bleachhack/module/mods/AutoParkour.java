@@ -64,7 +64,7 @@ public class AutoParkour extends Module {
 			smartPos = null;
 
 			AABB box = mc.player.getBoundingBox().offset(0, -0.51, 0);
-			Iterable<VoxelShape> blockCollisions = mc.world.getBlockCollisions(mc.player, box);
+			Iterable<VoxelShape> blockCollisions = mc.level.getBlockCollisions(mc.player, box);
 
 			if (!blockCollisions.iterator().hasNext()) {
 				if (getSetting(0).asToggle().getState() && !mc.player.isSprinting()) {
@@ -77,9 +77,9 @@ public class AutoParkour extends Module {
 
 					BlockPos nearestPos = BlockPos.streamOutwards(mc.player.getBlockPos().down(), 4, 1, 4)
 							.map(BlockPos::toImmutable)
-							.filter(pos -> (mc.world.isTopSolid(pos, mc.player) && !mc.world.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
-									|| mc.world.getBlockState(pos).getBlock() instanceof LadderBlock
-									|| mc.world.getBlockState(pos.up()).getBlock() instanceof LadderBlock)
+							.filter(pos -> (mc.level.isTopSolid(pos, mc.player) && !mc.level.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
+									|| mc.level.getBlockState(pos).getBlock() instanceof LadderBlock
+									|| mc.level.getBlockState(pos.up()).getBlock() instanceof LadderBlock)
 							.filter(pos -> mc.player.getPos().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) >= 1)
 							.filter(pos -> mc.player.getPos().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) <= 4.5 /* ? */)
 							.sorted(Comparator.comparing(pos -> pos.getSquaredDistance(lookVec)))

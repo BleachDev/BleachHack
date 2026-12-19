@@ -34,7 +34,7 @@ public class CmdInvPeek extends Command {
 			throw new CmdSyntaxException();
 		}
 
-		for (AbstractClientPlayer e: mc.world.getPlayers()) {
+		for (AbstractClientPlayer e: mc.level.getPlayers()) {
 			if (e.getDisplayName().getString().equalsIgnoreCase(args[0])) {
 				BleachQueue.add(() -> {
 					BleachLogger.info("Opened inventory for " + e.getDisplayName().getString());

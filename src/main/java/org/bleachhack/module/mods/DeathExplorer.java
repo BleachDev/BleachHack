@@ -36,7 +36,7 @@ public class DeathExplorer extends Module {
 	public void onDisable(boolean inWorld) {
 		if (dead && inWorld) {
 			mc.player.setHealth(0f);
-			mc.setScreen(new DeathScreen(null, mc.world.getLevelProperties().isHardcore()));
+			mc.setScreen(new DeathScreen(null, mc.level.getLevelProperties().isHardcore()));
 		}
 
 		dead = false;

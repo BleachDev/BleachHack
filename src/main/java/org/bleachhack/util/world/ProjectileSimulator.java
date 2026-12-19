@@ -53,24 +53,24 @@ public class ProjectileSimulator {
 					: hand.getItem() == Items.CROSSBOW ? 0f : BowItem.getPullProgress(thrower.getItemUseTime());
 
 			if (charged > 0f) {
-				Entity e = new Arrow(EntityType.ARROW, mc.world);
+				Entity e = new Arrow(EntityType.ARROW, mc.level);
 				initProjectile(e, thrower, 0f, charged * 3);
 				return e;
 			}
 		} else if (hand.getItem() instanceof SnowballItem || hand.getItem() instanceof EggItem || hand.getItem() instanceof EnderPearlItem) {
-			Entity e = new Snowball(mc.world, mc.player);
+			Entity e = new Snowball(mc.level, mc.player);
 			initProjectile(e, thrower, 0f, 1.5f);
 			return e;
 		} else if (hand.getItem() instanceof ExperienceBottleItem) {
-			Entity e = new ThrownExperienceBottle(mc.world, mc.player);
+			Entity e = new ThrownExperienceBottle(mc.level, mc.player);
 			initProjectile(e, thrower, -20f, 0.7f);
 			return e;
 		} else if (hand.getItem() instanceof ThrowablePotionItem) {
-			Entity e = new AbstractThrownPotion(mc.world, mc.player);
+			Entity e = new AbstractThrownPotion(mc.level, mc.player);
 			initProjectile(e, thrower, -20f, 0.5f);
 			return e;
 		} else if (hand.getItem() instanceof TridentItem) {
-			Entity e = new ThrownTrident(mc.world, mc.player, hand);
+			Entity e = new ThrownTrident(mc.level, mc.player, hand);
 			initProjectile(e, thrower, 0f, 2.5f);
 			return e;
 		}
@@ -114,14 +114,14 @@ public class ProjectileSimulator {
 			Vec3 newVec = spoofE.getPos().add(vel);
 			// EntityHitResult entityHit = ProjectileUtil.raycast(mc.player, e.getPos(),
 			// newVec, e.getBoundingBox(), null, 1f);
-			List<LivingEntity> entities = mc.world.getEntitiesByClass(LivingEntity.class, spoofE.getBoundingBox().expand(0.15),
+			List<LivingEntity> entities = mc.level.getEntitiesByClass(LivingEntity.class, spoofE.getBoundingBox().expand(0.15),
 					EntitySelector.VALID_LIVING_ENTITY.and(en -> en != mc.player && en != e));
 
 			if (!entities.isEmpty()) {
 				return Triple.of(vecs, entities.get(0), null);
 			}
 
-			BlockHitResult blockHit = mc.world.raycast(
+			BlockHitResult blockHit = mc.level.raycast(
 					new ClipContext(spoofE.getPos(), newVec, ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, e));
 			if (blockHit.getType() != HitResult.Type.MISS) {
 				vecs.add(blockHit.getPos());

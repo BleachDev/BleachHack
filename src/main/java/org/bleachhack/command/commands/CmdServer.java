@@ -150,11 +150,11 @@ public class CmdServer extends Command {
 	}
 
 	public String getDay(boolean singleplayer) {
-		return "Day " + (mc.world.getTimeOfDay() / 24000L);
+		return "Day " + (mc.level.getTimeOfDay() / 24000L);
 	}
 
 	public String getDifficulty(boolean singleplayer) {
-		return StringUtils.capitalize(mc.world.getDifficulty().getName()) + " (Local: " + mc.world.getLocalDifficulty(mc.player.getBlockPos()).getLocalDifficulty() + ")";
+		return StringUtils.capitalize(mc.level.getDifficulty().getName()) + " (Local: " + mc.level.getLocalDifficulty(mc.player.getBlockPos()).getLocalDifficulty() + ")";
 	}
 
 	public String getIP(boolean singleplayer) {

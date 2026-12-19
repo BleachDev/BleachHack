@@ -158,7 +158,7 @@ public class Nametags extends Module {
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		for (Entity entity: mc.world.getEntities()) {
+		for (Entity entity: mc.level.getEntities()) {
 			if (entity == mc.player || entity.hasPassenger(mc.player) || mc.player.hasPassenger(entity)) {
 				continue;
 			}

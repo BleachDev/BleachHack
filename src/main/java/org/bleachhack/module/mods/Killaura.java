@@ -111,7 +111,7 @@ public class Killaura extends Module {
 
 			targets = Stream.of(entity.get());
 		} else {
-			targets = Streams.stream(mc.world.getEntities());
+			targets = Streams.stream(mc.level.getEntities());
 		}
 
 		Comparator<Entity> comparator;

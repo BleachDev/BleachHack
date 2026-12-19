@@ -93,7 +93,7 @@ public class CrystalAura extends Module {
 			return;
 		}
 
-		List<LivingEntity> targets = Streams.stream(mc.world.getEntities())
+		List<LivingEntity> targets = Streams.stream(mc.level.getEntities())
 				.filter(e -> EntityUtils.isAttackable(e, true))
 				.filter(e -> (getSetting(0).asToggle().getState() && EntityUtils.isPlayer(e))
 						|| (getSetting(1).asToggle().getState() && EntityUtils.isMob(e))
@@ -107,7 +107,7 @@ public class CrystalAura extends Module {
 
 		// Explode
 		SettingToggle explodeToggle = getSetting(3).asToggle();
-		List<EndCrystal> nearestCrystals = Streams.stream(mc.world.getEntities())
+		List<EndCrystal> nearestCrystals = Streams.stream(mc.level.getEntities())
 				.filter(e -> e instanceof EndCrystal)
 				.map(e -> (EndCrystal) e)
 				.sorted(Comparator.comparing(mc.player::distanceTo))
@@ -118,7 +118,7 @@ public class CrystalAura extends Module {
 			boolean end = false;
 			for (EndCrystal c : nearestCrystals) {
 				if (mc.player.distanceTo(c) > getSetting(7).asSlider().getValue()
-						|| mc.world.getOtherEntities(null, new AABB(c.getPos(), c.getPos()).expand(7), targets::contains).isEmpty())
+						|| mc.level.getOtherEntities(null, new AABB(c.getPos(), c.getPos()).expand(7), targets::contains).isEmpty())
 					continue;
 
 				float damage = DamageUtils.getExplosionDamage(c.getPos(), 6f, mc.player);
@@ -301,16 +301,16 @@ public class CrystalAura extends Module {
 	}
 
 	private boolean canPlace(BlockPos basePos) {
-		BlockState baseState = mc.world.getBlockState(basePos);
+		BlockState baseState = mc.level.getBlockState(basePos);
 
 		if (baseState.getBlock() != Blocks.BEDROCK && baseState.getBlock() != Blocks.OBSIDIAN)
 			return false;
 
 		boolean oldPlace = getSetting(4).asToggle().getChild(1).asToggle().getState();
 		BlockPos placePos = basePos.up();
-		if (!mc.world.isAir(placePos) || (oldPlace && !mc.world.isAir(placePos.up())))
+		if (!mc.level.isAir(placePos) || (oldPlace && !mc.level.isAir(placePos.up())))
 			return false;
 
-		return mc.world.getOtherEntities(null, new AABB(placePos.toCenterPos(), placePos.up(oldPlace ? 2 : 1).toCenterPos())).isEmpty();
+		return mc.level.getOtherEntities(null, new AABB(placePos.toCenterPos(), placePos.up(oldPlace ? 2 : 1).toCenterPos())).isEmpty();
 	}
 }

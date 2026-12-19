@@ -102,7 +102,7 @@ public class WorldRenderer {
 		DiffuseLighting.disableGuiDepthLighting();
 
 		mc.getItemRenderer().renderItem(item, ItemDisplayContext.GUI, 0xF000F0,
-				OverlayTexture.DEFAULT_UV, matrices, mc.getBufferBuilders().getEntityVertexConsumers(), mc.world, 0);
+				OverlayTexture.DEFAULT_UV, matrices, mc.getBufferBuilders().getEntityVertexConsumers(), mc.level, 0);
 
 		mc.getBufferBuilders().getEntityVertexConsumers().draw();
 

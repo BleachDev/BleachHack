@@ -95,7 +95,7 @@ public class Nuker extends Module {
 							? Mth.absMax(Mth.absMax(mc.player.getX() - (pos.getX() + 0.5), mc.player.getEyeY() - (pos.getY() + 0.5)), mc.player.getZ() - (pos.getZ() + 0.5))
 									: mc.player.getPos().distanceTo(Vec3.ofCenter(pos));
 
-					BlockState state = mc.world.getBlockState(pos);
+					BlockState state = mc.level.getBlockState(pos);
 					if (distTo - 0.5 > getSetting(4).asSlider().getValue() || state.isAir() || state.getBlock() instanceof LiquidBlock)
 						continue;
 
@@ -126,7 +126,7 @@ public class Nuker extends Module {
 
 		int broken = 0;
 		for (ImmutablePair<BlockPos, Pair<Vec3, Direction>> pos : blocks) {
-			float breakingDelta = mc.world.getBlockState(pos.getKey()).calcBlockBreakingDelta(mc.player, mc.world, pos.getKey());
+			float breakingDelta = mc.level.getBlockState(pos.getKey()).calcBlockBreakingDelta(mc.player, mc.level, pos.getKey());
 
 			// Unbreakable block
 			if (mc.interactionManager.getCurrentGameMode().isSurvivalLike() && breakingDelta == 0) {
@@ -165,7 +165,7 @@ public class Nuker extends Module {
 			float breakingProgress = mc.interactionManager.currentBreakingProgress;
 
 			for (BlockPos pos: renderBlocks) {
-				VoxelShape shape = mc.world.getBlockState(pos).getOutlineShape(mc.world, pos);
+				VoxelShape shape = mc.level.getBlockState(pos).getOutlineShape(mc.level, pos);
 
 				if (!shape.isEmpty()) {
 					if (getSetting(11).asToggle().getChild(0).asMode().getMode() == 0) {
@@ -223,7 +223,7 @@ public class Nuker extends Module {
 
 	private Pair<Vec3, Direction> getBlockAngle(BlockPos pos) {
 		for (Direction d: Direction.values()) {
-			if (!mc.world.getBlockState(pos.offset(d)).isFullCube(mc.world, pos.offset(d))) {
+			if (!mc.level.getBlockState(pos.offset(d)).isFullCube(mc.level, pos.offset(d))) {
 				Vec3 vec = WorldUtils.getLegitLookPos(pos, d, true, 5);
 
 				if (vec != null) {
@@ -241,7 +241,7 @@ public class Nuker extends Module {
 		Comparator<BlockPos> keepBlockUnderComparator = Comparator.comparing(BlockPos.ofFloored(mc.player.getPos().add(0, -0.8, 0))::equals);
 
 		Comparator<BlockPos> distComparator = Comparator.comparingDouble(b -> mc.player.getEyePos().distanceTo(Vec3.ofCenter(b)));
-		Comparator<BlockPos> hardnessComparator = Comparator.comparing(b -> mc.world.getBlockState(b).getHardness(mc.world, b));
+		Comparator<BlockPos> hardnessComparator = Comparator.comparing(b -> mc.level.getBlockState(b).getHardness(mc.level, b));
 
 		return switch (getSetting(5).asMode().getMode()) {
 			case 0 -> keepBlockUnderComparator.thenComparing(distComparator);

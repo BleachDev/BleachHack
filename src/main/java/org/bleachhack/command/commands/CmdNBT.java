@@ -105,7 +105,7 @@ public class CmdNBT extends Command {
 			HitResult target = mc.crosshairTarget;
 			if (target.getType() == HitResult.Type.BLOCK) {
 				BlockPos pos = ((BlockHitResult) target).getBlockPos();
-				BlockEntity be = mc.world.getBlockEntity(pos);
+				BlockEntity be = mc.level.getBlockEntity(pos);
 
 				if (be != null) {
 					return be.createNbt();

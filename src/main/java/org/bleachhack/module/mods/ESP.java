@@ -89,7 +89,7 @@ public class ESP extends Module {
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 
-			for (Entity e: mc.world.getEntities()) {
+			for (Entity e: mc.level.getEntities()) {
 				int[] color = getColor(e);
 
 				if (color != null) {

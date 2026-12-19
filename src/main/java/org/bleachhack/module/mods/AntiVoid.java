@@ -31,7 +31,7 @@ public class AntiVoid extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (mc.player.getY() < mc.world.getBottomY()) {
+		if (mc.player.getY() < mc.level.getBottomY()) {
 			switch (getSetting(0).asMode().getMode()) {
 				case 0:
 					mc.player.jump();
@@ -40,7 +40,7 @@ public class AntiVoid extends Module {
 					mc.player.setOnGround(true);
 					break;
 				case 2:
-					for (int i = mc.world.getBottomY() + 3; i < mc.world.getTopY() + 1; i++) {
+					for (int i = mc.level.getBottomY() + 3; i < mc.level.getTopY() + 1; i++) {
 						if (!WorldUtils.doesBoxCollide(mc.player.getBoundingBox().offset(0, -mc.player.getY() + i, 0))) {
 							mc.player.updatePosition(mc.player.getX(), i, mc.player.getZ());
 							break;
@@ -58,12 +58,12 @@ public class AntiVoid extends Module {
 			ServerboundMovePlayerPacket packet = (ServerboundMovePlayerPacket) event.getPacket();
 
 			if (getSetting(1).asToggle().getState()
-					&& mc.player.getY() >= mc.world.getBottomY() && packet.getY(mc.player.getY()) < mc.world.getBottomY()) {
+					&& mc.player.getY() >= mc.level.getBottomY() && packet.getY(mc.player.getY()) < mc.level.getBottomY()) {
 				event.setCancelled(true);
 				return;
 			}
 			
-			if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.world.getBottomY() && packet.getY(mc.player.getY()) < mc.player.getY()) {
+			if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getBottomY() && packet.getY(mc.player.getY()) < mc.player.getY()) {
 				packet.y = mc.player.getY();
 			}
 		}
@@ -71,12 +71,12 @@ public class AntiVoid extends Module {
 
 	@BleachSubscribe
 	public void onClientMove(EventClientMove event) {
-		if (getSetting(1).asToggle().getState() && mc.player.getY() >= mc.world.getBottomY() && mc.player.getY() - event.getVec().y < mc.world.getBottomY()) {
+		if (getSetting(1).asToggle().getState() && mc.player.getY() >= mc.level.getBottomY() && mc.player.getY() - event.getVec().y < mc.level.getBottomY()) {
 			event.setCancelled(true);
 			return;
 		}
 		
-		if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.world.getBottomY() && event.getVec().y < 0) {
+		if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getBottomY() && event.getVec().y < 0) {
 			event.setVec(new Vec3(event.getVec().x, 0, event.getVec().z));
 			mc.player.addVelocity(0, -mc.player.getVelocity().y, 0);
 		}

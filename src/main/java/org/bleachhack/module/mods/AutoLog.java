@@ -95,7 +95,7 @@ public class AutoLog extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState() && !hasTotem) {
-			for (Player player: mc.world.getPlayers()) {
+			for (Player player: mc.level.getPlayers()) {
 				if ((!getSetting(1).asToggle().getChild(0).asToggle().getState() && BleachHack.friendMang.has(player))
 						|| player == mc.player) {
 					continue;
@@ -110,7 +110,7 @@ public class AutoLog extends Module {
 		}
 
 		if (getSetting(2).asToggle().getState()) {
-			for (Entity e: mc.world.getEntities()) {
+			for (Entity e: mc.level.getEntities()) {
 				if (e instanceof EndCrystal && mc.player.distanceTo(e) <= getSetting(2).asToggle().getChild(0).asSlider().getValue()) {
 					return Component.literal("[AutoLog] End crystal appeared within range.");
 				}
@@ -122,7 +122,7 @@ public class AutoLog extends Module {
 					? getSetting(3).asToggle().getChild(0).asToggle().getChild(0).asSlider().getValue()
 							: Double.MAX_VALUE;
 
-			for (Player player: mc.world.getPlayers()) {
+			for (Player player: mc.level.getPlayers()) {
 				if (!EntityUtils.isOtherServerPlayer(player)
 						|| (!getSetting(3).asToggle().getChild(1).asToggle().getState() && BleachHack.friendMang.has(player))) {
 					continue;

@@ -75,7 +75,7 @@ public class Trajectories extends Module {
 		}
 
 		if (getSetting(4).asToggle().getState()) {
-			for (Entity e : mc.world.getEntities()) {
+			for (Entity e : mc.level.getEntities()) {
 				if (e instanceof ThrowableItemProjectile || e instanceof AbstractArrow) {
 					if (!getSetting(4).asToggle().getChild(0).asToggle().getState()
 							&& (e instanceof Snowball || e instanceof ThrownEgg || e instanceof ThrownEnderpearl)) {
@@ -86,7 +86,7 @@ public class Trajectories extends Module {
 						continue;
 					}
 
-					if (!Streams.stream(mc.world.getBlockCollisions(e, e.getBoundingBox())).allMatch(VoxelShape::isEmpty))
+					if (!Streams.stream(mc.level.getBlockCollisions(e, e.getBoundingBox())).allMatch(VoxelShape::isEmpty))
 						continue;
 
 					Triple<List<Vec3>, Entity, BlockPos> p = ProjectileSimulator.simulate(e);
@@ -98,7 +98,7 @@ public class Trajectories extends Module {
 		}
 
 		if (getSetting(5).asToggle().getState()) {
-			for (Player e : mc.world.getPlayers()) {
+			for (Player e : mc.level.getPlayers()) {
 				if (e == mc.player)
 					continue;
 
@@ -136,7 +136,7 @@ public class Trajectories extends Module {
 			}
 
 			VoxelShape hitbox = t.getMiddle() != null ? Shapes.cuboid(t.getMiddle().getBoundingBox())
-					: t.getRight() != null ? mc.world.getBlockState(t.getRight()).getCollisionShape(mc.world, t.getRight()).offset(t.getRight().getX(), t.getRight().getY(), t.getRight().getZ())
+					: t.getRight() != null ? mc.level.getBlockState(t.getRight()).getCollisionShape(mc.level, t.getRight()).offset(t.getRight().getX(), t.getRight().getY(), t.getRight().getZ())
 							: null;
 			Vec3 lastVec = !t.getLeft().isEmpty() ? t.getLeft().get(t.getLeft().size() - 1)
 					: mc.player.getEyePos();

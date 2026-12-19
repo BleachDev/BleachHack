@@ -91,7 +91,7 @@ public class AutoTool extends Module {
 	}
 
 	private int getBestSlot(BlockPos pos) {
-		BlockState state = mc.world.getBlockState(pos);
+		BlockState state = mc.level.getBlockState(pos);
 
 		int bestSlot = mc.player.getInventory().selectedSlot;
 

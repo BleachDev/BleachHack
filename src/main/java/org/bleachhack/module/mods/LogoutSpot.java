@@ -70,7 +70,7 @@ public class LogoutSpot extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (!(event.getPacket() instanceof ClientboundPlayerInfoUpdatePacket) || mc.world == null) {
+		if (!(event.getPacket() instanceof ClientboundPlayerInfoUpdatePacket) || mc.level == null) {
 			return;
 		}
 
@@ -79,7 +79,7 @@ public class LogoutSpot extends Module {
 		// Spawns fake player when player leaves
 		if (list.getAction() == ClientboundPlayerInfoUpdatePacket.Action.REMOVE_PLAYER) {
 			for (ClientboundPlayerInfoUpdatePacket.Entry entry : list.getEntries()) {
-				Player player = mc.world.getPlayerByUuid(entry.getProfile().getId());
+				Player player = mc.level.getPlayerByUuid(entry.getProfile().getId());
 
 				if (player != null && !mc.player.equals(player) && !players.containsKey(player.getUuid())) {
 					PlayerCopyEntity copy = new PlayerCopyEntity(player);
@@ -94,7 +94,7 @@ public class LogoutSpot extends Module {
 			for (ClientboundPlayerInfoUpdatePacket.Entry entry : list.getEntries()) {
 				Pair<PlayerCopyEntity, Long> fakePlayer = players.remove(entry.getProfile().getId());
 
-				if (fakePlayer != null && mc.world != null) {
+				if (fakePlayer != null && mc.level != null) {
 					BleachQueue.add("logoutspot", fakePlayer.getLeft()::despawn);
 				}
 			}

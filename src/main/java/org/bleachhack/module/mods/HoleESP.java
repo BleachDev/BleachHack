@@ -73,12 +73,12 @@ public class HoleESP extends Module {
 			int dist = getSetting(0).asSlider().getValueInt();
 
 			for (BlockPos pos : BlockPos.iterateOutwards(mc.player.getBlockPos(), dist, dist, dist)) {
-				if (!mc.world.isInBuildLimit(pos.down())
-						|| (mc.world.getBlockState(pos.down()).getBlock() != Blocks.BEDROCK
-						&& mc.world.getBlockState(pos.down()).getBlock() != Blocks.OBSIDIAN)
-						|| !mc.world.getBlockState(pos).getCollisionShape(mc.world, pos).isEmpty()
-						|| !mc.world.getBlockState(pos.up(1)).getCollisionShape(mc.world, pos.up(1)).isEmpty()
-						|| !mc.world.getBlockState(pos.up(2)).getCollisionShape(mc.world, pos.up(2)).isEmpty()) {
+				if (!mc.level.isInBuildLimit(pos.down())
+						|| (mc.level.getBlockState(pos.down()).getBlock() != Blocks.BEDROCK
+						&& mc.level.getBlockState(pos.down()).getBlock() != Blocks.OBSIDIAN)
+						|| !mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty()
+						|| !mc.level.getBlockState(pos.up(1)).getCollisionShape(mc.level, pos.up(1)).isEmpty()
+						|| !mc.level.getBlockState(pos.up(2)).getCollisionShape(mc.level, pos.up(2)).isEmpty()) {
 					continue;
 				}
 
@@ -93,9 +93,9 @@ public class HoleESP extends Module {
 				int bedrockCounter = 0;
 				int obsidianCounter = 0;
 				for (BlockPos pos1 : neighbours(pos)) {
-					if (mc.world.getBlockState(pos1).getBlock() == Blocks.BEDROCK) {
+					if (mc.level.getBlockState(pos1).getBlock() == Blocks.BEDROCK) {
 						bedrockCounter++;
-					} else if (mc.world.getBlockState(pos1).getBlock() == Blocks.OBSIDIAN) {
+					} else if (mc.level.getBlockState(pos1).getBlock() == Blocks.OBSIDIAN) {
 						obsidianCounter++;
 					} else {
 						break;

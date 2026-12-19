@@ -69,13 +69,13 @@ public class PlaceOperation extends Operation {
 
 			BlockState state = ((BlockItem) item).getBlock().getDefaultState();
 
-			mc.getBlockRenderManager().renderBlock(state, pos, mc.world, matrices,
+			mc.getBlockRenderManager().renderBlock(state, pos, mc.level, matrices,
 					mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderType.getMovingBlockLayer(state)),
 					false, Random.create(0L));
 
 			mc.getBufferBuilders().getEntityVertexConsumers().draw(RenderType.getMovingBlockLayer(state));
 
-			for (AABB box: state.getOutlineShape(mc.world, pos).getBoundingBoxes()) {
+			for (AABB box: state.getOutlineShape(mc.level, pos).getBoundingBoxes()) {
 				Renderer.drawBoxFill(box.offset(pos), QuadColor.single(0.45f, 0.7f, 1f, 0.4f));
 			}
 		} else {

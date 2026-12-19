@@ -155,7 +155,7 @@ public class NoRender extends Module {
 				event.setCancelled(true);
 			} else {
 				SignBlockEntity sign = new SignBlockEntity(event.getBlockEntity().getPos(), event.getBlockEntity().getCachedState());
-				sign.setWorld(mc.world);
+				sign.setWorld(mc.level);
 
 				if (signSetting.getChild(0).asMode().getMode() == 2) {
 					for (int i = 0; i < 4; i++) {
@@ -197,7 +197,7 @@ public class NoRender extends Module {
 
 	@BleachSubscribe
 	public void onRenderGuiBackground(EventRenderScreenBackground event) {
-		if (mc.world != null && isOverlayToggled(7)) {
+		if (mc.level != null && isOverlayToggled(7)) {
 			SettingToggle guiSetting = getOverlayChild(7);
 			int opacity = (int) (guiSetting.getChild(0).asSlider().getValue() * 255);
 

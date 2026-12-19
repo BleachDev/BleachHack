@@ -217,7 +217,7 @@ public class UI extends Module {
 				.append(colorText(Integer.toString(ping), (800 - Mth.clamp(ping, 0, 800)) / 2400f));
 
 		// Coords
-		boolean nether = mc.world.getRegistryKey().getValue().getPath().contains("nether");
+		boolean nether = mc.level.getRegistryKey().getValue().getPath().contains("nether");
 		BlockPos pos = mc.player.getBlockPos();
 		BlockPos pos2 = nether ? BlockPos.ofFloored(mc.player.getPos().multiply(8, 1, 8))
 				: BlockPos.ofFloored(mc.player.getPos().multiply(0.125, 1, 0.125));
@@ -320,7 +320,7 @@ public class UI extends Module {
 	// --- Players
 
 	public int[] getPlayerSize() {
-		List<Integer> nameLengths = mc.world.getPlayers().stream()
+		List<Integer> nameLengths = mc.level.getPlayers().stream()
 				.filter(e -> e != mc.player)
 				.map(e -> mc.textRenderer.getWidth(
 						e.getDisplayName().getString()
@@ -339,7 +339,7 @@ public class UI extends Module {
 		drawContext.drawTextWithShadow(mc.textRenderer, "Players:", x + 1, y + 1, 0xff0000);
 
 		int count = 1;
-		for (Entity e : mc.world.getPlayers().stream()
+		for (Entity e : mc.level.getPlayers().stream()
 				.filter(e -> e != mc.player)
 				.sorted(Comparator.comparing(mc.player::distanceTo))
 				.toList()) {

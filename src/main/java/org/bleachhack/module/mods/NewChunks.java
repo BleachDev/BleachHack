@@ -37,9 +37,9 @@ public class NewChunks extends Module {
 	
 	private ChunkProcessor processor = new ChunkProcessor(1,
 			(cp, chunk) -> {
-				if (!newChunks.contains(cp) && mc.world.getChunkManager().getChunk(cp.x, cp.z) == null) {
+				if (!newChunks.contains(cp) && mc.level.getChunkManager().getChunk(cp.x, cp.z) == null) {
 					for (int x = 0; x < 16; x++) {
-						for (int y = mc.world.getBottomY(); y < mc.world.getTopY(); y++) {
+						for (int y = mc.level.getBottomY(); y < mc.level.getTopY(); y++) {
 							for (int z = 0; z < 16; z++) {
 								FluidState fluid = chunk.getFluidState(x, y, z);
 								
@@ -57,7 +57,7 @@ public class NewChunks extends Module {
 				if (!state.getFluidState().isEmpty() && !state.getFluidState().isStill()) {
 					ChunkPos cpos = new ChunkPos(pos);
 					for (Direction dir: SEARCH_DIRS) {
-						if (mc.world.getBlockState(pos.offset(dir)).getFluidState().isStill() && !oldChunks.contains(cpos)) {
+						if (mc.level.getBlockState(pos.offset(dir)).getFluidState().isStill() && !oldChunks.contains(cpos)) {
 							newChunks.add(cpos);
 							return;
 						}
@@ -96,7 +96,7 @@ public class NewChunks extends Module {
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		int renderY = mc.world.getBottomY() + getSetting(0).asSlider().getValueInt();
+		int renderY = mc.level.getBottomY() + getSetting(0).asSlider().getValueInt();
 		int opacity = (int) (getSetting(2).asToggle().getChild(0).asSlider().getValueFloat() * 255);
 
 		if (getSetting(3).asToggle().getState()) {

@@ -103,8 +103,8 @@ public class Scaffold extends Module {
 		if (getSetting(6).asToggle().getState()
 				&& InputConstants.isKeyPressed(mc.getWindow().getHandle(), InputConstants.fromTranslationKey(mc.options.jumpKey.getBoundKeyTranslationKey()).getCode())) {
 
-			if (mc.world.getBlockState(mc.player.getBlockPos().down()).isReplaceable()
-					&& !mc.world.getBlockState(mc.player.getBlockPos().down(2)).isReplaceable()
+			if (mc.level.getBlockState(mc.player.getBlockPos().down()).isReplaceable()
+					&& !mc.level.getBlockState(mc.player.getBlockPos().down(2)).isReplaceable()
 					&& mc.player.getVelocity().y > 0) {
 				mc.player.setVelocity(mc.player.getVelocity().x, -0.1, mc.player.getVelocity().z);
 

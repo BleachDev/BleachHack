@@ -62,7 +62,7 @@ public class Search extends Module {
 
 				SettingList<Block> list = getSetting(5).asList(Block.class);
 				for (int x = 0; x < 16; x++) {
-					for (int y = mc.world.getBottomY(); y < mc.world.getTopY(); y++) {
+					for (int y = mc.level.getBottomY(); y < mc.level.getTopY(); y++) {
 						for (int z = 0; z < 16; z++) {
 							BlockPos pos = new BlockPos(cp.getStartX() + x, y, cp.getStartZ() + z);
 							BlockState state = chunk.getBlockState(pos);
@@ -76,7 +76,7 @@ public class Search extends Module {
 									.append(pos.toShortString()).append("} ")
 									.append(state);
 
-									BlockEntity be = mc.world.getBlockEntity(pos);
+									BlockEntity be = mc.level.getBlockEntity(pos);
 									if (be != null) {
 										logBuilder
 										.append(" BlockEntity")
@@ -180,11 +180,11 @@ public class Search extends Module {
 			if (i > 3000)
 				return;
 
-			BlockState state = mc.world.getBlockState(pos);
+			BlockState state = mc.level.getBlockState(pos);
 
 			int[] color = getColorForBlock(state, pos);
 
-			VoxelShape voxelShape = state.getOutlineShape(mc.world, pos);
+			VoxelShape voxelShape = state.getOutlineShape(mc.level, pos);
 			if (voxelShape.isEmpty()) {
 				voxelShape = Shapes.cuboid(0, 0, 0, 1, 1, 1);
 			}
@@ -229,7 +229,7 @@ public class Search extends Module {
 			return new int[] { 107, 0, 209 };
 		}
 
-		int color = state.getMapColor(mc.world, pos).color;
+		int color = state.getMapColor(mc.level, pos).color;
 		return new int[] { (color & 0xff0000) >> 16, (color & 0xff00) >> 8, color & 0xff };
 	}
 }

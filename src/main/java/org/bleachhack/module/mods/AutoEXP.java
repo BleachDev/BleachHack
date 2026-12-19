@@ -143,7 +143,7 @@ public class AutoEXP extends Module {
 						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
 							mc.player.networkHandler.sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
-							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.world, mc.player, InteractionHand.MAIN_HAND).getValue();
+							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.level, mc.player, InteractionHand.MAIN_HAND).getValue();
 							if (itemStack2 != mc.player.getMainHandStack()) {
 								mc.player.setStackInHand(InteractionHand.MAIN_HAND, itemStack2);
 							}

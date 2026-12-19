@@ -94,7 +94,7 @@ public class AutoFarm extends Module {
 						.min(Comparator.reverseOrder()).orElse(null);
 
 				if (bestBlock != null) {
-					if (!mc.world.isAir(bestBlock.up())) {
+					if (!mc.level.isAir(bestBlock.up())) {
 						mc.interactionManager.updateBlockBreakingProgress(bestBlock.up(), Direction.UP);
 					}
 
@@ -111,12 +111,12 @@ public class AutoFarm extends Module {
 			if (mc.player.getEyePos().distanceTo(Vec3.ofCenter(pos)) > range)
 				continue;
 
-			BlockState state = mc.world.getBlockState(pos);
+			BlockState state = mc.level.getBlockState(pos);
 			Block block = state.getBlock();
-			if (tillSetting.getState() && canTill(block) && mc.world.isAir(pos.up())) {
+			if (tillSetting.getState() && canTill(block) && mc.level.isAir(pos.up())) {
 				if (!tillSetting.getChild(0).asToggle().getState()
 						|| BlockPos.stream(pos.getX() - 4, pos.getY(), pos.getZ() - 4, pos.getX() + 4, pos.getY(), pos.getZ() + 4).anyMatch(
-								b -> mc.world.getFluidState(b).isIn(FluidTags.WATER))) {
+								b -> mc.level.getFluidState(b).isIn(FluidTags.WATER))) {
 					InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getStack(i).getItem() instanceof HoeItem);
 					
 					if (hand != null) {
@@ -141,8 +141,8 @@ public class AutoFarm extends Module {
 				}
 			}
 
-			if (plantSetting.getState() && mc.world.getOtherEntities(null, new AABB(pos.up()), EntitySelector.VALID_LIVING_ENTITY).isEmpty()) {
-				if (block instanceof FarmlandBlock && mc.world.isAir(pos.up())) {
+			if (plantSetting.getState() && mc.level.getOtherEntities(null, new AABB(pos.up()), EntitySelector.VALID_LIVING_ENTITY).isEmpty()) {
+				if (block instanceof FarmlandBlock && mc.level.isAir(pos.up())) {
 					int slot = InventoryUtils.getSlot(true, i -> {
 						Item item = mc.player.getInventory().getStack(i).getItem();
 
@@ -159,7 +159,7 @@ public class AutoFarm extends Module {
 					}
 				}
 
-				if (block instanceof SoulSandBlock && mc.world.isAir(pos.up()) && plantSetting.getChild(2).asToggle().getState()) {
+				if (block instanceof SoulSandBlock && mc.level.isAir(pos.up()) && plantSetting.getChild(2).asToggle().getState()) {
 					int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.NETHER_WART);
 
 					if (slot != -1) {
@@ -191,18 +191,18 @@ public class AutoFarm extends Module {
 
 	private boolean shouldHarvestTallCrop(BlockPos pos, Block posBlock, Class<? extends Block> blockClass) {
 		return posBlock.getClass().equals(blockClass)
-				&& mc.world.getBlockState(pos.down()).getBlock().getClass().equals(blockClass)
-				&& !mc.world.getBlockState(pos.down(2)).getBlock().getClass().equals(blockClass);
+				&& mc.level.getBlockState(pos.down()).getBlock().getClass().equals(blockClass)
+				&& !mc.level.getBlockState(pos.down(2)).getBlock().getClass().equals(blockClass);
 	}
 
 	private int getMossSpots(BlockPos pos) {
-		if (mc.world.getBlockState(pos).getBlock() != Blocks.MOSS_BLOCK
-				|| mc.world.getBlockState(pos.up()).getHardness(mc.world, pos) != 0f) {
+		if (mc.level.getBlockState(pos).getBlock() != Blocks.MOSS_BLOCK
+				|| mc.level.getBlockState(pos.up()).getHardness(mc.level, pos) != 0f) {
 			return 0;
 		}
 
 		return (int) BlockPos.streamOutwards(pos, 3, 4, 3)
-				.filter(b -> isMossGrowableOn(mc.world.getBlockState(b).getBlock()) && mc.world.isAir(b.up()))
+				.filter(b -> isMossGrowableOn(mc.level.getBlockState(b).getBlock()) && mc.level.isAir(b.up()))
 				.count();
 	}
 
@@ -214,7 +214,7 @@ public class AutoFarm extends Module {
 	
 	private boolean canPlaceSapling(BlockPos pos) {
 		return BlockPos.stream(pos.getX() - 1, pos.getY() + 1, pos.getZ() - 1, pos.getX() + 1, pos.getY() + 5, pos.getZ() + 1)
-				.allMatch(b -> TreeFeature.canReplace(mc.world, b));
+				.allMatch(b -> TreeFeature.canReplace(mc.level, b));
 	}
 	
 	private boolean canTill(Block block) {

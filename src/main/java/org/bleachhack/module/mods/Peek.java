@@ -228,7 +228,7 @@ public class Peek extends Module {
 		}
 
 		Integer id = MapItem.getMapId(slot.getStack());
-		MapItemSavedData mapState = MapItem.getMapState(id, mc.world);
+		MapItemSavedData mapState = MapItem.getMapState(id, mc.level);
 
 		if (mapState == null) {
 			return;

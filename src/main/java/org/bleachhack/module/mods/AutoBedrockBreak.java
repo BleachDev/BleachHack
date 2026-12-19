@@ -51,7 +51,7 @@ public class AutoBedrockBreak extends Module {
 		if (pos != null) {
 			switch (step) {
 				case 0:
-					if (!mc.world.isSpaceEmpty(new AABB(pos.up().toCenterPos(), pos.add(1, 8, 1).toCenterPos()))) {
+					if (!mc.level.isSpaceEmpty(new AABB(pos.up().toCenterPos(), pos.add(1, 8, 1).toCenterPos()))) {
 						reset();
 						BleachLogger.info("Not enough empty space to break this block!");
 					} else if (InventoryUtils.getSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.PISTON) == -1) {
@@ -106,10 +106,10 @@ public class AutoBedrockBreak extends Module {
 
 					break;
 				default:
-					if (mc.world.getBlockState(pos).isAir()
-							|| mc.world.getBlockState(pos).getBlock() instanceof PistonBaseBlock
-							|| (mc.world.getBlockState(pos.up()).getBlock() instanceof PistonBaseBlock
-									&&  mc.world.getBlockState(pos.up()).get(PistonBaseBlock.FACING) != Direction.UP)) {
+					if (mc.level.getBlockState(pos).isAir()
+							|| mc.level.getBlockState(pos).getBlock() instanceof PistonBaseBlock
+							|| (mc.level.getBlockState(pos.up()).getBlock() instanceof PistonBaseBlock
+									&&  mc.level.getBlockState(pos.up()).get(PistonBaseBlock.FACING) != Direction.UP)) {
 						setEnabled(false);
 						return;
 					}
@@ -137,7 +137,7 @@ public class AutoBedrockBreak extends Module {
 	public void onWorldRender(EventWorldRender.Post event) {
 		if (pos == null) {
 			if (mc.crosshairTarget instanceof BlockHitResult
-					&& !mc.world.isAir(((BlockHitResult) mc.crosshairTarget).getBlockPos())) {
+					&& !mc.level.isAir(((BlockHitResult) mc.crosshairTarget).getBlockPos())) {
 				Renderer.drawBoxOutline(((BlockHitResult) mc.crosshairTarget).getBlockPos(), QuadColor.single(0xffc040c0), 2f);
 			}
 		} else {
@@ -147,7 +147,7 @@ public class AutoBedrockBreak extends Module {
 
 	@BleachSubscribe
 	public void onInteract(EventInteract.InteractBlock event) {
-		if (pos == null && !mc.world.isAir(event.getHitResult().getBlockPos())) {
+		if (pos == null && !mc.level.isAir(event.getHitResult().getBlockPos())) {
 			pos = event.getHitResult().getBlockPos();
 			event.setCancelled(true);
 		}
@@ -155,7 +155,7 @@ public class AutoBedrockBreak extends Module {
 
 	private boolean dirtyPlace(BlockPos pos, int slot, Direction dir) {
 		Vec3 hitPos = Vec3.ofCenter(pos).add(dir.getOffsetX() * 0.5, dir.getOffsetY() * 0.5, dir.getOffsetZ() * 0.5);
-		if (mc.player.getEyePos().distanceTo(hitPos) >= 4.75 || !mc.world.getOtherEntities(null, new AABB(pos)).isEmpty()) {
+		if (mc.player.getEyePos().distanceTo(hitPos) >= 4.75 || !mc.level.getOtherEntities(null, new AABB(pos)).isEmpty()) {
 			return false;
 		}
 

@@ -40,7 +40,7 @@ public class ArrowJuke extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick envent) {
-		for (Entity e : mc.world.getEntities()) {
+		for (Entity e : mc.level.getEntities()) {
 			if (e.age > 75 || !(e instanceof Arrow) || ((Arrow) e).getOwner() == mc.player)
 				continue;
 
@@ -58,7 +58,7 @@ public class ArrowJuke extends Module {
 				currentVel = currentVel.multiply(0.99, 0.94, 0.99);
 				futureBoxes.add(currentBox);
 
-				if (!mc.world.getOtherEntities(null, currentBox).isEmpty() || WorldUtils.doesBoxCollide(currentBox)) {
+				if (!mc.level.getOtherEntities(null, currentBox).isEmpty() || WorldUtils.doesBoxCollide(currentBox)) {
 					break;
 				}
 			}

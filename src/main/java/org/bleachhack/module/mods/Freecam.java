@@ -86,7 +86,7 @@ public class Freecam extends Module {
 			mc.player.refreshPositionAndAngles(playerPos[0], playerPos[1], playerPos[2], playerRot[0], playerRot[1]);
 			mc.player.setVelocity(Vec3.ZERO);
 	
-			if (riding != null && mc.world.getEntityById(riding.getId()) != null) {
+			if (riding != null && mc.level.getEntityById(riding.getId()) != null) {
 				mc.player.startRiding(riding);
 			}
 		}

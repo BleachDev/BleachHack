@@ -58,7 +58,7 @@ public class Step extends Module {
 			}
 		}
 
-		if (!mc.world.getBlockState(mc.player.getBlockPos().add(0, (int) (mc.player.getHeight() + 1), 0)).isReplaceable()
+		if (!mc.level.getBlockState(mc.player.getBlockPos().add(0, (int) (mc.player.getHeight() + 1), 0)).isReplaceable()
 				|| mc.player.input.jumping
 				|| !(mc.player.input.pressingForward || mc.player.input.pressingBack || mc.player.input.pressingLeft || mc.player.input.pressingRight)) {
 			return;
@@ -112,6 +112,6 @@ public class Step extends Module {
 
 	private boolean isTouchingWall(AABB box) {
 		// Check in 2 calls instead of just box.expand(0.01, 0, 0.01) to prevent it getting stuck in corners
-		return !mc.world.isSpaceEmpty(box.expand(0.01, 0, 0)) || !mc.world.isSpaceEmpty(box.expand(0, 0, 0.01));
+		return !mc.level.isSpaceEmpty(box.expand(0.01, 0, 0)) || !mc.level.isSpaceEmpty(box.expand(0, 0, 0.01));
 	}
 }

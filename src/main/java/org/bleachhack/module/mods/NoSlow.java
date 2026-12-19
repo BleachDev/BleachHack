@@ -77,13 +77,13 @@ public class NoSlow extends Module {
 		}
 
 		/* Soul Sand */
-		if (getSetting(1).asToggle().getState() && mc.world.getBlockState(mc.player.getBlockPos()).getBlock() == Blocks.SOUL_SAND) {
+		if (getSetting(1).asToggle().getState() && mc.level.getBlockState(mc.player.getBlockPos()).getBlock() == Blocks.SOUL_SAND) {
 			mc.player.setVelocity(mc.player.getVelocity().multiply(2.5, 1, 2.5));
 		}
 
 		/* Slime Block */
 		if (getSetting(2).asToggle().getState()
-				&& mc.world.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, -0.01, 0))).getBlock() == Blocks.SLIME_BLOCK && mc.player.isOnGround()) {
+				&& mc.level.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, -0.01, 0))).getBlock() == Blocks.SLIME_BLOCK && mc.player.isOnGround()) {
 			double d = Math.abs(mc.player.getVelocity().y);
 			if (d < 0.1D && !mc.player.bypassesSteppingEffects()) {
 				double e = 1 / (0.4D + d * 0.2D);
@@ -94,13 +94,13 @@ public class NoSlow extends Module {
 		/* Web */
 		if (getSetting(3).asToggle().getState() && WorldUtils.doesBoxTouchBlock(mc.player.getBoundingBox(), Blocks.COBWEB)) {
 			// still kinda scuffed until i get an actual mixin
-			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3(1.75, 1.75, 1.75));
+			mc.player.slowMovement(mc.level.getBlockState(mc.player.getBlockPos()), new Vec3(1.75, 1.75, 1.75));
 		}
 
 		/* Berry Bush */
 		if (getSetting(4).asToggle().getState() && WorldUtils.doesBoxTouchBlock(mc.player.getBoundingBox(), Blocks.SWEET_BERRY_BUSH)) {
 			// also scuffed
-			mc.player.slowMovement(mc.world.getBlockState(mc.player.getBlockPos()), new Vec3(1.7, 1.7, 1.7));
+			mc.player.slowMovement(mc.level.getBlockState(mc.player.getBlockPos()), new Vec3(1.7, 1.7, 1.7));
 		}
 
 		// Items handled in MixinPlayerEntity:sendMovementPackets_isUsingItem
