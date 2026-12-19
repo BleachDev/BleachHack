@@ -1,10 +1,10 @@
 package org.bleachhack.util.shader;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.PostEffectProcessor;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.renderer.*;
 
@@ -12,11 +12,11 @@ public class ShaderEffectWrapper {
 
 	private static Minecraft mc = Minecraft.getInstance();
 
-	private PostEffectProcessor shader;
+	private PostChain shader;
 	private int lastWidth = -1;
 	private int lastHeight = -1;
 
-	public ShaderEffectWrapper(PostEffectProcessor effect) {
+	public ShaderEffectWrapper(PostChain effect) {
 		this.shader = effect;
 	}
 
@@ -30,7 +30,7 @@ public class ShaderEffectWrapper {
 		mc.getFramebuffer().beginWrite(false);
 	}
 	
-	public Framebuffer getFramebuffer(String framebuffer) {
+	public RenderTarget getFramebuffer(String framebuffer) {
 		return shader.getSecondaryTarget(framebuffer);
 	}
 
@@ -40,7 +40,7 @@ public class ShaderEffectWrapper {
 	}
 
 	public void drawFramebufferToMain(String framebuffer) {
-		Framebuffer buffer = getFramebuffer(framebuffer);
+		RenderTarget buffer = getFramebuffer(framebuffer);
 		ShaderProgram blitshader = mc.gameRenderer.blitScreenProgram;
 		blitshader.addSampler("DiffuseSampler", buffer.getColorAttachment());
 
@@ -80,11 +80,11 @@ public class ShaderEffectWrapper {
 		lastHeight = mc.getWindow().getFramebufferHeight();
 	}
 	
-	public PostEffectProcessor getShader() {
+	public PostChain getShader() {
 		return shader;
 	}
 
-	public void setShader(PostEffectProcessor shader) {
+	public void setShader(PostChain shader) {
 		this.shader = shader;
 	}
 }

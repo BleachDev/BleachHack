@@ -16,9 +16,9 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.world.item.Items;
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket.Action;
-import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

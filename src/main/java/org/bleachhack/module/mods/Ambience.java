@@ -22,8 +22,8 @@ import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.client.renderer.DimensionEffects;
 import net.minecraft.network.protocol.s2c.common.DisconnectS2CPacket;
-import net.minecraft.network.protocol.s2c.play.GameStateChangeS2CPacket;
-import net.minecraft.network.protocol.s2c.play.WorldTimeUpdateS2CPacket;
+import net.minecraft.network.protocol.game.GameStateChangeS2CPacket;
+import net.minecraft.network.protocol.game.WorldTimeUpdateS2CPacket;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.World;
 

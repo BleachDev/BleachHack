@@ -13,14 +13,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ArrowEntity;
-import net.minecraft.world.entity.projectile.TridentEntity;
-import net.minecraft.world.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.world.entity.projectile.thrown.PotionEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.world.entity.projectile.thrown.ThrownEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.*;
-import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
@@ -53,7 +53,7 @@ public class ProjectileSimulator {
 					: hand.getItem() == Items.CROSSBOW ? 0f : BowItem.getPullProgress(thrower.getItemUseTime());
 
 			if (charged > 0f) {
-				Entity e = new ArrowEntity(EntityType.ARROW, mc.world);
+				Entity e = new Arrow(EntityType.ARROW, mc.world);
 				initProjectile(e, thrower, 0f, charged * 3);
 				return e;
 			}
@@ -62,15 +62,15 @@ public class ProjectileSimulator {
 			initProjectile(e, thrower, 0f, 1.5f);
 			return e;
 		} else if (hand.getItem() instanceof ExperienceBottleItem) {
-			Entity e = new ExperienceBottleEntity(mc.world, mc.player);
+			Entity e = new ThrownExperienceBottle(mc.world, mc.player);
 			initProjectile(e, thrower, -20f, 0.7f);
 			return e;
 		} else if (hand.getItem() instanceof ThrowablePotionItem) {
-			Entity e = new PotionEntity(mc.world, mc.player);
+			Entity e = new AbstractThrownPotion(mc.world, mc.player);
 			initProjectile(e, thrower, -20f, 0.5f);
 			return e;
 		} else if (hand.getItem() instanceof TridentItem) {
-			Entity e = new TridentEntity(mc.world, mc.player, hand);
+			Entity e = new ThrownTrident(mc.world, mc.player, hand);
 			initProjectile(e, thrower, 0f, 2.5f);
 			return e;
 		}
@@ -115,7 +115,7 @@ public class ProjectileSimulator {
 			// EntityHitResult entityHit = ProjectileUtil.raycast(mc.player, e.getPos(),
 			// newVec, e.getBoundingBox(), null, 1f);
 			List<LivingEntity> entities = mc.world.getEntitiesByClass(LivingEntity.class, spoofE.getBoundingBox().expand(0.15),
-					EntityPredicates.VALID_LIVING_ENTITY.and(en -> en != mc.player && en != e));
+					EntitySelector.VALID_LIVING_ENTITY.and(en -> en != mc.player && en != e));
 
 			if (!entities.isEmpty()) {
 				return Triple.of(vecs, entities.get(0), null);
@@ -132,8 +132,8 @@ public class ProjectileSimulator {
 			spoofE.pitch = Mth.lerp(0.2F, spoofE.prevPitch, spoofE.pitch);
 			spoofE.prevPitch = prevPitch;
 
-			double gravity = e instanceof PotionEntity ? 0.05
-					: e instanceof ExperienceBottleEntity ? 0.07 : e instanceof ThrownEntity ? 0.03 : 0.05000000074505806;
+			double gravity = e instanceof AbstractThrownPotion ? 0.05
+					: e instanceof ThrownExperienceBottle ? 0.07 : e instanceof ThrowableItemProjectile ? 0.03 : 0.05000000074505806;
 			spoofE.velocity = new Vec3(vel.x * 0.99, vel.y * 0.99 - gravity, vel.z * 0.99);
 			spoofE.setPos(spoofE.getPos().x + spoofE.velocity.x,
 					spoofE.getPos().y + spoofE.velocity.y, spoofE.getPos().z + spoofE.velocity.z);

@@ -5,7 +5,7 @@ import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 
-import net.minecraft.network.protocol.c2s.play.CloseHandledScreenC2SPacket;
+import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
 
 public class SecretClose extends Module {
 

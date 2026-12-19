@@ -15,7 +15,7 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 public class Nofall extends Module {
 

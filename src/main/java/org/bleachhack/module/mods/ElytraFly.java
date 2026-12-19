@@ -22,8 +22,8 @@ import org.bleachhack.setting.module.SettingSlider;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
-import net.minecraft.network.protocol.s2c.play.PlayerPositionLookS2CPacket;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 

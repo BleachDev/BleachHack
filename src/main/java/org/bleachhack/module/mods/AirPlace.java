@@ -21,7 +21,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
 
-import net.minecraft.network.protocol.c2s.play.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.game.PlayerInteractBlockC2SPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;

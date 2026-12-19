@@ -9,7 +9,7 @@
 package org.bleachhack.event.events;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.client.renderer.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.bleachhack.event.Event;
 

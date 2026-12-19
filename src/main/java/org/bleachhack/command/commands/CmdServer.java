@@ -10,8 +10,8 @@ package org.bleachhack.command.commands;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.network.protocol.c2s.play.RequestCommandCompletionsC2SPacket;
-import net.minecraft.network.protocol.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.protocol.game.RequestCommandCompletionsC2SPacket;
+import net.minecraft.network.protocol.game.CommandSuggestionsS2CPacket;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 

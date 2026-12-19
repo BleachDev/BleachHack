@@ -33,9 +33,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.world.entity.projectile.thrown.EggEntity;
 import net.minecraft.world.entity.projectile.thrown.EnderPearlEntity;
-import net.minecraft.world.entity.projectile.thrown.ExperienceBottleEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.world.entity.projectile.thrown.ThrownEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -76,13 +76,13 @@ public class Trajectories extends Module {
 
 		if (getSetting(4).asToggle().getState()) {
 			for (Entity e : mc.world.getEntities()) {
-				if (e instanceof ThrownEntity || e instanceof PersistentProjectileEntity) {
+				if (e instanceof ThrowableItemProjectile || e instanceof PersistentProjectileEntity) {
 					if (!getSetting(4).asToggle().getChild(0).asToggle().getState()
 							&& (e instanceof SnowballEntity || e instanceof EggEntity || e instanceof EnderPearlEntity)) {
 						continue;
 					}
 
-					if (!getSetting(4).asToggle().getChild(1).asToggle().getState() && e instanceof ExperienceBottleEntity) {
+					if (!getSetting(4).asToggle().getChild(1).asToggle().getState() && e instanceof ThrownExperienceBottle) {
 						continue;
 					}
 

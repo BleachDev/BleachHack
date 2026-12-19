@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import net.minecraft.client.gl.PostEffectProcessor;
+import net.minecraft.client.renderer.PostChain;
 import org.bleachhack.event.events.EventRenderShader;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -27,7 +27,7 @@ import net.minecraft.resources.Identifier;
 public class ShaderRender extends Module {
 
 	private Identifier lastId = null;
-	private PostEffectProcessor lastShader = null;
+	private PostChain lastShader = null;
 	private int lastWidth;
 	private int lastHeight;
 
@@ -63,7 +63,7 @@ public class ShaderRender extends Module {
 					lastShader.close();
 				}
 
-				lastShader = new PostEffectProcessor(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), lastId);
+				lastShader = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), lastId);
 				lastShader.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
 			} catch (JsonSyntaxException | IOException e) {
 				e.printStackTrace();

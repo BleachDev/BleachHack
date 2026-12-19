@@ -25,7 +25,7 @@ import net.minecraft.world.entity.EntityPose;
 import net.minecraft.world.entity.passive.AbstractHorseEntity;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class Freecam extends Module {

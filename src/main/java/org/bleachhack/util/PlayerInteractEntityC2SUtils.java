@@ -12,7 +12,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.protocol.c2s.play.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.protocol.game.PlayerInteractEntityC2SPacket;
 
 /* Mojang how */
 /* HOW */

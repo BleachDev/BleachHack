@@ -2,7 +2,7 @@ package org.bleachhack.gui.window.widget;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 

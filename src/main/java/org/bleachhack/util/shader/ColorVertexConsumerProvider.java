@@ -2,7 +2,7 @@ package org.bleachhack.util.shader;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gl.Framebuffer;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.RenderPhase.TextureBase;
@@ -20,7 +20,7 @@ public class ColorVertexConsumerProvider {
 	private Supplier<ShaderProgram> shader;
 	private Function<TextureBase, RenderLayer> layerCreator;
 
-	public ColorVertexConsumerProvider(Framebuffer framebuffer, Supplier<ShaderProgram> shader) {
+	public ColorVertexConsumerProvider(RenderTarget framebuffer, Supplier<ShaderProgram> shader) {
 		this.shader = shader;
 		setFramebuffer(framebuffer);
 	}
@@ -56,7 +56,7 @@ public class ColorVertexConsumerProvider {
 		};
 	}
 
-	public void setFramebuffer(Framebuffer framebuffer) {
+	public void setFramebuffer(RenderTarget framebuffer) {
 		layerCreator = memoizeTexture(texture -> new RenderLayer(
 				"bleachhack_outline", DefaultVertexFormat.POSITION_COLOR_TEXTURE, VertexFormat.DrawMode.QUADS, 256, false, false,
 				() -> {

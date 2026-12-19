@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ public class ItemContentUtils {
 				? item.getNbt().getCompound("BlockEntityTag") : item.getNbt();
 
 		if (nbt.contains("Items", 9)) {
-			NbtList nbt2 = nbt.getList("Items", 10);
+			ListTag nbt2 = nbt.getList("Items", 10);
 			for (int i = 0; i < nbt2.size(); i++) {
 				int slot = nbt2.getCompound(i).contains("Slot", 99) ? nbt2.getCompound(i).getByte("Slot") : i;
 				items.set(slot, ItemStack.fromNbt(nbt2.getCompound(i)));
@@ -42,7 +42,7 @@ public class ItemContentUtils {
 		CompoundTag nbt = item.getNbt();
 
 		if (nbt != null && nbt.contains("pages")) {
-			NbtList nbt2 = nbt.getList("pages", 8);
+			ListTag nbt2 = nbt.getList("pages", 8);
 			for (int i = 0; i < nbt2.size(); i++) {
 				if (item.getItem() == Items.WRITABLE_BOOK) {
 					pages.add(nbt2.getString(i));

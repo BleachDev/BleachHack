@@ -15,9 +15,9 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket.Action;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.*;
+import net.minecraft.world.phys.*;
 import org.bleachhack.util.Boxes;
 import org.bleachhack.util.render.color.LineColor;
 import org.bleachhack.util.render.color.QuadColor;
@@ -198,8 +199,8 @@ public class Renderer {
 		PoseStack matrices = new PoseStack();
 
 		Camera camera = Minecraft.getInstance().gameRenderer.getCamera();
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
 
 		matrices.translate(x - camera.getPos().x, y - camera.getPos().y, z - camera.getPos().z);
 

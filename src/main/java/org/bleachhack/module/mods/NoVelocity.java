@@ -16,8 +16,8 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.network.protocol.s2c.play.EntityVelocityUpdateS2CPacket;
-import net.minecraft.network.protocol.s2c.play.ExplosionS2CPacket;
+import net.minecraft.network.protocol.game.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.protocol.game.ExplosionS2CPacket;
 
 /**
  * @author sl First Module utilizing EventBus!

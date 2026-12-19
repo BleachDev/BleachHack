@@ -10,7 +10,7 @@ package org.bleachhack.mixin;
 
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderStage;
-import net.minecraft.resource.ResourceFactory;
+import net.minecraft.server.packs.resources.ResourceFactory;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

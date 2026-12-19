@@ -31,7 +31,7 @@ import net.minecraft.client.gui.screens.ingame.StructureBlockScreen;
 import net.minecraft.client.option.KeyBinding;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.network.protocol.c2s.play.ClickSlotC2SPacket;
+import net.minecraft.network.protocol.game.ClickSlotC2SPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
 import net.minecraft.core.BlockPos;

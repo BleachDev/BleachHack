@@ -23,7 +23,7 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.c2s.play.ChatMessageC2SPacket;
+import net.minecraft.network.protocol.game.ChatMessageC2SPacket;
 
 @Mixin(ClientConnection.class)
 public class MixinClientConnection {

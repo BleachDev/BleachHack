@@ -12,11 +12,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.model.json.ModelTransformationMode;
+import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.RotationAxis;
+import com.mojang.math.Axis;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.joml.Vector3f;
 
@@ -45,8 +45,8 @@ public class WorldRenderer {
 		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
+		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
 
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
@@ -85,13 +85,13 @@ public class WorldRenderer {
 		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
+		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
 
 		matrices.translate(offX, offY, 0);
 		matrices.scale((float) scale, (float) scale, 0.001f);
 
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(180f));
 
 		mc.getBufferBuilders().getEntityVertexConsumers().draw();
 		
@@ -101,7 +101,7 @@ public class WorldRenderer {
 		Vector3f[] currentLight = shaderLight.clone();
 		DiffuseLighting.disableGuiDepthLighting();
 
-		mc.getItemRenderer().renderItem(item, ModelTransformationMode.GUI, 0xF000F0,
+		mc.getItemRenderer().renderItem(item, ItemDisplayContext.GUI, 0xF000F0,
 				OverlayTexture.DEFAULT_UV, matrices, mc.getBufferBuilders().getEntityVertexConsumers(), mc.world, 0);
 
 		mc.getBufferBuilders().getEntityVertexConsumers().draw();
@@ -114,8 +114,8 @@ public class WorldRenderer {
 		PoseStack matrices = new PoseStack();
 
 		Camera camera = mc.gameRenderer.getCamera();
-		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
 
 		matrices.translate(x - camera.getPos().x, y - camera.getPos().y, z - camera.getPos().z);
 

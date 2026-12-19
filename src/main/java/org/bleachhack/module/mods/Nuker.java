@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.FluidBlock;
 import net.minecraft.client.particle.BlockDustParticle;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.*;
+import net.minecraft.world.phys.*;
 import net.minecraft.util.shape.VoxelShape;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;

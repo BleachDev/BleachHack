@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.protocol.s2c.play.WorldTimeUpdateS2CPacket;
+import net.minecraft.network.protocol.game.WorldTimeUpdateS2CPacket;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;

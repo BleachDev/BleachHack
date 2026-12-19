@@ -9,12 +9,12 @@
 package org.bleachhack.util.world;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.network.OtherClientPlayerEntity;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
 
-public class PlayerCopyEntity extends OtherClientPlayerEntity {
+public class PlayerCopyEntity extends RemotePlayer {
 
 	private boolean ghost;
 

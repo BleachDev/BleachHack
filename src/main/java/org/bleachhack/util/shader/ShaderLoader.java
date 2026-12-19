@@ -2,12 +2,12 @@ package org.bleachhack.util.shader;
 
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.PostEffectProcessor;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.gl.ShaderProgram;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
-import net.minecraft.client.texture.TextureManager;
-import net.minecraft.resource.ResourceManager;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
@@ -20,11 +20,11 @@ public class ShaderLoader {
 		return new ShaderProgram(new OpenResourceManager(resMang), id.toString(), format);
 	}
 
-	public static PostEffectProcessor loadEffect(Framebuffer framebuffer, Identifier id) throws JsonSyntaxException, IOException {
+	public static PostChain loadEffect(RenderTarget framebuffer, Identifier id) throws JsonSyntaxException, IOException {
 		ResourceManager resMang = Minecraft.getInstance().getResourceManager();
 		TextureManager texMang = Minecraft.getInstance().getTextureManager();
 	
-		return new PostEffectProcessor(texMang, new OpenResourceManager(resMang), framebuffer, id);
+		return new PostChain(texMang, new OpenResourceManager(resMang), framebuffer, id);
 	}
 
 }

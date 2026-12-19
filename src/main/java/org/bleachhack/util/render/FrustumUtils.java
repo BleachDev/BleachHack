@@ -1,7 +1,7 @@
 package org.bleachhack.util.render;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.Frustum;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.mixin.AccessorFrustum;

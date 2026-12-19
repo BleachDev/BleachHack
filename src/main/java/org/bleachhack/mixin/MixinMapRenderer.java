@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.map.MapState;
 import org.bleachhack.module.ModuleManager;

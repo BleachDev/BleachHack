@@ -15,7 +15,7 @@ import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.network.protocol.c2s.play.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 
 public class NoSwing extends Module {
 

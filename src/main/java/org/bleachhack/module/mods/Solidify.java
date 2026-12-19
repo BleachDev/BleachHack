@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.fluid.LavaFluid;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.VehicleMoveC2SPacket;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class Solidify extends Module {

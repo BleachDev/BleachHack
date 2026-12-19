@@ -23,8 +23,8 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.ArrowEntity;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +41,7 @@ public class ArrowJuke extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick envent) {
 		for (Entity e : mc.world.getEntities()) {
-			if (e.age > 75 || !(e instanceof ArrowEntity) || ((ArrowEntity) e).getOwner() == mc.player)
+			if (e.age > 75 || !(e instanceof Arrow) || ((Arrow) e).getOwner() == mc.player)
 				continue;
 
 			int mode = getSetting(0).asMode().getMode();

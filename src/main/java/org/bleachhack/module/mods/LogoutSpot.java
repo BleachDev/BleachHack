@@ -1,7 +1,7 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.network.protocol.s2c.play.PlayerListS2CPacket;
+import net.minecraft.network.protocol.game.PlayerListS2CPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 

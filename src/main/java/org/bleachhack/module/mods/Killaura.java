@@ -26,8 +26,8 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.EntityUtils;
 import org.bleachhack.util.world.WorldUtils;
 
-import net.minecraft.world.entity.projectile.AbstractFireballEntity;
-import net.minecraft.world.entity.projectile.ShulkerBulletEntity;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 
 import com.google.common.collect.Streams;
 
@@ -143,7 +143,7 @@ public class Killaura extends Module {
 						|| (EntityUtils.isMob(e) && getSetting(2).asToggle().getState())
 						|| (EntityUtils.isAnimal(e) && getSetting(3).asToggle().getState())
 						|| (e instanceof ArmorStandEntity && getSetting(4).asToggle().getState())
-						|| ((e instanceof ShulkerBulletEntity || e instanceof AbstractFireballEntity) && getSetting(5).asToggle().getState()))
+						|| ((e instanceof ShulkerBullet || e instanceof AbstractHurtingProjectile) && getSetting(5).asToggle().getState()))
 				.sorted(comparator)
 				.limit(getSetting(7).asToggle().getState() ? getSetting(7).asToggle().getChild(0).asSlider().getValueLong() : 1L)
 				.collect(Collectors.toList());

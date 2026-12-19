@@ -15,7 +15,7 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingSlider;
 
 import net.minecraft.network.protocol.c2s.common.KeepAliveC2SPacket;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 public class PlayerCrash extends Module {
 

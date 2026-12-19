@@ -3,9 +3,9 @@ package org.bleachhack.gui.window.widget;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.mojang.blaze3d.vertex.Tesselator;
-import net.minecraft.client.renderer.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.RotationAxis;
+import com.mojang.math.Axis;
 
 public class WindowTextWidget extends WindowWidget {
 
@@ -59,7 +59,7 @@ public class WindowTextWidget extends WindowWidget {
 		drawContext.pose().push();
 		drawContext.pose().scale(scale, scale, 1f);
 		drawContext.pose().translate((windowX + x1 - offset) / scale, (windowY + y1) / scale, 0);
-		drawContext.pose().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rotation));
+		drawContext.pose().multiply(Axis.POSITIVE_Z.rotationDegrees(rotation));
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 		mc.textRenderer.draw(text, 0, 0, color, shadow, drawContext.pose().peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);

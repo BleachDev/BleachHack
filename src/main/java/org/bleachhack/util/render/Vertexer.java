@@ -1,6 +1,6 @@
 package org.bleachhack.util.render;
 
-import net.minecraft.client.renderer.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;

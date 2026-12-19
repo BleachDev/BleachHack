@@ -24,7 +24,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.ListTag;
 
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -135,10 +135,10 @@ public class CmdEnchant extends Command {
 		if (item.getNbt() == null)
 			item.setNbt(new CompoundTag());
 		if (!item.getNbt().contains("Enchantments", 9)) {
-			item.getNbt().put("Enchantments", new NbtList());
+			item.getNbt().put("Enchantments", new ListTag());
 		}
 
-		NbtList listnbt = item.getNbt().getList("Enchantments", 10);
+		ListTag listnbt = item.getNbt().getList("Enchantments", 10);
 		CompoundTag compoundnbt = new CompoundTag();
 		compoundnbt.putString("id", String.valueOf(BuiltInRegistries.ENCHANTMENT.getId(e)));
 		compoundnbt.putInt("lvl", level);

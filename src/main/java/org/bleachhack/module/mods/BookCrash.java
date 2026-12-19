@@ -26,11 +26,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtString;
-import net.minecraft.network.protocol.c2s.play.ClickSlotC2SPacket;
-import net.minecraft.network.protocol.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.protocol.c2s.play.UpdateSignC2SPacket;
+import net.minecraft.network.protocol.game.ClickSlotC2SPacket;
+import net.minecraft.network.protocol.game.CreativeInventoryActionC2SPacket;
+import net.minecraft.network.protocol.game.UpdateSignC2SPacket;
 import net.minecraft.network.protocol.s2c.common.DisconnectS2CPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.core.BlockPos;
@@ -57,7 +57,7 @@ public class BookCrash extends Module {
 			return;
 
 		ItemStack bookObj = new ItemStack(Items.WRITABLE_BOOK);
-		NbtList list = new NbtList();
+		ListTag list = new ListTag();
 		CompoundTag tag = new CompoundTag();
 		String author = "Bleach";
 		String title = "\n Bleachhack Owns All \n";

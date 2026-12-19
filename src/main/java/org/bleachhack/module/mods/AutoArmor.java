@@ -29,7 +29,7 @@ import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolItem;
-import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 
 public class AutoArmor extends Module {

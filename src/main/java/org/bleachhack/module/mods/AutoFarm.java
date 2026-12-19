@@ -12,11 +12,12 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.*;
+import net.minecraft.world.phys.*;
 import net.minecraft.world.gen.feature.TreeFeature;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bleachhack.event.events.EventTick;
@@ -140,7 +141,7 @@ public class AutoFarm extends Module {
 				}
 			}
 
-			if (plantSetting.getState() && mc.world.getOtherEntities(null, new AABB(pos.up()), EntityPredicates.VALID_LIVING_ENTITY).isEmpty()) {
+			if (plantSetting.getState() && mc.world.getOtherEntities(null, new AABB(pos.up()), EntitySelector.VALID_LIVING_ENTITY).isEmpty()) {
 				if (block instanceof FarmlandBlock && mc.world.isAir(pos.up())) {
 					int slot = InventoryUtils.getSlot(true, i -> {
 						Item item = mc.player.getInventory().getStack(i).getItem();

@@ -9,7 +9,7 @@
 package org.bleachhack.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.world.InteractionHand;
 

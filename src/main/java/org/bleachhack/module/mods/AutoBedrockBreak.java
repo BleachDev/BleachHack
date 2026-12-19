@@ -21,8 +21,8 @@ import org.bleachhack.util.render.color.QuadColor;
 
 import net.minecraft.world.level.block.PistonBlock;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.protocol.c2s.play.PlayerInteractBlockC2SPacket;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;

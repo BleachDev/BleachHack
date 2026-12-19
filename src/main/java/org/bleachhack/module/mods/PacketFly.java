@@ -20,9 +20,9 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.c2s.play.VehicleMoveC2SPacket;
-import net.minecraft.network.protocol.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class PacketFly extends Module {

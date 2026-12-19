@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gl.PostEffectProcessor;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class MixinGameRenderer {
 
-	@Shadow private PostEffectProcessor postProcessor;
+	@Shadow private PostChain postProcessor;
 
 	@Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true)
 	private void onTiltViewWhenHurt(PoseStack matrixStack, float f, CallbackInfo ci) {
@@ -55,8 +55,8 @@ public class MixinGameRenderer {
 		return Mth.lerp(delta, first, second);
 	}
 
-	@Redirect(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/render/GameRenderer;postProcessor:Lnet/minecraft/client/gl/PostEffectProcessor;", ordinal = 0))
-	private PostEffectProcessor render_Shader(GameRenderer renderer, float tickDelta) {
+	@Redirect(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/render/GameRenderer;postProcessor:Lnet/minecraft/client/gl/PostChain;", ordinal = 0))
+	private PostChain render_Shader(GameRenderer renderer, float tickDelta) {
 		EventRenderShader event = new EventRenderShader(postProcessor);
 		BleachHack.eventBus.post(event);
 

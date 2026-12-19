@@ -21,9 +21,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket.Action;
-import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.game.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.game.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.core.BlockPos;
 
