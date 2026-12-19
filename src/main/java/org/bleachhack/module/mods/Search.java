@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
-import net.minecraft.network.protocol.game.PlayerRespawnS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -164,7 +164,7 @@ public class Search extends Module {
 	public void onReadPacket(EventPacket.Read event) {
 		if (event.getPacket() instanceof ClientboundDisconnectPacket
 				|| event.getPacket() instanceof ClientboundLoginPacket
-				|| event.getPacket() instanceof PlayerRespawnS2CPacket) {
+				|| event.getPacket() instanceof ClientboundRespawnPacket) {
 			foundBlocks.clear();
 			prevBlockList.clear();
 			processor.restartExecutor();

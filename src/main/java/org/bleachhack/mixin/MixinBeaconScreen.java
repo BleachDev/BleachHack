@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.world.entity.player.PlayerInventory;
 import net.minecraft.screen.BeaconScreenHandler;
@@ -34,7 +34,7 @@ public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconSc
 
 	@Inject(method = "init", at = @At("RETURN"))
 	private void init(CallbackInfo callback) {
-		addDrawableChild(ButtonWidget.builder(Component.literal("Unlock"), button -> unlocked = true)
+		addDrawableChild(Button.builder(Component.literal("Unlock"), button -> unlocked = true)
 				.position((width - backgroundWidth) / 2 + 2, (height - backgroundHeight) / 2 - 15).size(46, 14).build());
 	}
 

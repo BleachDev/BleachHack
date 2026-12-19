@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,7 +61,7 @@ public class EntityMenuScreen extends Screen {
 		double x = this.client.getWindow().getWidth() / 2d;
 		double y = this.client.getWindow().getHeight() / 2d;
 
-		KeyBinding.unpressAll();
+		KeyMapping.unpressAll();
 		InputConstants.setCursorParameters(this.client.getWindow().getHandle(), GLFW.GLFW_CURSOR_HIDDEN, x, y);
 	}
 

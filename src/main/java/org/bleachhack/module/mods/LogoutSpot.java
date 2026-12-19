@@ -1,7 +1,7 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.network.protocol.game.PlayerListS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
@@ -70,15 +70,15 @@ public class LogoutSpot extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (!(event.getPacket() instanceof PlayerListS2CPacket) || mc.world == null) {
+		if (!(event.getPacket() instanceof ClientboundPlayerInfoUpdatePacket) || mc.world == null) {
 			return;
 		}
 
-		/*PlayerListS2CPacket list = (PlayerListS2CPacket) event.getPacket();
+		/*ClientboundPlayerInfoUpdatePacket list = (ClientboundPlayerInfoUpdatePacket) event.getPacket();
 
 		// Spawns fake player when player leaves
-		if (list.getAction() == PlayerListS2CPacket.Action.REMOVE_PLAYER) {
-			for (PlayerListS2CPacket.Entry entry : list.getEntries()) {
+		if (list.getAction() == ClientboundPlayerInfoUpdatePacket.Action.REMOVE_PLAYER) {
+			for (ClientboundPlayerInfoUpdatePacket.Entry entry : list.getEntries()) {
 				Player player = mc.world.getPlayerByUuid(entry.getProfile().getId());
 
 				if (player != null && !mc.player.equals(player) && !players.containsKey(player.getUuid())) {
@@ -90,8 +90,8 @@ public class LogoutSpot extends Module {
 		}
 
 		// Removes fake player when player joins
-		if (list.getAction().equals(PlayerListS2CPacket.Action.ADD_PLAYER)) {
-			for (PlayerListS2CPacket.Entry entry : list.getEntries()) {
+		if (list.getAction().equals(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER)) {
+			for (ClientboundPlayerInfoUpdatePacket.Entry entry : list.getEntries()) {
 				Pair<PlayerCopyEntity, Long> fakePlayer = players.remove(entry.getProfile().getId());
 
 				if (fakePlayer != null && mc.world != null) {

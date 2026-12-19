@@ -19,7 +19,7 @@ import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.screen.ScreenHandler;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -193,7 +193,7 @@ public class AutoSteal extends Module {
 
 		if (mc.player != null) {
 			if (event.getScreen() instanceof AbstractContainerScreen) {
-				ScreenHandler handler = ((AbstractContainerScreen<?>) event.getScreen()).getScreenHandler();
+				AbstractContainerMenu handler = ((AbstractContainerScreen<?>) event.getScreen()).getScreenHandler();
 
 				if (handler instanceof ChestMenu) {
 					currentSyncId = handler.syncId;

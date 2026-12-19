@@ -11,7 +11,7 @@ package org.bleachhack.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.biome.ColorResolver;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventBiomeColor;

@@ -17,20 +17,20 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.client.gui.screens.multiplayer.ConnectScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.network.protocol.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.chat.Component;
 
 
 public class AutoReconnect extends Module {
 
-	public ServerInfo server;
+	public ServerData server;
 
 	public AutoReconnect() {
 		super("AutoReconnect", KEY_UNBOUND, ModuleCategory.MISC, "Shows reconnect options when disconnecting from a server.",
@@ -49,9 +49,9 @@ public class AutoReconnect extends Module {
 
 	@BleachSubscribe
 	public void sendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof HandshakeC2SPacket) {
-			HandshakeC2SPacket packet = (HandshakeC2SPacket) event.getPacket();
-			server = new ServerInfo("Server", packet.address() + ":" + packet.port(), ServerInfo.ServerType.LAN);
+		if (event.getPacket() instanceof ClientIntentionPacket) {
+			ClientIntentionPacket packet = (ClientIntentionPacket) event.getPacket();
+			server = new ServerData("Server", packet.address() + ":" + packet.port(), ServerData.ServerType.LAN);
 		}
 	}
 
@@ -59,7 +59,7 @@ public class AutoReconnect extends Module {
 
 		public long reconnectTime = Long.MAX_VALUE - 1000000L;
 
-		private ButtonWidget reconnectButton;
+		private Button reconnectButton;
 
 		public NewDisconnectScreen(DisconnectedScreen screen) {
 			super(screen.parent, screen.getTitle(), screen.reason);
@@ -71,11 +71,11 @@ public class AutoReconnect extends Module {
 			reconnectTime = System.currentTimeMillis();
 			int buttonH = Math.min(height / 2 + this.height / 2 + 9, height - 30);
 
-			addDrawableChild(ButtonWidget.builder(Component.literal("Reconnect"), button -> {
+			addDrawableChild(Button.builder(Component.literal("Reconnect"), button -> {
 				if (server != null)
-					ConnectScreen.connect(new MultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
 			}).position(width / 2 - 100, buttonH + 22).size(200, 20).build());
-			reconnectButton = addDrawableChild(ButtonWidget.builder(Component.empty(), button -> {
+			reconnectButton = addDrawableChild(Button.builder(Component.empty(), button -> {
 				getSetting(0).asToggle().setValue(!getSetting(0).asToggle().getState());
 				reconnectTime = System.currentTimeMillis();
 			}).position(width / 2 - 100, buttonH + 44).size(200, 20).build());
@@ -92,7 +92,7 @@ public class AutoReconnect extends Module {
 
 			if (reconnectTime + startTime < System.currentTimeMillis() && getSetting(0).asToggle().getState()) {
 				if (server != null)
-					ConnectScreen.connect(new MultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.address), server, false);
 			}
 		}
 

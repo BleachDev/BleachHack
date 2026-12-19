@@ -10,7 +10,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.BleachLogger;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.screen.CraftingScreenHandler;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ClickAction;
 
 public class AutoCraft extends Module {
@@ -49,14 +49,14 @@ public class AutoCraft extends Module {
 			return;
 		}
 
-		if (!(mc.player.currentScreenHandler instanceof CraftingScreenHandler))
+		if (!(mc.player.currentScreenHandler instanceof CraftingMenu))
 			return;
 
 		// quick hack
-		CraftingScreenHandler handler = (CraftingScreenHandler) mc.player.currentScreenHandler;
+		CraftingMenu handler = (CraftingMenu) mc.player.currentScreenHandler;
 		mc.player.getRecipeBook().setGuiOpen(handler.getCategory(), true);
 
-		CraftingScreenHandler currentScreenHandler = (CraftingScreenHandler) mc.player.currentScreenHandler;
+		CraftingMenu currentScreenHandler = (CraftingMenu) mc.player.currentScreenHandler;
 		var recipeResultCollectionList = mc.player.getRecipeBook().getOrderedResults();
 
 		boolean craftAll = getSetting(1).asToggle().getState();

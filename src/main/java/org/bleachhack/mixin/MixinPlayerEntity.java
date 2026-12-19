@@ -17,7 +17,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerInventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;

@@ -10,7 +10,7 @@ package org.bleachhack.mixin;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.option.OptionsScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.bleachhack.gui.BleachOptionsScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +27,7 @@ public abstract class MixinOptionsScreen extends Screen {
 
 	@Inject(method = "init", at = @At("RETURN"))
 	private void init(CallbackInfo callback) {
-		addDrawableChild(ButtonWidget.builder(Component.literal("BH"), button -> {
+		addDrawableChild(Button.builder(Component.literal("BH"), button -> {
 			client.setScreen(new BleachOptionsScreen(this));
 		}).position(this.width / 2 - 180, this.height / 6 + 120 - 6).size(20, 20).build());
 	}

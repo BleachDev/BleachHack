@@ -30,9 +30,9 @@ import com.google.common.collect.Streams;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.world.entity.projectile.thrown.EggEntity;
-import net.minecraft.world.entity.projectile.thrown.EnderPearlEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
@@ -76,9 +76,9 @@ public class Trajectories extends Module {
 
 		if (getSetting(4).asToggle().getState()) {
 			for (Entity e : mc.world.getEntities()) {
-				if (e instanceof ThrowableItemProjectile || e instanceof PersistentProjectileEntity) {
+				if (e instanceof ThrowableItemProjectile || e instanceof AbstractArrow) {
 					if (!getSetting(4).asToggle().getChild(0).asToggle().getState()
-							&& (e instanceof Snowball || e instanceof EggEntity || e instanceof EnderPearlEntity)) {
+							&& (e instanceof Snowball || e instanceof ThrownEgg || e instanceof ThrownEnderpearl)) {
 						continue;
 					}
 

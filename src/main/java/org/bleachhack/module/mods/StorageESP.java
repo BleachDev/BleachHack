@@ -12,17 +12,17 @@ import com.google.gson.JsonSyntaxException;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.*;
-import net.minecraft.world.level.block.enums.ChestType;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ItemFrameEntity;
-import net.minecraft.world.entity.vehicle.ChestMinecartEntity;
-import net.minecraft.world.entity.vehicle.FurnaceMinecartEntity;
-import net.minecraft.world.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import net.minecraft.world.item.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
@@ -147,7 +147,7 @@ public class StorageESP extends Module {
 				int[] color = getColorForEntity(e);
 				AABB box = e.getBoundingBox();
 
-				if (e instanceof ItemFrameEntity && ((ItemFrameEntity) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
+				if (e instanceof ItemFrame && ((ItemFrame) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
 					Axis axis = e.getHorizontalFacing().getAxis();
 					box = box.expand(axis == Axis.X ? 0 : 0.125, axis == Axis.Y ? 0 : 0.125, axis == Axis.Z ? 0 : 0.125);
 				}
@@ -207,16 +207,16 @@ public class StorageESP extends Module {
 	}
 
 	private int[] getColorForEntity(Entity e) {
-		if (e instanceof ChestMinecartEntity && getSetting(11).asToggle().getState()) {
+		if (e instanceof MinecartChest && getSetting(11).asToggle().getState()) {
 			return new int[] { 255, 165, 75 };
-		} else if (e instanceof FurnaceMinecartEntity && getSetting(12).asToggle().getState()) {
+		} else if (e instanceof MinecartFurnace && getSetting(12).asToggle().getState()) {
 			return new int[] { 128, 128, 128 };
-		} else if (e instanceof HopperMinecartEntity && getSetting(13).asToggle().getState()) {
+		} else if (e instanceof MinecartHopper && getSetting(13).asToggle().getState()) {
 			return new int[] { 115, 115, 155 };
-		} else if (e instanceof ItemFrameEntity && getSetting(14).asToggle().getState()) {
-			if (((ItemFrameEntity) e).getHeldItemStack().isEmpty()) {
+		} else if (e instanceof ItemFrame && getSetting(14).asToggle().getState()) {
+			if (((ItemFrame) e).getHeldItemStack().isEmpty()) {
 				return new int[] { 115, 25, 25 };
-			} else if (((ItemFrameEntity) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
+			} else if (((ItemFrame) e).getHeldItemStack().getItem() == Items.FILLED_MAP) {
 				return new int[] { 25, 25, 128 };
 			} else {
 				return new int[] { 25, 115, 25 };

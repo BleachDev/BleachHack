@@ -68,8 +68,8 @@ public class ChunkProcessor {
 			BlockUpdateS2CPacket packet = (BlockUpdateS2CPacket) event.getPacket();
 
 			executor.execute(() -> updateBlockConsumer.accept(packet.getPos(), packet.getState()));
-		} else if (updateBlockConsumer != null && event.getPacket() instanceof ExplosionS2CPacket) {
-			ExplosionS2CPacket packet = (ExplosionS2CPacket) event.getPacket();
+		} else if (updateBlockConsumer != null && event.getPacket() instanceof ClientboundExplodePacket) {
+			ClientboundExplodePacket packet = (ClientboundExplodePacket) event.getPacket();
 
 			for (BlockPos pos: packet.getAffectedBlocks()) {
 				executor.execute(() -> updateBlockConsumer.accept(pos, Blocks.AIR.getDefaultState()));

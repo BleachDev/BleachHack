@@ -13,7 +13,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.server.packs.resources.ResourceType;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public class ProtocolScreen extends Screen {
 	private EditBox protocolField; // int
 	private EditBox packVerField; // int
 	private EditBox brandField;
-	private ButtonWidget addButton;
+	private Button addButton;
 	private Screen parent;
 
 	public ProtocolScreen(Screen parent) {
@@ -39,7 +39,7 @@ public class ProtocolScreen extends Screen {
 	public void init() {
 		super.init();
 
-		addButton = addDrawableChild(ButtonWidget.builder(Component.literal("Done"), button -> {
+		addButton = addDrawableChild(Button.builder(Component.literal("Done"), button -> {
 			int i = Integer.parseInt(protocolField.getText());
 			int i1 = Integer.parseInt(packVerField.getText());
 
@@ -53,7 +53,7 @@ public class ProtocolScreen extends Screen {
 			close();
 		}).position(width / 2 - 100, height / 2 + 50).size(196, 20).build());
 
-		addDrawableChild(ButtonWidget.builder(Component.literal("Cancel"),
+		addDrawableChild(Button.builder(Component.literal("Cancel"),
 				button -> close()).position(width / 2 - 100, height / 2 + 73).size(196, 20).build());
 
 		versionField = addDrawableChild(new EditBox(textRenderer, width / 2 - 98, height / 2 - 60, 196, 18, Component.empty()));
@@ -70,11 +70,11 @@ public class ProtocolScreen extends Screen {
 		brandField = addDrawableChild(new EditBox(textRenderer, width / 2 - 98, height / 2 + 15, 128, 18, Component.empty()));
 		brandField.setText(ClientBrandRetriever.getClientModName());
 		
-		addDrawableChild(ButtonWidget.builder(Component.literal("V"),
+		addDrawableChild(Button.builder(Component.literal("V"),
 				button -> brandField.setText("vanilla")).position(width / 2 + 33, height / 2 + 14).size(20, 20).build());
-		addDrawableChild(ButtonWidget.builder(Component.literal("Fa"),
+		addDrawableChild(Button.builder(Component.literal("Fa"),
 				button -> brandField.setText("fabric")).position(width / 2 + 56, height / 2 + 14).size(20, 20).build());
-		addDrawableChild(ButtonWidget.builder(Component.literal("Fo"),
+		addDrawableChild(Button.builder(Component.literal("Fo"),
 				button -> brandField.setText("forge")).position(width / 2 + 79, height / 2 + 14).size(20, 20).build());
 	}
 

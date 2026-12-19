@@ -24,11 +24,11 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.JigsawBlockScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.JigsawBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
-import net.minecraft.client.gui.screens.inventory.StructureBlockScreen;
-import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen;
+import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -111,7 +111,7 @@ public class NoSlow extends Module {
 		/* Inventory */
 		if (getSetting(6).asToggle().getState() && shouldInvMove(mc.currentScreen)) {
 
-			for (KeyBinding k : new KeyBinding[] { mc.options.forwardKey, mc.options.backKey,
+			for (KeyMapping k : new KeyMapping[] { mc.options.forwardKey, mc.options.backKey,
 					mc.options.leftKey, mc.options.rightKey, mc.options.jumpKey, mc.options.sprintKey }) {
 				k.setPressed(InputConstants.isKeyPressed(mc.getWindow().getHandle(),
 						InputConstants.fromTranslationKey(k.getBoundKeyTranslationKey()).getCode()));
@@ -191,9 +191,9 @@ public class NoSlow extends Module {
 		return !(screen instanceof ChatScreen
 				|| screen instanceof BookEditScreen
 				|| screen instanceof SignEditScreen
-				|| screen instanceof JigsawBlockScreen
-				|| screen instanceof StructureBlockScreen
+				|| screen instanceof JigsawBlockEditScreen
+				|| screen instanceof StructureBlockEditScreen
 				|| screen instanceof AnvilScreen
-				|| screen instanceof CreativeInventoryScreen);
+				|| screen instanceof CreativeModeInventoryScreen);
 	}
 }
