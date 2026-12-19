@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.world.entity.passive.AbstractHorseEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventEntityControl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ import net.minecraft.world.entity.passive.PigEntity;
 import net.minecraft.world.entity.passive.StriderEntity;
 import net.minecraft.world.World;
 
-@Mixin({AbstractHorseEntity.class, PigEntity.class, StriderEntity.class})
+@Mixin({AbstractHorse.class, PigEntity.class, StriderEntity.class})
 public abstract class MixinLlamaPigStriderEntity extends AnimalEntity {
 
 	private MixinLlamaPigStriderEntity(EntityType<? extends AnimalEntity> entityType, World world) {

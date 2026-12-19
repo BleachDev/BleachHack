@@ -29,15 +29,15 @@ import com.google.gson.JsonElement;
 
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.client.particle.CampfireSmokeParticle;
-import net.minecraft.client.particle.ElderGuardianAppearanceParticle;
-import net.minecraft.client.particle.ExplosionLargeParticle;
-import net.minecraft.client.particle.FireworksSparkParticle.FireworkParticle;
+import net.minecraft.client.particle.ElderGuardianParticle;
+import net.minecraft.client.particle.ExplodeParticle;
+import net.minecraft.client.particle.FireworkParticles.FireworkParticle;
 import net.minecraft.world.entity.ExperienceOrbEntity;
 import net.minecraft.world.entity.FallingBlockEntity;
-import net.minecraft.world.entity.ItemEntity;
-import net.minecraft.world.entity.decoration.ArmorStandEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
-import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.particle.ParticleTypes;
 
 import net.minecraft.network.chat.Component;
@@ -136,9 +136,9 @@ public class NoRender extends Module {
 
 	@BleachSubscribe
 	public void onEntityRender(EventEntityRender.Single.Pre event) {
-		if ((isEntityToggled(0) && event.getEntity() instanceof ArmorStandEntity)
+		if ((isEntityToggled(0) && event.getEntity() instanceof ArmorStand)
 				|| (isEntityToggled(1) && event.getEntity() instanceof FallingBlockEntity)
-				|| (isEntityToggled(2) && event.getEntity() instanceof AbstractMinecartEntity)
+				|| (isEntityToggled(2) && event.getEntity() instanceof AbstractMinecart)
 				|| (isEntityToggled(3) && event.getEntity() instanceof Snowball)
 				|| (isEntityToggled(4) && event.getEntity() instanceof ExperienceOrbEntity)
 				|| (isEntityToggled(5) && event.getEntity() instanceof ItemEntity)) {
@@ -170,9 +170,9 @@ public class NoRender extends Module {
 
 	@BleachSubscribe
 	public void onParticle(EventParticle.Normal event) {
-		if ((isWorldToggled(2) && event.getParticle() instanceof ElderGuardianAppearanceParticle)
+		if ((isWorldToggled(2) && event.getParticle() instanceof ElderGuardianParticle)
 				|| (isParticleToggled(0) && event.getParticle() instanceof CampfireSmokeParticle)
-				|| (isParticleToggled(1) && event.getParticle() instanceof ExplosionLargeParticle && Math.abs(event.getParticle().getBoundingBox().hashCode()) % 101 >= getParticleChild(1).getChild(0).asSlider().getValueInt())
+				|| (isParticleToggled(1) && event.getParticle() instanceof ExplodeParticle && Math.abs(event.getParticle().getBoundingBox().hashCode()) % 101 >= getParticleChild(1).getChild(0).asSlider().getValueInt())
 				|| (isParticleToggled(2) && event.getParticle() instanceof FireworkParticle)) {
 			event.setCancelled(true);
 		}

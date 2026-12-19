@@ -21,7 +21,7 @@ import org.bleachhack.util.world.EntityUtils;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
@@ -111,7 +111,7 @@ public class AutoLog extends Module {
 
 		if (getSetting(2).asToggle().getState()) {
 			for (Entity e: mc.world.getEntities()) {
-				if (e instanceof EndCrystalEntity && mc.player.distanceTo(e) <= getSetting(2).asToggle().getChild(0).asSlider().getValue()) {
+				if (e instanceof EndCrystal && mc.player.distanceTo(e) <= getSetting(2).asToggle().getChild(0).asSlider().getValue()) {
 					return Component.literal("[AutoLog] End crystal appeared within range.");
 				}
 			}

@@ -9,7 +9,7 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.client.gui.screens.ingame.SignEditScreen;
+import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import org.bleachhack.event.events.EventOpenScreen;
 import org.bleachhack.event.events.EventPacket;

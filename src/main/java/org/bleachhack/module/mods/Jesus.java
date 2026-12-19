@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShapes;
+import net.minecraft.world.phys.shapes.Shapes;
 
 public class Jesus extends Module {
 
@@ -54,7 +54,7 @@ public class Jesus extends Module {
 				&& !mc.player.isSneaking()
 				&& !mc.player.isTouchingWater()
 				&& mc.player.getY() >= event.getPos().getY() + 0.9) {
-			event.setShape(VoxelShapes.cuboid(0, 0, 0, 1, 0.9, 1));
+			event.setShape(Shapes.cuboid(0, 0, 0, 1, 0.9, 1));
 		}
 	}
 	

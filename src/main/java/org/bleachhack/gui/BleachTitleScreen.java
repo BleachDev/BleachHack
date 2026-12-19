@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screens.option.OptionsScreen;
 import net.minecraft.client.gui.screens.world.SelectWorldScreen;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.MutableComponent;

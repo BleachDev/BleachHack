@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
-import net.minecraft.world.phys.shapes.VoxelShapes;
+import net.minecraft.world.phys.shapes.Shapes;
 
 public class Solidify extends Module {
 
@@ -50,7 +50,7 @@ public class Solidify extends Module {
 				|| (getSetting(4).asToggle().getState() && event.getState().getBlock() instanceof SweetBerryBushBlock)
 				|| (getSetting(5).asToggle().getState() && event.getState().getBlock() instanceof HoneyBlock)
 				|| (getSetting(6).asToggle().getState() && event.getState().getBlock() instanceof PowderSnowBlock)) {
-			event.setShape(VoxelShapes.fullCube());
+			event.setShape(Shapes.fullCube());
 		}
 	}
 

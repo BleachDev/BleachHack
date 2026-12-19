@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ShapeContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.phys.shapes.VoxelShapes;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.BlockCollisionSpliterator;
 import net.minecraft.world.BlockView;
 
@@ -32,7 +32,7 @@ public class MixinBlockCollisionSpliterator {
 		BleachHack.eventBus.post(event);
 
 		if (event.isCancelled()) {
-			return VoxelShapes.empty();
+			return Shapes.empty();
 		}
 
 		return event.getShape();

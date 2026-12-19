@@ -21,13 +21,13 @@ import org.bleachhack.util.render.color.LineColor;
 import org.bleachhack.util.world.EntityUtils;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ItemEntity;
-import net.minecraft.world.entity.decoration.ArmorStandEntity;
-import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
-import net.minecraft.world.entity.vehicle.BoatEntity;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.phys.Vec3;
 
 public class Tracers extends Module {
@@ -94,11 +94,11 @@ public class Tracers extends Module {
 			return getSetting(2).asToggle().getChild(0).asColor().getRGBArray();
 		} else if (e instanceof ItemEntity && getSetting(3).asToggle().getState()) {
 			return getSetting(3).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof EndCrystalEntity && getSetting(4).asToggle().getState()) {
+		} else if (e instanceof EndCrystal && getSetting(4).asToggle().getState()) {
 			return getSetting(4).asToggle().getChild(0).asColor().getRGBArray();
-		} else if ((e instanceof BoatEntity || e instanceof AbstractMinecartEntity) && getSetting(5).asToggle().getState()) {
+		} else if ((e instanceof Boat || e instanceof AbstractMinecart) && getSetting(5).asToggle().getState()) {
 			return getSetting(5).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof ArmorStandEntity && getSetting(6).asToggle().getState()) {
+		} else if (e instanceof ArmorStand && getSetting(6).asToggle().getState()) {
 			return getSetting(6).asToggle().getChild(0).asColor().getRGBArray();
 		}
 

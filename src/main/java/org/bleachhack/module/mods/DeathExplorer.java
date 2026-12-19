@@ -20,7 +20,7 @@ import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.network.protocol.game.GameJoinS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 
 public class DeathExplorer extends Module {
 
@@ -63,7 +63,7 @@ public class DeathExplorer extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (event.getPacket() instanceof GameJoinS2CPacket) {
+		if (event.getPacket() instanceof ClientboundLoginPacket) {
 			dead = false;
 		}
 	}

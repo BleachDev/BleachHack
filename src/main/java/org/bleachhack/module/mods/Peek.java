@@ -30,9 +30,9 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.client.gui.screens.ingame.BookScreen;
-import net.minecraft.client.gui.screens.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.TooltipComponent;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipComponent;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.BufferRenderer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -43,11 +43,11 @@ import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.FilledMapItem;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.map.MapState;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
@@ -73,11 +73,11 @@ public class Peek extends Module {
 
 	@BleachSubscribe
 	public void drawScreen(EventRenderTooltip event) {
-		if (!(event.getScreen() instanceof HandledScreen)) {
+		if (!(event.getScreen() instanceof AbstractContainerScreen)) {
 			return;
 		}
 
-		Slot slot = ((HandledScreen<?>) event.getScreen()).focusedSlot;
+		Slot slot = ((AbstractContainerScreen<?>) event.getScreen()).focusedSlot;
 		if (slot == null)
 			return;
 
@@ -190,8 +190,8 @@ public class Peek extends Module {
 
 		RenderSystem.setShader(GameRenderer::getPositionTexProgram);
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		RenderSystem.setShaderTexture(0, BookScreen.BOOK_TEXTURE);
-		drawContext.drawTexture(BookScreen.BOOK_TEXTURE, mouseX, mouseY - 143, 0,
+		RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_TEXTURE);
+		drawContext.drawTexture(BookViewScreen.BOOK_TEXTURE, mouseX, mouseY - 143, 0,
 				0, 0,
 				134, 134,
 				179, 179);
@@ -227,8 +227,8 @@ public class Peek extends Module {
 			return;
 		}
 
-		Integer id = FilledMapItem.getMapId(slot.getStack());
-		MapState mapState = FilledMapItem.getMapState(id, mc.world);
+		Integer id = MapItem.getMapId(slot.getStack());
+		MapItemSavedData mapState = MapItem.getMapState(id, mc.world);
 
 		if (mapState == null) {
 			return;

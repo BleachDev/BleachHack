@@ -10,8 +10,8 @@ package org.bleachhack.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.screens.ingame.BeaconScreen;
-import net.minecraft.client.gui.screens.ingame.HandledScreen;
+import net.minecraft.client.gui.screens.inventory.BeaconScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.world.entity.player.PlayerInventory;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BeaconScreen.class)
-public abstract class MixinBeaconScreen extends HandledScreen<BeaconScreenHandler> {
+public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconScreenHandler> {
 
 	@Unique private boolean unlocked = false;
 

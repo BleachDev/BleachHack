@@ -33,7 +33,7 @@ import com.google.common.collect.Streams;
 
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ArmorStandEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.world.InteractionHand;
@@ -142,7 +142,7 @@ public class Killaura extends Module {
 				.filter(e -> (EntityUtils.isPlayer(e) && getSetting(1).asToggle().getState())
 						|| (EntityUtils.isMob(e) && getSetting(2).asToggle().getState())
 						|| (EntityUtils.isAnimal(e) && getSetting(3).asToggle().getState())
-						|| (e instanceof ArmorStandEntity && getSetting(4).asToggle().getState())
+						|| (e instanceof ArmorStand && getSetting(4).asToggle().getState())
 						|| ((e instanceof ShulkerBullet || e instanceof AbstractHurtingProjectile) && getSetting(5).asToggle().getState()))
 				.sorted(comparator)
 				.limit(getSetting(7).asToggle().getState() ? getSetting(7).asToggle().getChild(0).asSlider().getValueLong() : 1L)

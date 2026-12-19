@@ -31,13 +31,13 @@ import org.bleachhack.util.world.EntityUtils;
 import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ItemEntity;
-import net.minecraft.world.entity.decoration.ArmorStandEntity;
-import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
-import net.minecraft.world.entity.vehicle.BoatEntity;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.resources.Identifier;
 
 public class ESP extends Module {
@@ -138,11 +138,11 @@ public class ESP extends Module {
 			return getSetting(6).asToggle().getChild(0).asColor().getRGBArray();
 		} else if (e instanceof ItemEntity && getSetting(7).asToggle().getState()) {
 			return getSetting(7).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof EndCrystalEntity && getSetting(8).asToggle().getState()) {
+		} else if (e instanceof EndCrystal && getSetting(8).asToggle().getState()) {
 			return getSetting(8).asToggle().getChild(0).asColor().getRGBArray();
-		} else if ((e instanceof BoatEntity || e instanceof AbstractMinecartEntity) && getSetting(9).asToggle().getState()) {
+		} else if ((e instanceof Boat || e instanceof AbstractMinecart) && getSetting(9).asToggle().getState()) {
 			return getSetting(9).asToggle().getChild(0).asColor().getRGBArray();
-		} else if (e instanceof ArmorStandEntity && getSetting(10).asToggle().getState()) {
+		} else if (e instanceof ArmorStand && getSetting(10).asToggle().getState()) {
 			return getSetting(10).asToggle().getChild(0).asColor().getRGBArray();
 		}
 

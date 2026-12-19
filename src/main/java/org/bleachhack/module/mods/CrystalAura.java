@@ -12,7 +12,7 @@ import com.google.common.collect.Streams;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.InteractionHand;
@@ -107,16 +107,16 @@ public class CrystalAura extends Module {
 
 		// Explode
 		SettingToggle explodeToggle = getSetting(3).asToggle();
-		List<EndCrystalEntity> nearestCrystals = Streams.stream(mc.world.getEntities())
-				.filter(e -> e instanceof EndCrystalEntity)
-				.map(e -> (EndCrystalEntity) e)
+		List<EndCrystal> nearestCrystals = Streams.stream(mc.world.getEntities())
+				.filter(e -> e instanceof EndCrystal)
+				.map(e -> (EndCrystal) e)
 				.sorted(Comparator.comparing(mc.player::distanceTo))
 				.toList();
 
 		int breaks = 0;
 		if (explodeToggle.getState() && !nearestCrystals.isEmpty() && breakCooldown <= 0) {
 			boolean end = false;
-			for (EndCrystalEntity c : nearestCrystals) {
+			for (EndCrystal c : nearestCrystals) {
 				if (mc.player.distanceTo(c) > getSetting(7).asSlider().getValue()
 						|| mc.world.getOtherEntities(null, new AABB(c.getPos(), c.getPos()).expand(7), targets::contains).isEmpty())
 					continue;

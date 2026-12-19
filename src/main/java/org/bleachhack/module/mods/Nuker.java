@@ -10,8 +10,8 @@ package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.FluidBlock;
-import net.minecraft.client.particle.BlockDustParticle;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.*;
 import net.minecraft.world.phys.*;
@@ -96,7 +96,7 @@ public class Nuker extends Module {
 									: mc.player.getPos().distanceTo(Vec3.ofCenter(pos));
 
 					BlockState state = mc.world.getBlockState(pos);
-					if (distTo - 0.5 > getSetting(4).asSlider().getValue() || state.isAir() || state.getBlock() instanceof FluidBlock)
+					if (distTo - 0.5 > getSetting(4).asSlider().getValue() || state.isAir() || state.getBlock() instanceof LiquidBlock)
 						continue;
 
 					if (filterToggler.getState()) {
@@ -211,7 +211,7 @@ public class Nuker extends Module {
 
 	@BleachSubscribe
 	public void onParticle(EventParticle.Normal event) {
-		if (event.getParticle() instanceof BlockDustParticle && getSetting(10).asToggle().getState()) {
+		if (event.getParticle() instanceof TerrainParticle && getSetting(10).asToggle().getState()) {
 			event.setCancelled(true);
 		}
 	}

@@ -14,13 +14,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
-import net.minecraft.network.protocol.game.GameJoinS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.PlayerRespawnS2CPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.phys.shapes.VoxelShapes;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.event.events.EventWorldRender;
@@ -163,7 +163,7 @@ public class Search extends Module {
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
 		if (event.getPacket() instanceof ClientboundDisconnectPacket
-				|| event.getPacket() instanceof GameJoinS2CPacket
+				|| event.getPacket() instanceof ClientboundLoginPacket
 				|| event.getPacket() instanceof PlayerRespawnS2CPacket) {
 			foundBlocks.clear();
 			prevBlockList.clear();
@@ -186,7 +186,7 @@ public class Search extends Module {
 
 			VoxelShape voxelShape = state.getOutlineShape(mc.world, pos);
 			if (voxelShape.isEmpty()) {
-				voxelShape = VoxelShapes.cuboid(0, 0, 0, 1, 1, 1);
+				voxelShape = Shapes.cuboid(0, 0, 0, 1, 1, 1);
 			}
 
 			if (mode == 0 || mode == 2) {

@@ -11,7 +11,7 @@ package org.bleachhack.module.mods;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.client.gui.screens.ingame.HandledScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
@@ -192,8 +192,8 @@ public class AutoSteal extends Module {
 		currentSyncId = -1;
 
 		if (mc.player != null) {
-			if (event.getScreen() instanceof HandledScreen) {
-				ScreenHandler handler = ((HandledScreen<?>) event.getScreen()).getScreenHandler();
+			if (event.getScreen() instanceof AbstractContainerScreen) {
+				ScreenHandler handler = ((AbstractContainerScreen<?>) event.getScreen()).getScreenHandler();
 
 				if (handler instanceof GenericContainerScreenHandler) {
 					currentSyncId = handler.syncId;

@@ -19,10 +19,10 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.PlayerCopyEntity;
 
-import net.minecraft.client.gui.screens.ingame.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityPose;
-import net.minecraft.world.entity.passive.AbstractHorseEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -103,7 +103,7 @@ public class Freecam extends Module {
 
 	@BleachSubscribe
 	public void onOpenScreen(EventOpenScreen event) {
-		if (getSetting(1).asToggle().getState() && riding instanceof AbstractHorseEntity) {
+		if (getSetting(1).asToggle().getState() && riding instanceof AbstractHorse) {
 			if (event.getScreen() instanceof InventoryScreen) {
 				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
 				event.setCancelled(true);

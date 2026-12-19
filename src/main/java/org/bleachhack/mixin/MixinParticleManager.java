@@ -11,7 +11,7 @@ package org.bleachhack.mixin;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.particle.ParticleEffect;
+import net.minecraft.core.particles.ParticleOptions;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventParticle;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,8 +32,8 @@ public class MixinParticleManager {
 		}
 	}
 
-	@Inject(method = "addEmitter(Lnet/minecraft/entity/Entity;Lnet/minecraft/particle/ParticleEffect;)V", at = @At("HEAD"), cancellable = true)
-	private void addEmitter(Entity entity, ParticleEffect particleEffect, CallbackInfo callback) {
+	@Inject(method = "addEmitter(Lnet/minecraft/entity/Entity;Lnet/minecraft/particle/ParticleOptions;)V", at = @At("HEAD"), cancellable = true)
+	private void addEmitter(Entity entity, ParticleOptions particleEffect, CallbackInfo callback) {
 		EventParticle.Emitter event = new EventParticle.Emitter(particleEffect);
 		BleachHack.eventBus.post(event);
 
@@ -42,8 +42,8 @@ public class MixinParticleManager {
 		}
 	}
 
-	@Inject(method = "addEmitter(Lnet/minecraft/entity/Entity;Lnet/minecraft/particle/ParticleEffect;I)V", at = @At("HEAD"), cancellable = true)
-	private void addEmitter_(Entity entity, ParticleEffect particleEffect, int maxAge, CallbackInfo callback) {
+	@Inject(method = "addEmitter(Lnet/minecraft/entity/Entity;Lnet/minecraft/particle/ParticleOptions;I)V", at = @At("HEAD"), cancellable = true)
+	private void addEmitter_(Entity entity, ParticleOptions particleEffect, int maxAge, CallbackInfo callback) {
 		EventParticle.Emitter event = new EventParticle.Emitter(particleEffect);
 		BleachHack.eventBus.post(event);
 

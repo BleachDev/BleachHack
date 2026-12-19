@@ -11,7 +11,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.screen.GrindstoneScreenHandler;
+import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.ClickAction;
 
 public class AutoGrind extends Module {
@@ -33,10 +33,10 @@ public class AutoGrind extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (!(mc.player.currentScreenHandler instanceof GrindstoneScreenHandler))
+		if (!(mc.player.currentScreenHandler instanceof GrindstoneMenu))
 			return;
 
-		GrindstoneScreenHandler handler = (GrindstoneScreenHandler) mc.player.currentScreenHandler;
+		GrindstoneMenu handler = (GrindstoneMenu) mc.player.currentScreenHandler;
 
 		// if there's already an item in the grindstone, don't do anything
 		if (!(handler.getSlot(0).getStack().isEmpty() && handler.getSlot(1).getStack().isEmpty()))
@@ -70,7 +70,7 @@ public class AutoGrind extends Module {
 		return (enchants - curses > 0);
 	}
 
-	private void doGrind(GrindstoneScreenHandler handler, int destinationSlot) {
+	private void doGrind(GrindstoneMenu handler, int destinationSlot) {
 		// pick up from grindstone output slot (2)
 		mc.interactionManager.clickSlot(handler.syncId, 2, 0, ClickAction.PICKUP, mc.player);
 		// click the original slot to put the de-enchanted item back

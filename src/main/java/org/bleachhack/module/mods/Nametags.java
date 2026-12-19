@@ -15,24 +15,24 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.enchantment.Enchantment;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ItemEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStandEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.passive.FoxEntity;
-import net.minecraft.world.entity.passive.AbstractHorseEntity;
-import net.minecraft.world.entity.passive.TameableEntity;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.GameMode;
+import net.minecraft.world.level.GameType;
 import org.apache.commons.lang3.StringUtils;
 import org.bleachhack.BleachHack;
 import org.bleachhack.command.commands.CmdEntityStats;
@@ -152,7 +152,7 @@ public class Nametags extends Module {
 				|| (EntityUtils.isAnimal(event.getEntity()) && getSetting(2).asToggle().getState())
 				|| (event.getEntity() instanceof Monster && getSetting(3).asToggle().getState())
 				|| (event.getEntity() instanceof ItemEntity && getSetting(4).asToggle().getState())
-				|| (event.getEntity() instanceof ArmorStandEntity && getSetting(5).asToggle().getState()))
+				|| (event.getEntity() instanceof ArmorStand && getSetting(5).asToggle().getState()))
 			event.setCancelled(true);
 	}
 
@@ -180,8 +180,8 @@ public class Nametags extends Module {
 				List<Component> lines = getAnimalLines((LivingEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
 
-				if (getSetting(2).asToggle().getChild(1).asToggle().getState() && entity instanceof FoxEntity) {
-					drawItems(rPos.x, rPos.y + (lines.size() + 1) * 0.25 * scale, rPos.z, scale, List.of(((FoxEntity) entity).getMainHandStack()));
+				if (getSetting(2).asToggle().getChild(1).asToggle().getState() && entity instanceof Fox) {
+					drawItems(rPos.x, rPos.y + (lines.size() + 1) * 0.25 * scale, rPos.z, scale, List.of(((Fox) entity).getMainHandStack()));
 				}
 			} else if (entity instanceof Monster && getSetting(3).asToggle().getState()) {
 				double scale = Math.max(getSetting(3).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
@@ -197,7 +197,7 @@ public class Nametags extends Module {
 
 				List<Component> lines = getItemLines((ItemEntity) entity);
 				drawLines(rPos.x, rPos.y, rPos.z, scale, lines);
-			} else if (entity instanceof ArmorStandEntity && getSetting(5).asToggle().getState()) {
+			} else if (entity instanceof ArmorStand && getSetting(5).asToggle().getState()) {
 				double scale = Math.max(getSetting(5).asToggle().getChild(0).asSlider().getValue() * (mc.cameraEntity.distanceTo(entity) / 20), 1);
 
 				drawItems(rPos.x, rPos.y + 0.25 * scale, rPos.z, scale, getMainEquipment(entity));
@@ -278,7 +278,7 @@ public class Nametags extends Module {
 		}
 
 		if (getSetting(1).asToggle().getChild(5).asToggle().getState() && playerEntry != null) { // GM
-			mainText.add(Component.literal("[" + playerEntry.getGameMode().toString().substring(0, playerEntry.getGameMode() == GameMode.SPECTATOR ? 2 : 1) + "]").formatted(ChatFormatting.GOLD));
+			mainText.add(Component.literal("[" + playerEntry.getGameMode().toString().substring(0, playerEntry.getGameMode() == GameType.SPECTATOR ? 2 : 1) + "]").formatted(ChatFormatting.GOLD));
 		}
 
 		if (!mainText.isEmpty())
@@ -290,12 +290,12 @@ public class Nametags extends Module {
 	public List<Component> getAnimalLines(LivingEntity animal) {
 		List<Component> lines = new ArrayList<>();
 
-		if (animal instanceof AbstractHorseEntity || animal instanceof TameableEntity) {
-			boolean tame = animal instanceof AbstractHorseEntity
-					? ((AbstractHorseEntity) animal).isTame() : ((TameableEntity) animal).isTamed();
+		if (animal instanceof AbstractHorse || animal instanceof TamableAnimal) {
+			boolean tame = animal instanceof AbstractHorse
+					? ((AbstractHorse) animal).isTame() : ((TamableAnimal) animal).isTamed();
 
-			UUID ownerUUID = animal instanceof AbstractHorseEntity
-					? ((AbstractHorseEntity) animal).getOwnerUuid() : ((TameableEntity) animal).getOwnerUuid();
+			UUID ownerUUID = animal instanceof AbstractHorse
+					? ((AbstractHorse) animal).getOwnerUuid() : ((TamableAnimal) animal).getOwnerUuid();
 
 			if (getSetting(2).asToggle().getChild(4).asToggle().getState() && !animal.isBaby()
 					&& (getSetting(2).asToggle().getChild(4).asToggle().getChild(0).asMode().getMode() != 1 || tame)) {
@@ -324,8 +324,8 @@ public class Nametags extends Module {
 				}
 			}
 
-			if (getSetting(2).asToggle().getChild(6).asToggle().getState() && animal instanceof AbstractHorseEntity) {
-				AbstractHorseEntity he = (AbstractHorseEntity) animal;
+			if (getSetting(2).asToggle().getChild(6).asToggle().getState() && animal instanceof AbstractHorse) {
+				AbstractHorse he = (AbstractHorse) animal;
 
 				lines.add(0, Component.literal(
 						CmdEntityStats.getSpeed(he) + " m/s" + ChatFormatting.GRAY + " | " + ChatFormatting.RESET + CmdEntityStats.getJumpHeight(he) + " Jump")

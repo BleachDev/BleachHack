@@ -13,7 +13,7 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.util.InventoryUtils;
 
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.entity.projectile.FishingBobberEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.InteractionHand;
@@ -41,7 +41,7 @@ public class AutoFish extends Module {
 		if (mc.player.fishHook != null) {
 			threwRod = false;
 
-			boolean caughtFish = mc.player.fishHook.getDataTracker().get(FishingBobberEntity.CAUGHT_FISH);
+			boolean caughtFish = mc.player.fishHook.getDataTracker().get(FishingHook.CAUGHT_FISH);
 			if (!reeledFish && caughtFish) {
 				InteractionHand hand = getHandWithRod();
 				if (hand != null) {
