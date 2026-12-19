@@ -30,7 +30,7 @@ public class SettingButton extends ModuleSetting<Void> {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, getName(), x + 3, y + 2, 0xcfe0cf);
+		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);

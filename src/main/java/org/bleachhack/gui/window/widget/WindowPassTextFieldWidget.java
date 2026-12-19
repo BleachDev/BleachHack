@@ -16,7 +16,7 @@ public class WindowPassTextFieldWidget extends WindowTextFieldWidget {
 	}
 
 	private Font createTextRenderer() {
-		return new Font(mc.textRenderer.fontStorageAccessor, false) {
+		return new Font(mc.font.fontStorageAccessor, false) {
 			@Override
 			public int draw(String text, float x, float y, int color, boolean shadow, Matrix4f matrix, VertexConsumerProvider vertexConsumers, TextLayerType textLayerType, int backgroundColor, int light, boolean rightToLeft) {
 				return super.draw(hide(text), x, y, color, shadow, matrix, vertexConsumers, textLayerType, backgroundColor, light, rightToLeft);

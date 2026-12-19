@@ -65,7 +65,7 @@ public class Window {
 	}
 
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY) {
-		Font textRend = Minecraft.getInstance().textRenderer;
+		Font textRend = Minecraft.getInstance().font;
 
 		if (dragging) {
 			x2 = (x2 - x1) + mouseX - dragOffX - Math.min(0, mouseX - dragOffX);

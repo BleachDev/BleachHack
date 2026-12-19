@@ -146,7 +146,7 @@ public class BleachTitleScreen extends WindowScreen {
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		this.renderBackground(drawContext, mouseX, mouseY, delta);
 
-		int copyWidth = this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!") + 2;
+		int copyWidth = this.font.getWidth("Copyright Mojang AB. Do not distribute!") + 2;
 		drawContext.drawTextWithShadow(textRenderer, "Copyright Mojang AB. Do not distribute!", width - copyWidth, height - 10, -1);
 		drawContext.drawTextWithShadow(textRenderer, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);

@@ -41,7 +41,7 @@ public class WindowTextWidget extends WindowWidget {
 	}
 
 	public WindowTextWidget(Component text, boolean shadow, TextAlign align, float scale, float rotation, int x, int y, int color) {
-		super(x, y, x + mc.textRenderer.getWidth(text), (int) (y + 10 * scale));
+		super(x, y, x + mc.font.getWidth(text), (int) (y + 10 * scale));
 		this.text = text;
 		this.shadow = shadow;
 		this.color = color;
@@ -54,7 +54,7 @@ public class WindowTextWidget extends WindowWidget {
 	public void render(GuiGraphicsExtractor drawContext, int windowX, int windowY, int mouseX, int mouseY) {
 		super.render(drawContext, windowX, windowY, mouseX, mouseY);
 
-		float offset = mc.textRenderer.getWidth(text) * align.offset * scale;
+		float offset = mc.font.getWidth(text) * align.offset * scale;
 
 		drawContext.pose().push();
 		drawContext.pose().scale(scale, scale, 1f);
@@ -62,7 +62,7 @@ public class WindowTextWidget extends WindowWidget {
 		drawContext.pose().multiply(Axis.POSITIVE_Z.rotationDegrees(rotation));
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
-		mc.textRenderer.draw(text, 0, 0, color, shadow, drawContext.pose().peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
+		mc.font.draw(text, 0, 0, color, shadow, drawContext.pose().peek().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 		immediate.draw();
 
 		if (text.getStyle() != null && mc.currentScreen != null
@@ -82,7 +82,7 @@ public class WindowTextWidget extends WindowWidget {
 
 	public void setText(Component text) {
 		this.text = text;
-		this.x2 = x1 + mc.textRenderer.getWidth(text);
+		this.x2 = x1 + mc.font.getWidth(text);
 	}
 
 	public float getScale() {
@@ -91,7 +91,7 @@ public class WindowTextWidget extends WindowWidget {
 
 	public void setScale(float scale) {
 		this.scale = scale;
-		this.x2 = (int) (x1 + mc.textRenderer.getWidth(text) * scale);
+		this.x2 = (int) (x1 + mc.font.getWidth(text) * scale);
 		this.y2 = (int) (y1 + 10 * scale);
 	}
 

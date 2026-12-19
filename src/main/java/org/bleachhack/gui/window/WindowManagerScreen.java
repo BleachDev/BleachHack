@@ -125,7 +125,7 @@ public class WindowManagerScreen extends WindowScreen {
 			RenderSystem.getModelViewStack().pop();
 			RenderSystem.applyModelViewMatrix();
 
-			drawContext.drawTextWithShadow(mc.textRenderer, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
+			drawContext.drawTextWithShadow(mc.font, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
 		}
 	}
 }

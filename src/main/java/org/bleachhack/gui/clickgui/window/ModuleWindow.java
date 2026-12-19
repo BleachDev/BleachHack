@@ -58,7 +58,7 @@ public class ModuleWindow extends ClickGuiWindow {
 
 		if (hiding) return;
 
-		Font textRend = mc.textRenderer;
+		Font textRend = mc.font;
 
 		int curY = 0;
 		for (Entry<Module, Boolean> m : mods.entrySet()) {

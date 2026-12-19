@@ -228,7 +228,7 @@ public class Nametags extends Module {
 
 		WorldRenderer.drawGuiItem(x, y, z, offX * scale, offY * scale, scale, item);
 
-		double w = mc.textRenderer.getWidth("x" + item.getCount()) / 52d;
+		double w = mc.font.getWidth("x" + item.getCount()) / 52d;
 		WorldRenderer.text(Component.literal("x" + item.getCount()),
 				x, y, z, (offX - w) * scale, (offY - 0.07) * scale, scale * 1.75, false);
 

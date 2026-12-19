@@ -61,7 +61,7 @@ public class ItemContentUtils {
 			List<String> pageBuffer = new ArrayList<>();
 
 			for (char c : s.toCharArray()) {
-				if (Minecraft.getInstance().textRenderer.getWidth(buffer) > 114 || buffer.endsWith("\n")) {
+				if (Minecraft.getInstance().font.getWidth(buffer) > 114 || buffer.endsWith("\n")) {
 					pageBuffer.add(buffer.replace("\n", ""));
 					buffer = "";
 				}

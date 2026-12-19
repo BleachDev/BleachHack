@@ -74,7 +74,7 @@ public class UpdateScreen extends WindowScreen {
 					if (string.charAt(0) == '-')
 						string = "§7-§r" + string.substring(1);
 
-					List<StringVisitable> wrapped = client.textRenderer.getTextHandler().wrapLines(string, w - 32, Style.EMPTY);
+					List<StringVisitable> wrapped = client.font.getTextHandler().wrapLines(string, w - 32, Style.EMPTY);
 					for (int i = 0; i < wrapped.size(); i++)
 						changelog.add(wrapped.get(i).getString(), i == 0);
 				}

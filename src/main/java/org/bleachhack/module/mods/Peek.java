@@ -150,7 +150,7 @@ public class Peek extends Module {
 
 			// mc.getItemRenderer().zOffset = 400;
 			context.drawItem(i, x, y);
-			context.drawItemTooltip(mc.textRenderer, i, x, y);
+			context.drawItemTooltip(mc.font, i, x, y);
 			// mc.getItemRenderer().zOffset = 300;
 			count++;
 		}
@@ -197,18 +197,18 @@ public class Peek extends Module {
 				179, 179);
 
 		Component pageIndexText = Component.translatable("book.pageIndicator", pageCount + 1, pages.size());
-		int pageIndexLength = mc.textRenderer.getWidth(pageIndexText);
+		int pageIndexLength = mc.font.getWidth(pageIndexText);
 
 		drawContext.pose().push();
 		drawContext.pose().scale(0.7f, 0.7f, 1f);
 
 		//VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
-		//mc.textRenderer.draw(pageIndexText.toString(), (mouseX + 123 - pageIndexLength) * 1.43f, (mouseY - 133) * 1.43f, 0x000000, false, drawContext.pose(), immediate, Font.TextLayerType.NORMAL, 0, 0);
+		//mc.font.draw(pageIndexText.toString(), (mouseX + 123 - pageIndexLength) * 1.43f, (mouseY - 133) * 1.43f, 0x000000, false, drawContext.pose(), immediate, Font.TextLayerType.NORMAL, 0, 0);
 
 
 		/*int count = 0;
 		for (String s : pages.get(pageCount)) {
-			mc.textRenderer.draw(
+			mc.font.draw(
 					matrices,
 					s,
 					(mouseX + 24) * 1.43f,

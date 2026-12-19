@@ -12,7 +12,7 @@ public class WindowTextFieldWidget extends WindowWidget {
 
 	public WindowTextFieldWidget(int x, int y, int width, int height, String text) {
 		super(x, y, x + width, y + height);
-		this.textField = new EditBox(mc.textRenderer, x, y, width, height, Component.empty());
+		this.textField = new EditBox(mc.font, x, y, width, height, Component.empty());
 		this.textField.setText(text);
 		this.textField.setMaxLength(32767);
 	}

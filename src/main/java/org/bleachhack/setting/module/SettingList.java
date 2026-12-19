@@ -48,8 +48,8 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, getName(), x + 3, y + 2, 0xcfe0cf);
-		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, "...", x + len - 7, y + 2, 0xcfd0cf);
+		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
+		drawContext.drawTextWithShadow(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);
@@ -71,7 +71,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 		drawContext.pose().scale(scale, scale, 1f);
 
-		drawContext.drawTextWithShadow(mc.textRenderer, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
+		drawContext.drawTextWithShadow(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
 
 		drawContext.pose().pop();
 	}

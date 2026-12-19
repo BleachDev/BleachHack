@@ -79,7 +79,7 @@ public class SettingColor extends ModuleSetting<float[]> {
 
 		drawContext.pose().push();
 		drawContext.pose().scale(0.75f, 0.75f, 1f);
-		drawContext.drawTextWithShadow(Minecraft.getInstance().textRenderer, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
+		drawContext.drawTextWithShadow(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
 		drawContext.pose().pop();
 
 		// Hue bar
