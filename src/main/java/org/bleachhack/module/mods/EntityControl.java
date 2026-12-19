@@ -20,11 +20,11 @@ import org.bleachhack.util.world.WorldUtils;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemSteerable;
-import net.minecraft.world.entity.passive.LlamaEntity;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
-import net.minecraft.network.protocol.game.EntityPassengersSetS2CPacket;
-import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -62,8 +62,8 @@ public class EntityControl extends Module {
 		float yaw = mc.player.getYaw();
 
 		e.setYaw(yaw);
-		if (e instanceof LlamaEntity) {
-			((LlamaEntity) e).headYaw = mc.player.headYaw;
+		if (e instanceof Llama) {
+			((Llama) e).headYaw = mc.player.headYaw;
 		}
 
 		if (getSetting(5).asToggle().getState() && forward == 0 && strafe == 0) {
@@ -144,7 +144,7 @@ public class EntityControl extends Module {
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
 		if (getSetting(7).asToggle().getState() && mc.player != null && mc.player.hasVehicle() && !mc.player.input.sneaking
-				&& (event.getPacket() instanceof PlayerPositionLookS2CPacket || event.getPacket() instanceof EntityPassengersSetS2CPacket)) {
+				&& (event.getPacket() instanceof ClientboundPlayerPositionPacket || event.getPacket() instanceof ClientboundSetPassengersPacket)) {
 			event.setCancelled(true);
 		}
 	}

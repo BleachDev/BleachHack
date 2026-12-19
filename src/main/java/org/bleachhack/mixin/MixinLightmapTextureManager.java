@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventLightTex;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(LightTexture.class)
+@Mixin(Lightmap.class)
 public class MixinLightmapTextureManager {
 
 	@Inject(method = "getBrightness", at = @At("RETURN"), cancellable = true)

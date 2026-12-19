@@ -36,7 +36,7 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -123,7 +123,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 			super.swingHand(event.getHand());
 		}
 
-		networkHandler.sendPacket(new ServerboundSwingPacket(hand));
+		networkHandler.sendPacket(ServerboundPunchPacket.INSTANCE);
 	}
 
 	@Override

@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.BufferRenderer;
 import net.minecraft.client.renderer.GameRenderer;

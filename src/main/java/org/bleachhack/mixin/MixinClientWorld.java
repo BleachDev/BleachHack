@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DimensionEffects;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.BleachHack;
@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientWorld.class)
 public class MixinClientWorld {
 
-	@Shadow @Final private DimensionEffects dimensionEffects;
+	@Shadow @Final private DimensionSpecialEffects dimensionEffects;
 
 	@Inject(method = "tickEntities", at = @At("HEAD"), cancellable = true)
 	private void tickEntities(CallbackInfo info) {
@@ -65,7 +65,7 @@ public class MixinClientWorld {
 	}
 
 	@Overwrite
-	public DimensionEffects getDimensionEffects() {
+	public DimensionSpecialEffects getDimensionEffects() {
 		if (Minecraft.getInstance().world == null) {
 			return dimensionEffects;
 		}

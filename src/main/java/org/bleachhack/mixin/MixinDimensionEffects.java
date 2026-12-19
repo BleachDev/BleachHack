@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.client.renderer.DimensionEffects;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
 
-@Mixin(DimensionEffects.class)
+@Mixin(DimensionSpecialEffects.class)
 public class MixinDimensionEffects {
 
 	@Inject(method = "getFogColorOverride", at = @At("HEAD"), cancellable = true)

@@ -22,7 +22,7 @@ import org.bleachhack.setting.module.SettingSlider;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -148,8 +148,8 @@ public class ElytraFly extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly() && event.getPacket() instanceof PlayerPositionLookS2CPacket) {
-			PlayerPositionLookS2CPacket p = (PlayerPositionLookS2CPacket) event.getPacket();
+		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly() && event.getPacket() instanceof ClientboundPlayerPositionPacket) {
+			ClientboundPlayerPositionPacket p = (ClientboundPlayerPositionPacket) event.getPacket();
 
 			p.yaw = mc.player.getYaw();
 			p.pitch = mc.player.getPitch();

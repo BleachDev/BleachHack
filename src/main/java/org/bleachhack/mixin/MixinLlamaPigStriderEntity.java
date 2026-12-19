@@ -20,12 +20,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.passive.AnimalEntity;
 import net.minecraft.world.entity.passive.PigEntity;
 import net.minecraft.world.entity.passive.StriderEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 
 @Mixin({AbstractHorse.class, PigEntity.class, StriderEntity.class})
 public abstract class MixinLlamaPigStriderEntity extends AnimalEntity {
 
-	private MixinLlamaPigStriderEntity(EntityType<? extends AnimalEntity> entityType, World world) {
+	private MixinLlamaPigStriderEntity(EntityType<? extends AnimalEntity> entityType, Level world) {
 		super(entityType, world);
 	}
 

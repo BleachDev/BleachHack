@@ -52,7 +52,7 @@ public class MixinWorldRenderer {
 
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	private void render_head(PoseStack matrices, float tickDelta, long limitTime, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
-							 LightTexture lightmapTextureManager, Matrix4f matrix4f, CallbackInfo callback) {
+							 Lightmap lightmapTextureManager, Matrix4f matrix4f, CallbackInfo callback) {
 		EventWorldRender.Pre event = new EventWorldRender.Pre(tickDelta, matrices);
 		BleachHack.eventBus.post(event);
 
@@ -63,7 +63,7 @@ public class MixinWorldRenderer {
 
 	@Inject(method = "render", at = @At("RETURN"))
 	private void render_return(PoseStack matrices, float tickDelta, long limitTime, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
-			LightTexture lightmapTextureManager, Matrix4f matrix4f, CallbackInfo callback) {
+			Lightmap lightmapTextureManager, Matrix4f matrix4f, CallbackInfo callback) {
 		RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_SYSTEM_MAC);
 		EventWorldRender.Post event = new EventWorldRender.Post(tickDelta, matrices);
 		BleachHack.eventBus.post(event);

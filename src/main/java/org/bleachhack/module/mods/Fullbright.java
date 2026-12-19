@@ -17,7 +17,7 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.util.BleachQueue;
 
-import net.minecraft.world.entity.effect.StatusEffectInstance;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 public class Fullbright extends Module {
@@ -64,7 +64,7 @@ public class Fullbright extends Module {
 		}
 
 		if (getSetting(0).asMode().getMode() == 2) {
-			mc.player.addStatusEffect(new StatusEffectInstance(MobEffects.NIGHT_VISION, 500, 0));
+			mc.player.addStatusEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 500, 0));
 		}
 	}
 

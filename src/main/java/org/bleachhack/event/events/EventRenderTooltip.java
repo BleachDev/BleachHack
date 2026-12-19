@@ -10,7 +10,7 @@ package org.bleachhack.event.events;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.bleachhack.event.Event;
 
 import java.util.List;

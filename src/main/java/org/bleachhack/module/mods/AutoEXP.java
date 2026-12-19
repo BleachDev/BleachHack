@@ -23,9 +23,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.network.protocol.game.PlayerInteractItemC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -142,7 +142,7 @@ public class AutoEXP extends Module {
 					for (int t = 0; t < toThrow; t++) {
 						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
-							mc.player.networkHandler.sendPacket(new PlayerInteractItemC2SPacket(InteractionHand.MAIN_HAND, 0));
+							mc.player.networkHandler.sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
 							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.world, mc.player, InteractionHand.MAIN_HAND).getValue();
 							if (itemStack2 != mc.player.getMainHandStack()) {
 								mc.player.setStackInHand(InteractionHand.MAIN_HAND, itemStack2);
@@ -187,7 +187,7 @@ public class AutoEXP extends Module {
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (slot != -1 && event.getPacket() instanceof CloseHandledScreenC2SPacket) {
+		if (slot != -1 && event.getPacket() instanceof ServerboundContainerClosePacket) {
 			event.setCancelled(true);
 		}
 	}

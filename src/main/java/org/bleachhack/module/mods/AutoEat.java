@@ -16,9 +16,9 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.InventoryUtils;
 
-import net.minecraft.world.entity.effect.StatusEffectCategory;
-import net.minecraft.world.item.FoodComponent;
-import net.minecraft.world.item.FoodComponents;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.InteractionHand;
 
 public class AutoEat extends Module {
@@ -67,17 +67,17 @@ public class AutoEat extends Module {
 		int slot = -1;
 		int hunger = -1;
 		for (int s: InventoryUtils.getInventorySlots(true)) {
-			FoodComponent food = mc.player.getInventory().getStack(s).getItem().getFoodComponent();
+			FoodProperties food = mc.player.getInventory().getStack(s).getItem().getFoodComponent();
 
 			if (food == null)
 				continue;
 
-			int h = preferGapples && (food == FoodComponents.GOLDEN_APPLE || food == FoodComponents.ENCHANTED_GOLDEN_APPLE)
+			int h = preferGapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE)
 					? Integer.MAX_VALUE : food.getHunger();
 
 			if (h <= hunger
-					|| (!gapples && (food == FoodComponents.GOLDEN_APPLE || food == FoodComponents.ENCHANTED_GOLDEN_APPLE))
-					|| (!chorus && food == FoodComponents.CHORUS_FRUIT)
+					|| (!gapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE))
+					|| (!chorus && food == Foods.CHORUS_FRUIT)
 					|| (!poison && isPoisonous(food)))
 				continue;
 
@@ -96,7 +96,7 @@ public class AutoEat extends Module {
 		}
 	}
 
-	private boolean isPoisonous(FoodComponent food) {
-		return food.getStatusEffects().stream().anyMatch(e -> e.getFirst().getEffectType().getCategory() == StatusEffectCategory.HARMFUL);
+	private boolean isPoisonous(FoodProperties food) {
+		return food.getStatusEffects().stream().anyMatch(e -> e.getFirst().getEffectType().getCategory() == MobEffectCategory.HARMFUL);
 	}
 }

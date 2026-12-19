@@ -22,7 +22,7 @@ import org.bleachhack.setting.module.SettingToggle;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
-import net.minecraft.network.protocol.game.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class PacketFly extends Module {
@@ -62,8 +62,8 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (event.getPacket() instanceof PlayerPositionLookS2CPacket) {
-			PlayerPositionLookS2CPacket p = (PlayerPositionLookS2CPacket) event.getPacket();
+		if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
+			ClientboundPlayerPositionPacket p = (ClientboundPlayerPositionPacket) event.getPacket();
 
 			p.yaw = mc.player.getYaw();
 			p.pitch = mc.player.getPitch();

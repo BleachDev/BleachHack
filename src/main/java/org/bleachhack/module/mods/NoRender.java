@@ -31,14 +31,14 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.client.particle.CampfireSmokeParticle;
 import net.minecraft.client.particle.ElderGuardianParticle;
 import net.minecraft.client.particle.ExplodeParticle;
-import net.minecraft.client.particle.FireworkParticles.FireworkParticle;
-import net.minecraft.world.entity.ExperienceOrbEntity;
-import net.minecraft.world.entity.FallingBlockEntity;
+import net.minecraft.client.particle.FireworkParticles.Starter;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.core.particles.ParticleTypes;
 
 import net.minecraft.network.chat.Component;
 
@@ -140,7 +140,7 @@ public class NoRender extends Module {
 				|| (isEntityToggled(1) && event.getEntity() instanceof FallingBlockEntity)
 				|| (isEntityToggled(2) && event.getEntity() instanceof AbstractMinecart)
 				|| (isEntityToggled(3) && event.getEntity() instanceof Snowball)
-				|| (isEntityToggled(4) && event.getEntity() instanceof ExperienceOrbEntity)
+				|| (isEntityToggled(4) && event.getEntity() instanceof ExperienceOrb)
 				|| (isEntityToggled(5) && event.getEntity() instanceof ItemEntity)) {
 			event.setCancelled(true);
 		}

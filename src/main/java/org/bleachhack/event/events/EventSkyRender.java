@@ -8,7 +8,7 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.client.renderer.DimensionEffects;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.event.Event;
 
@@ -16,17 +16,17 @@ public class EventSkyRender extends Event {
 
 	public static class Properties extends EventSkyRender {
 
-		private DimensionEffects sky;
+		private DimensionSpecialEffects sky;
 
-		public Properties(DimensionEffects sky) {
+		public Properties(DimensionSpecialEffects sky) {
 			this.setSky(sky);
 		}
 
-		public DimensionEffects getSky() {
+		public DimensionSpecialEffects getSky() {
 			return sky;
 		}
 
-		public void setSky(DimensionEffects sky) {
+		public void setSky(DimensionSpecialEffects sky) {
 			this.sky = sky;
 		}
 	}

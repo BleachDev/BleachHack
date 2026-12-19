@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
@@ -178,7 +178,7 @@ public class WorldUtils {
 			if (swingHand) {
 				mc.player.swingHand(hand);
 			} else {
-				mc.player.networkHandler.sendPacket(new ServerboundSwingPacket(hand));
+				mc.player.networkHandler.sendPacket(ServerboundPunchPacket.INSTANCE);
 			}
 
 			mc.interactionManager.interactBlock(mc.player, hand,

@@ -21,7 +21,7 @@ import org.bleachhack.util.world.PlayerCopyEntity;
 
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityPose;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
@@ -121,6 +121,6 @@ public class Freecam extends Module {
 		mc.player.setOnGround(false);
 		mc.player.getAbilities().setFlySpeed((float) (getSetting(0).asSlider().getValue() / 5));
 		mc.player.getAbilities().flying = true;
-		mc.player.setPose(EntityPose.STANDING);
+		mc.player.setPose(Pose.STANDING);
 	}
 }

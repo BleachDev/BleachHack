@@ -14,11 +14,11 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.protocol.game.CloseHandledScreenC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
-import net.minecraft.network.protocol.game.InventoryS2CPacket;
-import net.minecraft.network.protocol.game.ScreenHandlerSlotUpdateS2CPacket;
-import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.network.chat.Component;
@@ -130,7 +130,7 @@ public class AutoSteal extends Module {
 
 				if (getSetting(0).asMode().getMode() >= 1 || getSetting(3).asToggle().getState()) {
 					mc.setScreen(null);
-					mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(currentSyncId));
+					mc.player.networkHandler.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
 				}
 			}
 		} else if (currentItems == null && currentSyncId == -1 && getSetting(3).asToggle().getState()) {
@@ -195,7 +195,7 @@ public class AutoSteal extends Module {
 			if (event.getScreen() instanceof AbstractContainerScreen) {
 				ScreenHandler handler = ((AbstractContainerScreen<?>) event.getScreen()).getScreenHandler();
 
-				if (handler instanceof GenericContainerScreenHandler) {
+				if (handler instanceof ChestMenu) {
 					currentSyncId = handler.syncId;
 					lastOpen = currentTime;
 
@@ -204,18 +204,18 @@ public class AutoSteal extends Module {
 					}
 				} else {
 					currentItems = null;
-					mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(currentSyncId));
+					mc.player.networkHandler.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
 				}
 			} else {
 				currentItems = null;
-				mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(currentSyncId));
+				mc.player.networkHandler.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
 			}
 		}
 	}
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof CloseHandledScreenC2SPacket) {
+		if (event.getPacket() instanceof ServerboundContainerClosePacket) {
 			currentItems = null;
 			currentSyncId = -1;
 		}
@@ -231,15 +231,15 @@ public class AutoSteal extends Module {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (event.getPacket() instanceof InventoryS2CPacket) {
-			InventoryS2CPacket packet = (InventoryS2CPacket) event.getPacket();
+		if (event.getPacket() instanceof ClientboundContainerSetContentPacket) {
+			ClientboundContainerSetContentPacket packet = (ClientboundContainerSetContentPacket) event.getPacket();
 
 			if ((lastOpen - currentTime >= 2 || currentItems == null) && packet.getContents().size() == 63 || packet.getContents().size() == 90) {
 				currentItems = packet.getContents().subList(0, packet.getContents().size() - 36);
 				//currentSyncId = -1;
 			}
-		} else if (currentItems != null && event.getPacket() instanceof ScreenHandlerSlotUpdateS2CPacket) {
-			ScreenHandlerSlotUpdateS2CPacket packet = (ScreenHandlerSlotUpdateS2CPacket) event.getPacket();
+		} else if (currentItems != null && event.getPacket() instanceof ClientboundContainerSetSlotPacket) {
+			ClientboundContainerSetSlotPacket packet = (ClientboundContainerSetSlotPacket) event.getPacket();
 
 			if (packet.getSyncId() == currentSyncId && packet.getSlot() >= 0 && packet.getSlot() < currentItems.size()) {
 				currentItems.set(packet.getSlot(), packet.getStack());
