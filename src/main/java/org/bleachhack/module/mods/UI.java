@@ -105,49 +105,49 @@ public class UI extends Module {
 		container.windows.put("coords",
 				new UIWindow(new Position("l", 1, "b", 0), container,
 						() -> getSetting(3).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(coordsText) + 2, 10 },
+						() -> new int[] { mc.font.width(coordsText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, coordsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("fps",
 				new UIWindow(new Position("l", 1, "coords", 0), container,
 						() -> getSetting(1).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(fpsText) + 2, 10 },
+						() -> new int[] { mc.font.width(fpsText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, fpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("ping",
 				new UIWindow(new Position("l", 1, "fps", 0), container,
 						() -> getSetting(2).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(pingText) + 2, 10 },
+						() -> new int[] { mc.font.width(pingText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, pingText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("tps",
 				new UIWindow(new Position("l", 1, "ping", 0), container,
 						() -> getSetting(4).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(tpsText) + 2, 10 },
+						() -> new int[] { mc.font.width(tpsText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, tpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("durability",
 				new UIWindow(new Position(0.2, 0.9), container,
 						() -> getSetting(5).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(durabilityText) + 2, 10 },
+						() -> new int[] { mc.font.width(durabilityText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, durabilityText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("server",
 				new UIWindow(new Position(0.2, 0.85, "durability", 0), container,
 						() -> getSetting(6).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(serverText) + 2, 10 },
+						() -> new int[] { mc.font.width(serverText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, serverText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("timestamp",
 				new UIWindow(new Position(0.2, 0.8, "server", 0), container,
 						() -> getSetting(7).asToggle().getState(),
-						() -> new int[] { mc.font.getWidth(timestampText) + 2, 10 },
+						() -> new int[] { mc.font.width(timestampText) + 2, 10 },
 						(ms, x, y) -> drawContext.drawTextWithShadow(mc.font, timestampText, x + 1, y + 1, 0xa0a0a0))
 				);
 
@@ -193,7 +193,7 @@ public class UI extends Module {
 			if (m.isEnabled())
 				moduleListText.add(Component.literal(m.getName()));
 
-		moduleListText.sort(Comparator.comparingInt(t -> -mc.font.getWidth(t)));
+		moduleListText.sort(Comparator.comparingInt(t -> -mc.font.width(t)));
 
 		if (getSetting(0).asToggle().getChild(3).asToggle().getState()) {
 			int watermarkMode = getSetting(0).asToggle().getChild(3).asToggle().getChild(0).asMode().getMode();
@@ -282,7 +282,7 @@ public class UI extends Module {
 
 		int inner = getSetting(0).asToggle().getChild(0).asToggle().getState() ? 1 : 0;
 		int outer = getSetting(0).asToggle().getChild(1).asToggle().getState() ? 4 : 3;
-		return new int[] { mc.font.getWidth(moduleListText.get(0)) + inner + outer, moduleListText.size() * 10 };
+		return new int[] { mc.font.width(moduleListText.get(0)) + inner + outer, moduleListText.size() * 10 };
 	}
 
 	public void drawModuleList(GuiGraphicsExtractor drawContext, int x, int y) {
@@ -292,13 +292,13 @@ public class UI extends Module {
 		boolean inner = getSetting(0).asToggle().getChild(0).asToggle().getState();
 		boolean outer = getSetting(0).asToggle().getChild(1).asToggle().getState();
 		boolean fill = getSetting(0).asToggle().getChild(2).asToggle().getState();
-		boolean rightAlign = x + mc.font.getWidth(moduleListText.get(0)) / 2 > mc.getWindow().getScaledWidth() / 2;
+		boolean rightAlign = x + mc.font.width(moduleListText.get(0)) / 2 > mc.getWindow().getScaledWidth() / 2;
 
-		int startX = rightAlign ? x + mc.font.getWidth(moduleListText.get(0)) + 3 + (inner ? 1 : 0) + (outer ? 1 : 0) : x;
+		int startX = rightAlign ? x + mc.font.width(moduleListText.get(0)) + 3 + (inner ? 1 : 0) + (outer ? 1 : 0) : x;
 		for (Component t : moduleListText) {
 			int color = getRainbowFromSettings(arrayCount * 40);
-			int textStart = (rightAlign ? startX - mc.font.getWidth(t) - 1 : startX + 2) + (inner ? 1 : 0) * (rightAlign ? -1 : 1);
-			int outerX = rightAlign ? textStart - 3 : textStart + mc.font.getWidth(t) + 1;
+			int textStart = (rightAlign ? startX - mc.font.width(t) - 1 : startX + 2) + (inner ? 1 : 0) * (rightAlign ? -1 : 1);
+			int outerX = rightAlign ? textStart - 3 : textStart + mc.font.width(t) + 1;
 
 			if (fill) {
 				drawContext.fill(rightAlign ? textStart - 2 : startX, y + arrayCount * 10, rightAlign ? startX : outerX, y + 10 + arrayCount * 10, 0x70003030);
@@ -322,14 +322,14 @@ public class UI extends Module {
 	public int[] getPlayerSize() {
 		List<Integer> nameLengths = mc.level.getPlayers().stream()
 				.filter(e -> e != mc.player)
-				.map(e -> mc.font.getWidth(
+				.map(e -> mc.font.width(
 						e.getDisplayName().getString()
 						+ " | "
 						+ e.getBlockPos().getX() + " " + e.getBlockPos().getY() + " " + e.getBlockPos().getZ()
 						+ " (" + Math.round(mc.player.distanceTo(e)) + "m)"))
 				.collect(Collectors.toList());
 
-		nameLengths.add(mc.font.getWidth("Players:"));
+		nameLengths.add(mc.font.width("Players:"));
 		nameLengths.sort(Comparator.reverseOrder());
 
 		return new int[] { nameLengths.get(0) + 2, nameLengths.size() * 10 + 1 };
@@ -372,7 +372,7 @@ public class UI extends Module {
 		if (time - lastPacket > 500) {
 			String text = "Server Lagging For: " + String.format(Locale.ENGLISH, "%.2f", (time - lastPacket) / 1000d) + "s";
 
-			int xd = x + 72 - mc.font.getWidth(text) / 2;
+			int xd = x + 72 - mc.font.width(text) / 2;
 			switch (getSetting(10).asToggle().getChild(0).asMode().getMode()) {
 
 				case 0 -> drawContext.drawTextWithShadow(mc.font, text, xd, (int) (y + 1 + Math.min((time - lastPacket - 1200) / 20, 0)), 0xd0d0d0);
@@ -413,7 +413,7 @@ public class UI extends Module {
 				drawContext.pose().push();
 				String s = Integer.toString(is.getCount());
 
-				drawContext.pose().translate(curX + 19 - mc.font.getWidth(s), curY + 9, 0);
+				drawContext.pose().translate(curX + 19 - mc.font.width(s), curY + 9, 0);
 				drawContext.pose().scale(0.85f, 0.85f, 1f);
 
 				drawContext.drawTextWithShadow(mc.font, s, 0, 0, 0xffffff);
@@ -427,7 +427,7 @@ public class UI extends Module {
 					drawContext.pose().scale(0.75f, 0.75f, 1f);
 
 					String dur = Integer.toString(is.getMaxDamage() - is.getDamage());
-					drawContext.drawTextWithShadow(mc.font, dur, (int) ((curX + 7 - mc.font.getWidth(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
+					drawContext.drawTextWithShadow(mc.font, dur, (int) ((curX + 7 - mc.font.width(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
 
 					drawContext.pose().pop();
 				} else if (mode == 1) {

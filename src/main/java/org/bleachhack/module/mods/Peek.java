@@ -197,7 +197,7 @@ public class Peek extends Module {
 				179, 179);
 
 		Component pageIndexText = Component.translatable("book.pageIndicator", pageCount + 1, pages.size());
-		int pageIndexLength = mc.font.getWidth(pageIndexText);
+		int pageIndexLength = mc.font.width(pageIndexText);
 
 		drawContext.pose().push();
 		drawContext.pose().scale(0.7f, 0.7f, 1f);

@@ -18,7 +18,7 @@ public class WindowCheckboxWidget extends WindowWidget {
 	}
 
 	public WindowCheckboxWidget(int x, int y, Component text, boolean pressed) {
-		super(x, y, 10 + Minecraft.getInstance().font.getWidth(text), 10);
+		super(x, y, 10 + Minecraft.getInstance().font.width(text), 10);
 		this.checked = pressed;
 		this.text = text;
 	}

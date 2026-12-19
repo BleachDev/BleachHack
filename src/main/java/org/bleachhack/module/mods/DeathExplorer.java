@@ -56,7 +56,7 @@ public class DeathExplorer extends Module {
 	@BleachSubscribe
 	public void onRenderInGameHud(EventRenderInGameHud event) {
 		if (getSetting(0).asToggle().getState()) {
-			int length = mc.font.getWidth("You are in dead");
+			int length = mc.font.width("You are in dead");
 			drawContext.drawTextWithShadow(mc.font,"You are dead", mc.getWindow().getScaledWidth() / 2 - length / 2, 10, 0xcc4040);
 		}
 	}

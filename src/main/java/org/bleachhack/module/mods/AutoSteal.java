@@ -173,7 +173,7 @@ public class AutoSteal extends Module {
 					WorldRenderer.drawGuiItem(startPos.x, startPos.y - i / 9 * 0.4, startPos.z, (4.5 - i % 9) * 0.3, 0, 0.3, renderItems.get(i));
 
 					if (renderItems.get(i).getCount() > 1) {
-						double w = mc.font.getWidth(renderItems.get(i).getCount() + "") / 220d;
+						double w = mc.font.width(renderItems.get(i).getCount() + "") / 220d;
 						WorldRenderer.text(
 								Component.literal(renderItems.get(i).getCount() + ""),
 								startPos.x, startPos.y - i / 9 * 0.4 - 0.04, startPos.z, (4.5 - i % 9) * 0.3 - w, 0, 0.5, false);

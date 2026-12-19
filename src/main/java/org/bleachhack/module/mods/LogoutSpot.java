@@ -141,7 +141,7 @@ public class LogoutSpot extends Module {
 						player.lastRenderY + (player.getY() - player.lastRenderY) * mc.getTickDelta() + player.getHeight(),
 						player.lastRenderZ + (player.getZ() - player.lastRenderZ) * mc.getTickDelta());
 
-				Vec3 offset = new Vec3(0, 0, 0.45 + mc.font.getWidth(player.getDisplayName().getString()) / 90d)
+				Vec3 offset = new Vec3(0, 0, 0.45 + mc.font.width(player.getDisplayName().getString()) / 90d)
 						.rotateY((float) -Math.toRadians(mc.player.getYaw() + 90));
 
 				List<String> lines = new ArrayList<>();

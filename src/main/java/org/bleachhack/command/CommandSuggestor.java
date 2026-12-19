@@ -83,10 +83,10 @@ public class CommandSuggestor {
 				event.getContext().pose().translate(0, 0, 200);
 
 				int length = suggestions.stream()
-						.map(s -> Minecraft.getInstance().font.getWidth(s))
+						.map(s -> Minecraft.getInstance().font.width(s))
 						.min(Comparator.reverseOrder()).orElse(0);
 
-				int startX = Minecraft.getInstance().font.getWidth(
+				int startX = Minecraft.getInstance().font.width(
 						field.getText().replaceFirst("[^ ]*$", "") + (!field.getText().contains(" ") ? Command.getPrefix() : "")) + 3;
 				int startY = screen.height - Math.min(suggestions.size(), 10) * 12 - 15;
 				for (int i = scroll; i < suggestions.size() && i < scroll + 10; i++) {

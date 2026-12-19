@@ -54,7 +54,7 @@ public class WorldRenderer {
 		matrices.translate(offX, offY, 0);
 		matrices.scale(-0.025f * (float) scale, -0.025f * (float) scale, 1);
 
-		int halfWidth = mc.font.getWidth(text) / 2;
+		int halfWidth = mc.font.width(text) / 2;
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
 
