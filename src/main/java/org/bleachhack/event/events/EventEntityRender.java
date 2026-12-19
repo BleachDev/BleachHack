@@ -10,7 +10,7 @@ package org.bleachhack.event.events;
 
 import net.minecraft.client.renderer.VertexConsumerProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import org.bleachhack.event.Event;
 
 public class EventEntityRender extends Event {

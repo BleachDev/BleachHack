@@ -7,7 +7,7 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingItemList;
 import org.bleachhack.util.BleachLogger;
 
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

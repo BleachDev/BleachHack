@@ -9,18 +9,18 @@
 package org.bleachhack.util.world;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.*;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.level.Explosion;
 
 public class DamageUtils {
 
@@ -28,7 +28,7 @@ public class DamageUtils {
 
 	public static float getItemAttackDamage(ItemStack stack) {
 		float damage = 1f
-				+ (float) stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)
+				+ (float) stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.GENERIC_ATTACK_DAMAGE)
 				.stream()
 				.mapToDouble(e -> e.getValue())
 				.findFirst().orElse(0);
@@ -36,11 +36,11 @@ public class DamageUtils {
 		return damage + EnchantmentHelper.getAttackDamage(stack, EntityGroup.DEFAULT);
 	}
 
-	public static float getAttackDamage(PlayerEntity attacker, Entity target) {
+	public static float getAttackDamage(Player attacker, Entity target) {
 		float cooldown = attacker.getAttackCooldownProgress(0.5F);
 
-		float damage = (float) attacker.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-				+ (float) attacker.getMainHandStack().getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)
+		float damage = (float) attacker.getAttributeValue(Attributes.GENERIC_ATTACK_DAMAGE)
+				+ (float) attacker.getMainHandStack().getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.GENERIC_ATTACK_DAMAGE)
 				.stream()
 				.mapToDouble(e -> e.getValue())
 				.findFirst().orElse(0);
@@ -59,7 +59,7 @@ public class DamageUtils {
 				&& !attacker.isOnGround()
 				&& !attacker.isClimbing()
 				&& !attacker.isTouchingWater()
-				&& !attacker.hasStatusEffect(StatusEffects.BLINDNESS)
+				&& !attacker.hasStatusEffect(MobEffects.BLINDNESS)
 				&& !attacker.hasVehicle()
 				&& !attacker.isSprinting()
 				&& target instanceof LivingEntity) {
@@ -72,11 +72,11 @@ public class DamageUtils {
 			LivingEntity livingTarget = (LivingEntity) target;
 			// Armor
 			damage = DamageUtil.getDamageLeft(damage, livingTarget.getArmor(),
-					(float) livingTarget.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS));
+					(float) livingTarget.getAttributeValue(Attributes.GENERIC_ARMOR_TOUGHNESS));
 
 			// Enchantments
-			if (livingTarget.hasStatusEffect(StatusEffects.RESISTANCE)) {
-				int resistance = 25 - (livingTarget.getStatusEffect(StatusEffects.RESISTANCE).getAmplifier() + 1) * 5;
+			if (livingTarget.hasStatusEffect(MobEffects.RESISTANCE)) {
+				int resistance = 25 - (livingTarget.getStatusEffect(MobEffects.RESISTANCE).getAmplifier() + 1) * 5;
 				float resistance_1 = damage * resistance;
 				damage = Math.max(resistance_1 / 25f, 0f);
 			}
@@ -122,7 +122,7 @@ public class DamageUtils {
 
 					float toDamage = (float) Math.floor((finalExposure * finalExposure + finalExposure) / 2.0 * 7.0 * maxDist + 1.0);
 
-					if (target instanceof PlayerEntity) {
+					if (target instanceof Player) {
 						if (mc.world.getDifficulty() == Difficulty.EASY) {
 							toDamage = Math.min(toDamage / 2f + 1f, toDamage);
 						} else if (mc.world.getDifficulty() == Difficulty.HARD) {
@@ -132,11 +132,11 @@ public class DamageUtils {
 
 					// Armor
 					toDamage = DamageUtil.getDamageLeft(toDamage, target.getArmor(),
-							(float) target.getAttributeInstance(EntityAttributes.GENERIC_ARMOR_TOUGHNESS).getValue());
+							(float) target.getAttributeInstance(Attributes.GENERIC_ARMOR_TOUGHNESS).getValue());
 
 					// Enchantments
-					if (target.hasStatusEffect(StatusEffects.RESISTANCE)) {
-						int resistance = 25 - (target.getStatusEffect(StatusEffects.RESISTANCE).getAmplifier() + 1) * 5;
+					if (target.hasStatusEffect(MobEffects.RESISTANCE)) {
+						int resistance = 25 - (target.getStatusEffect(MobEffects.RESISTANCE).getAmplifier() + 1) * 5;
 						float resistance_1 = toDamage * resistance;
 						toDamage = Math.max(resistance_1 / 25f, 0f);
 					}

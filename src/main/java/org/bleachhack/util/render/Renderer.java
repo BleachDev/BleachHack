@@ -12,7 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.*;
 import org.bleachhack.util.Boxes;
 import org.bleachhack.util.render.color.LineColor;

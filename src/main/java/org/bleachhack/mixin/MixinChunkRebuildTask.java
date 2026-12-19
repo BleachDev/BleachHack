@@ -24,13 +24,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.level.block.BlockRenderType;
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.block.BlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockRenderManager;

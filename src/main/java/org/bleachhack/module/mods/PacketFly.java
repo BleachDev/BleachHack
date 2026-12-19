@@ -19,10 +19,10 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
-import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class PacketFly extends Module {
@@ -77,15 +77,15 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof PlayerMoveC2SPacket.LookAndOnGround) {
+		if (event.getPacket() instanceof ServerboundMovePlayerPacket.LookAndOnGround) {
 			event.setCancelled(true);
 			return;
 		}
 
-		if (event.getPacket() instanceof PlayerMoveC2SPacket.Full) {
+		if (event.getPacket() instanceof ServerboundMovePlayerPacket.Full) {
 			event.setCancelled(true);
-			PlayerMoveC2SPacket p = (PlayerMoveC2SPacket) event.getPacket();
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+			ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
+			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
 		}
 	}
 
@@ -134,13 +134,13 @@ public class PacketFly extends Module {
 			if (target != mc.player) {
 				mc.player.networkHandler.sendPacket(new VehicleMoveC2SPacket(target));
 			} else {
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
+				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
+				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
 			//moveVec = Vec3.ZERO;
 			/*if (mc.player.headYaw != mc.player.yaw) {
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookOnly(
+				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.LookOnly(
 						mc.player.headYaw, mc.player.pitch, mc.player.isOnGround()));
 				return;
 			}*/
@@ -155,10 +155,10 @@ public class PacketFly extends Module {
 				timer = 0;
 			}
 
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false));
 
-			mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+			mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true));
 		}
 	}

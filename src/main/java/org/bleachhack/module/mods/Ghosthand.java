@@ -18,8 +18,8 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.util.world.WorldUtils;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +56,7 @@ public class Ghosthand extends Module {
 	
 				for (BlockEntity b : WorldUtils.getBlockEntities()) {
 					if (b.getPos().equals(curPos)) {
-						mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
+						mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND,
 								new BlockHitResult(Vec3.ofCenter(curPos, 1), Direction.UP, curPos, true));
 						return;
 					}

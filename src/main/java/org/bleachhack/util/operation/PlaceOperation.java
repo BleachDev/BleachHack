@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util.operation;
 
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.BlockItem;

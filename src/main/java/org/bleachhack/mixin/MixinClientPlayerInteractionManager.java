@@ -21,10 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -81,7 +81,7 @@ public class MixinClientPlayerInteractionManager {
 	}
 
 	@Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true)
-	private void interactBlock(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult, CallbackInfoReturnable<ActionResult> callback) {
+	private void interactBlock(ClientPlayerEntity player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<ActionResult> callback) {
 		EventInteract.InteractBlock event = new EventInteract.InteractBlock(hand, hitResult);
 		BleachHack.eventBus.post(event);
 
@@ -91,7 +91,7 @@ public class MixinClientPlayerInteractionManager {
 	}
 
 	@Inject(method = "interactItem", at = @At("HEAD"), cancellable = true)
-	private void interactItem(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> callback) {
+	private void interactItem(Player player, InteractionHand hand, CallbackInfoReturnable<ActionResult> callback) {
 		EventInteract.InteractItem event = new EventInteract.InteractItem(hand);
 		BleachHack.eventBus.post(event);
 

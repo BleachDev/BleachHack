@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.ingame.BeaconScreen;
 import net.minecraft.client.gui.screens.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.world.entity.player.PlayerInventory;
 import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;

@@ -9,9 +9,9 @@
 package org.bleachhack.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
-import net.minecraft.util.Hand;
+import net.minecraft.world.InteractionHand;
 
 import java.util.Comparator;
 import java.util.function.IntPredicate;
@@ -29,7 +29,7 @@ public class InventoryUtils {
 	}
 
 	/** Selects the slot with the <b>lowest</b> comparator value and returns the hand it selected **/
-	public static Hand selectSlot(boolean offhand, boolean reverse, Comparator<Integer> comparator) {
+	public static InteractionHand selectSlot(boolean offhand, boolean reverse, Comparator<Integer> comparator) {
 		return selectSlot(getSlot(offhand, reverse, comparator));
 	}
 	
@@ -41,11 +41,11 @@ public class InventoryUtils {
 	}
 	
 	/** Selects the first slot that matches the Predicate and returns the hand it selected **/
-	public static Hand selectSlot(boolean offhand, IntPredicate filter) {
+	public static InteractionHand selectSlot(boolean offhand, IntPredicate filter) {
 		return selectSlot(getSlot(offhand, filter));
 	}
 	
-	public static Hand selectSlot(int slot) {
+	public static InteractionHand selectSlot(int slot) {
 		if (slot >= 0 && slot <= 36) {
 			if (slot < 9) {
 				if (slot != mc.player.getInventory().selectedSlot) {
@@ -53,7 +53,7 @@ public class InventoryUtils {
 					mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot));
 				}
 
-				return Hand.MAIN_HAND;
+				return InteractionHand.MAIN_HAND;
 			} else if (mc.player.playerScreenHandler == mc.player.currentScreenHandler) {
 				for (int i = 0; i <= 8; i++) {
 					if (mc.player.getInventory().getStack(i).isEmpty()) {
@@ -64,17 +64,17 @@ public class InventoryUtils {
 							mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(i));
 						}
 
-						return Hand.MAIN_HAND;
+						return InteractionHand.MAIN_HAND;
 					}
 				}
 
 				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, SlotActionType.PICKUP, mc.player);
 				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, 36 + mc.player.getInventory().selectedSlot, 0, SlotActionType.PICKUP, mc.player);
 				mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 0, SlotActionType.PICKUP, mc.player);
-				return Hand.MAIN_HAND;
+				return InteractionHand.MAIN_HAND;
 			}
 		} else if (slot == 40) {
-			return Hand.OFF_HAND;
+			return InteractionHand.OFF_HAND;
 		}
 
 		return null;

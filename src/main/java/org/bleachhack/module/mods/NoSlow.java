@@ -30,10 +30,10 @@ import net.minecraft.client.gui.screens.ingame.SignEditScreen;
 import net.minecraft.client.gui.screens.ingame.StructureBlockScreen;
 import net.minecraft.client.option.KeyBinding;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.network.protocol.c2s.play.ClickSlotC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -65,7 +65,7 @@ public class NoSlow extends Module {
 			return;
 
 		/* Slowness */
-		if (getSetting(0).asToggle().getState() && (mc.player.getStatusEffect(StatusEffects.SLOWNESS) != null || mc.player.getStatusEffect(StatusEffects.BLINDNESS) != null)) {
+		if (getSetting(0).asToggle().getState() && (mc.player.getStatusEffect(MobEffects.SLOWNESS) != null || mc.player.getStatusEffect(MobEffects.BLINDNESS) != null)) {
 			if (mc.options.forwardKey.isPressed()
 					&& mc.player.getVelocity().x > -0.15 && mc.player.getVelocity().x < 0.15
 					&& mc.player.getVelocity().z > -0.15 && mc.player.getVelocity().z < 0.15) {
@@ -179,7 +179,7 @@ public class NoSlow extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ClickSlotC2SPacket && getSetting(6).asToggle().asToggle().getChild(1).asToggle().getState()) {
-			mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 		}
 	}
 

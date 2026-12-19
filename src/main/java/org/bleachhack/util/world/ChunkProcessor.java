@@ -1,13 +1,13 @@
 package org.bleachhack.util.world;
 
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.s2c.play.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.s2c.play.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.ChunkPos;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -21,13 +21,13 @@ public class ChunkProcessor {
 	private ExecutorService executor;
 
 	private int threads;
-	private BiConsumer<ChunkPos, WorldChunk> loadChunkConsumer;
-	private BiConsumer<ChunkPos, WorldChunk> unloadChunkConsumer;
+	private BiConsumer<ChunkPos, LevelChunk> loadChunkConsumer;
+	private BiConsumer<ChunkPos, LevelChunk> unloadChunkConsumer;
 	private BiConsumer<BlockPos, BlockState> updateBlockConsumer;
 
 	public ChunkProcessor(int threads,
-			BiConsumer<ChunkPos, WorldChunk> loadChunkConsumer,
-			BiConsumer<ChunkPos, WorldChunk> unloadChunkConsumer,
+			BiConsumer<ChunkPos, LevelChunk> loadChunkConsumer,
+			BiConsumer<ChunkPos, LevelChunk> unloadChunkConsumer,
 			BiConsumer<BlockPos, BlockState> updateBlockConsumer) {
 		this.threads = threads;
 		this.loadChunkConsumer = loadChunkConsumer;
@@ -53,7 +53,7 @@ public class ChunkProcessor {
 
 	public void submitAllLoadedChunks() {
 		if (loadChunkConsumer != null) {
-			for (WorldChunk chunk: WorldUtils.getLoadedChunks()) {
+			for (LevelChunk chunk: WorldUtils.getLoadedChunks()) {
 				executor.execute(() -> loadChunkConsumer.accept(chunk.getPos(), chunk));
 			}
 		}
@@ -85,15 +85,15 @@ public class ChunkProcessor {
 			ChunkDataS2CPacket packet = (ChunkDataS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.getChunkX(), packet.getChunkZ());
-			WorldChunk chunk = new WorldChunk(Minecraft.getInstance().world, cp);
-			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new NbtCompound(), packet.getChunkData().getBlockEntities(packet.getChunkX(), packet.getChunkZ()));
+			LevelChunk chunk = new LevelChunk(Minecraft.getInstance().world, cp);
+			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new CompoundTag(), packet.getChunkData().getBlockEntities(packet.getChunkX(), packet.getChunkZ()));
 
 			executor.execute(() -> loadChunkConsumer.accept(cp, chunk));
 		} else if (unloadChunkConsumer != null && event.getPacket() instanceof UnloadChunkS2CPacket) {
 			UnloadChunkS2CPacket packet = (UnloadChunkS2CPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.pos().x, packet.pos().z);
-			WorldChunk chunk = Minecraft.getInstance().world.getChunk(cp.x, cp.z);
+			LevelChunk chunk = Minecraft.getInstance().world.getChunk(cp.x, cp.z);
 
 			executor.execute(() -> unloadChunkConsumer.accept(cp, chunk));
 		}

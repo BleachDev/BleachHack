@@ -19,16 +19,16 @@ import org.bleachhack.util.io.BleachJsonHelper;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
 
 public class CmdNBT extends Command {
@@ -48,7 +48,7 @@ public class CmdNBT extends Command {
 				throw new CmdSyntaxException();
 			}
 
-			NbtCompound nbt = getNbt(args[1]);
+			CompoundTag nbt = getNbt(args[1]);
 
 			if (nbt != null) {
 				Component textNbt = NbtHelper.toPrettyPrintedText(nbt);
@@ -67,7 +67,7 @@ public class CmdNBT extends Command {
 				throw new CmdSyntaxException();
 			}
 
-			NbtCompound nbt = getNbt(args[1]);
+			CompoundTag nbt = getNbt(args[1]);
 
 			if (nbt != null) {
 				mc.keyboard.setClipboard(nbt.toString());
@@ -92,13 +92,13 @@ public class CmdNBT extends Command {
 				return;
 			}
 
-			mc.player.getMainHandStack().setNbt(new NbtCompound());
+			mc.player.getMainHandStack().setNbt(new CompoundTag());
 		} else {
 			throw new CmdSyntaxException();
 		}
 	}
 
-	private NbtCompound getNbt(String arg) throws CmdSyntaxException {
+	private CompoundTag getNbt(String arg) throws CmdSyntaxException {
 		if (arg.equalsIgnoreCase("hand")) {
 			return mc.player.getMainHandStack().getOrCreateNbt();
 		} else if (arg.equalsIgnoreCase("block")) {
@@ -110,7 +110,7 @@ public class CmdNBT extends Command {
 				if (be != null) {
 					return be.createNbt();
 				} else {
-					return new NbtCompound();
+					return new CompoundTag();
 				}
 			}
 
@@ -119,7 +119,7 @@ public class CmdNBT extends Command {
 		} else if (arg.equalsIgnoreCase("entity")) {
 			HitResult target = mc.crosshairTarget;
 			if (target.getType() == HitResult.Type.ENTITY) {
-				return ((EntityHitResult) target).getEntity().writeNbt(new NbtCompound());
+				return ((EntityHitResult) target).getEntity().writeNbt(new CompoundTag());
 			}
 
 			BleachLogger.error("Not looking at an entity.");

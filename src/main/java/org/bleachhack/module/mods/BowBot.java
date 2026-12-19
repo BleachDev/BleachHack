@@ -21,14 +21,14 @@ import org.bleachhack.util.world.WorldUtils;
 
 import com.google.common.collect.Streams;
 
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.RangedWeaponItem;
-import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket.Action;
-import net.minecraft.util.Hand;
+import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket.Action;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +56,7 @@ public class BowBot extends Module {
 					&& (float) mc.player.getItemUseTime() / (float) CrossbowItem.getPullTime(mc.player.getMainHandStack()) >= 1f) {
 				mc.player.stopUsingItem();
 				mc.player.networkHandler.sendPacket(new PlayerActionC2SPacket(Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.UP));
-				mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
+				mc.interactionManager.interactItem(mc.player, InteractionHand.MAIN_HAND);
 			} else if (mc.player.getMainHandStack().getItem() == Items.BOW
 					&& BowItem.getPullProgress(mc.player.getItemUseTime()) >= getSetting(0).asToggle().getChild(0).asSlider().getValueFloat()) {
 				mc.player.stopUsingItem();

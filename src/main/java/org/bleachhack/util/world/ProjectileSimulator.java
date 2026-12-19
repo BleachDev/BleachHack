@@ -9,25 +9,25 @@
 package org.bleachhack.util.world;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.TridentEntity;
-import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
-import net.minecraft.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.entity.projectile.thrown.ThrownEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ArrowEntity;
+import net.minecraft.world.entity.projectile.TridentEntity;
+import net.minecraft.world.entity.projectile.thrown.ExperienceBottleEntity;
+import net.minecraft.world.entity.projectile.thrown.PotionEntity;
+import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.projectile.thrown.ThrownEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.world.level.ClipContext;
 import org.apache.commons.lang3.tuple.Triple;
 
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ public class ProjectileSimulator {
 
 	private static Minecraft mc = Minecraft.getInstance();
 
-	public static Entity summonProjectile(PlayerEntity thrower, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
+	public static Entity summonProjectile(Player thrower, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
 		ItemStack hand = (isThrowable(thrower.getInventory().getMainHandStack().getItem(), allowThrowables, allowXp, allowPotions)
 				? thrower.getInventory().getMainHandStack()
 				: isThrowable(thrower.getInventory().offHand.get(0).getItem(), allowThrowables, allowXp, allowPotions)
@@ -122,7 +122,7 @@ public class ProjectileSimulator {
 			}
 
 			BlockHitResult blockHit = mc.world.raycast(
-					new RaycastContext(spoofE.getPos(), newVec, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e));
+					new ClipContext(spoofE.getPos(), newVec, ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, e));
 			if (blockHit.getType() != HitResult.Type.MISS) {
 				vecs.add(blockHit.getPos());
 				return Triple.of(vecs, null, blockHit.getBlockPos());

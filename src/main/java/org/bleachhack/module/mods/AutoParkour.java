@@ -9,8 +9,8 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +69,7 @@ public class AutoParkour extends Module {
 			if (!blockCollisions.iterator().hasNext()) {
 				if (getSetting(0).asToggle().getState() && !mc.player.isSprinting()) {
 					mc.player.setSprinting(true);
-					mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
 				}
 
 				if (getSetting(1).asToggle().getState()) {

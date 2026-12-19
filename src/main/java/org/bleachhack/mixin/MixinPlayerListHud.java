@@ -3,9 +3,9 @@ package org.bleachhack.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.hud.PlayerListHud;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.network.chat.MutableText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
 import org.bleachhack.BleachHack;
 import org.bleachhack.setting.option.Option;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ public class MixinPlayerListHud {
 	@Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
 	private void getPlayerName(PlayerListEntry entry, CallbackInfoReturnable<Component> callback) {
 		if (Option.PLAYERLIST_SHOW_FRIENDS.getValue() && BleachHack.friendMang.has(entry.getProfile().getName())) {
-			callback.setReturnValue(((MutableText) callback.getReturnValue()).styled(s -> s.withColor(Formatting.AQUA)));
+			callback.setReturnValue(((MutableComponent) callback.getReturnValue()).styled(s -> s.withColor(ChatFormatting.AQUA)));
 		}
 	}
 }

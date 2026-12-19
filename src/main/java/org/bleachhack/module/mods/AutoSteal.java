@@ -14,16 +14,16 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.client.gui.screens.ingame.HandledScreen;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
-import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
-import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
+import net.minecraft.network.protocol.c2s.play.CloseHandledScreenC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.s2c.play.InventoryS2CPacket;
+import net.minecraft.network.protocol.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -144,7 +144,7 @@ public class AutoSteal extends Module {
 						WorldUtils.facePosAuto(lookVec.x, lookVec.y, lookVec.z, getSetting(3).asToggle().getChild(2).asRotate());
 					}
 
-					mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
+					mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND,
 							new BlockHitResult(lookVec, Direction.UP, be.getPos(), false));
 					opened.put(be.getPos(), getSetting(3).asToggle().getChild(1).asSlider().getValueInt() * 20);
 					return;

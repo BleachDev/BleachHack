@@ -18,14 +18,14 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemSteerable;
-import net.minecraft.entity.passive.LlamaEntity;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
-import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
-import net.minecraft.util.Hand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemSteerable;
+import net.minecraft.world.entity.passive.LlamaEntity;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.s2c.play.EntityPassengersSetS2CPacket;
+import net.minecraft.network.protocol.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -127,17 +127,17 @@ public class EntityControl extends Module {
 				VehicleMoveC2SPacket packet = (VehicleMoveC2SPacket) event.getPacket();
 				packet.yaw = getSetting(6).asToggle().getChild(0).asSlider().getValueFloat();
 				packet.pitch = getSetting(6).asToggle().getChild(1).asSlider().getValueFloat();
-			} else if (event.getPacket() instanceof PlayerMoveC2SPacket
+			} else if (event.getPacket() instanceof ServerboundMovePlayerPacket
 					&& mc.player.hasVehicle()
 					&& getSetting(6).asToggle().getChild(2).asToggle().getState()) {
-				PlayerMoveC2SPacket packet = (PlayerMoveC2SPacket) event.getPacket();
+				ServerboundMovePlayerPacket packet = (ServerboundMovePlayerPacket) event.getPacket();
 				packet.yaw = getSetting(6).asToggle().getChild(0).asSlider().getValueFloat();
 				packet.pitch = getSetting(6).asToggle().getChild(1).asSlider().getValueFloat();
 			}
 		}
 
 		if (getSetting(7).asToggle().getState() && event.getPacket() instanceof VehicleMoveC2SPacket && mc.player.hasVehicle()) {
-			mc.interactionManager.interactEntity(mc.player, mc.player.getVehicle(), Hand.MAIN_HAND);
+			mc.interactionManager.interactEntity(mc.player, mc.player.getVehicle(), InteractionHand.MAIN_HAND);
 		}
 	}
 

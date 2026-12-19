@@ -27,7 +27,7 @@ import com.google.common.collect.Sets;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +60,7 @@ public class Surround extends Module {
 			if (getSetting(3).asToggle().getState()) {
 				Vec3 centerPos = Vec3.ofBottomCenter(mc.player.getBlockPos());
 				mc.player.updatePosition(centerPos.x, centerPos.y, centerPos.z);
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(centerPos.x, centerPos.y, centerPos.z, mc.player.isOnGround()));
+				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(centerPos.x, centerPos.y, centerPos.z, mc.player.isOnGround()));
 			}
 
 			place();

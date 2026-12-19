@@ -9,7 +9,7 @@
 package org.bleachhack.util;
 
 
-import net.minecraft.network.chat.MutableText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 
 public class Watermark {
@@ -61,12 +61,12 @@ public class Watermark {
 		this.color2 = color2;
 	}
 
-	public MutableText getText() {
-		MutableText t1 = Component.literal(text1).styled(s -> s.withColor(color1));
+	public MutableComponent getText() {
+		MutableComponent t1 = Component.literal(text1).styled(s -> s.withColor(color1));
 		return text2 == null ? t1 : t1.append(Component.literal(text2).styled(s -> s.withColor(color2)));
 	}
 
-	public MutableText getShortText() {
+	public MutableComponent getShortText() {
 		if (text2.isEmpty()) {
 			return Component.literal(text1.substring(0, 2)).styled(s -> s.withColor(color1));
 		} else {

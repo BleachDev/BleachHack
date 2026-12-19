@@ -19,18 +19,18 @@ import org.bleachhack.util.InventoryUtils;
 
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket.Action;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.protocol.c2s.play.CloseHandledScreenC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerActionC2SPacket.Action;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
-import net.minecraft.util.Hand;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -138,14 +138,14 @@ public class AutoEXP extends Module {
 				int toThrow = Math.min(getSetting(5).asSlider().getValueInt(), xpNeeded);
 
 				if (toThrow != 0) {
-					mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(mc.player.getYaw(), 90, mc.player.isOnGround()));
+					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.LookAndOnGround(mc.player.getYaw(), 90, mc.player.isOnGround()));
 					for (int t = 0; t < toThrow; t++) {
-						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE) == Hand.MAIN_HAND) {
+						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getStack(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
-							mc.player.networkHandler.sendPacket(new PlayerInteractItemC2SPacket(Hand.MAIN_HAND, 0));
-							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.world, mc.player, Hand.MAIN_HAND).getValue();
+							mc.player.networkHandler.sendPacket(new PlayerInteractItemC2SPacket(InteractionHand.MAIN_HAND, 0));
+							ItemStack itemStack2 = mc.player.getMainHandStack().use(mc.world, mc.player, InteractionHand.MAIN_HAND).getValue();
 							if (itemStack2 != mc.player.getMainHandStack()) {
-								mc.player.setStackInHand(Hand.MAIN_HAND, itemStack2);
+								mc.player.setStackInHand(InteractionHand.MAIN_HAND, itemStack2);
 							}
 
 							xpNeeded--;

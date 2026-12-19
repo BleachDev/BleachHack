@@ -20,12 +20,12 @@ import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.PlayerCopyEntity;
 
 import net.minecraft.client.gui.screens.ingame.InventoryScreen;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityPose;
+import net.minecraft.world.entity.passive.AbstractHorseEntity;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class Freecam extends Module {
@@ -66,7 +66,7 @@ public class Freecam extends Module {
 		}
 
 		if (mc.player.isSprinting()) {
-			mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 		}
 
 		prevFlying = mc.player.getAbilities().flying;
@@ -96,7 +96,7 @@ public class Freecam extends Module {
 
 	@BleachSubscribe
 	public void sendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof ClientCommandC2SPacket || event.getPacket() instanceof PlayerMoveC2SPacket) {
+		if (event.getPacket() instanceof ServerboundPlayerCommandPacket || event.getPacket() instanceof ServerboundMovePlayerPacket) {
 			event.setCancelled(true);
 		}
 	}
@@ -105,7 +105,7 @@ public class Freecam extends Module {
 	public void onOpenScreen(EventOpenScreen event) {
 		if (getSetting(1).asToggle().getState() && riding instanceof AbstractHorseEntity) {
 			if (event.getScreen() instanceof InventoryScreen) {
-				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.OPEN_INVENTORY));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.OPEN_INVENTORY));
 				event.setCancelled(true);
 			}
 		}

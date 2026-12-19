@@ -21,10 +21,10 @@ import org.bleachhack.util.render.color.QuadColor;
 
 import net.minecraft.world.level.block.PistonBlock;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.network.protocol.c2s.play.PlayerInteractBlockC2SPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
@@ -72,7 +72,7 @@ public class AutoBedrockBreak extends Module {
 
 					break;
 				case 1:
-					mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYaw(), 90, mc.player.isOnGround()));
+					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYaw(), 90, mc.player.isOnGround()));
 					// mc.player.setPitch(90) "its jank either way"
 					step++;
 
@@ -100,7 +100,7 @@ public class AutoBedrockBreak extends Module {
 				case 6:
 					Vec3 leverCenter = Vec3.ofCenter(pos.up(6));
 					if (mc.player.getEyePos().distanceTo(leverCenter) <= 4.75) {
-						mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, new BlockHitResult(leverCenter, Direction.DOWN, pos.up(6), false));
+						mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(leverCenter, Direction.DOWN, pos.up(6), false));
 						step++;
 					}
 
@@ -115,12 +115,12 @@ public class AutoBedrockBreak extends Module {
 					}
 
 					if (step >= 82) {
-						mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYaw(), -90, mc.player.isOnGround()));
+						mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYaw(), -90, mc.player.isOnGround()));
 						// mc.player.setPitch(-90) "its jank either way"
 					}
 
 					if (step > 84) {
-						Hand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.PISTON);
+						InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getStack(i).getItem() == Items.PISTON);
 						if (hand != null) {
 							mc.player.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(hand,
 									new BlockHitResult(Vec3.ofBottomCenter(pos.up()), Direction.DOWN, pos.up(), false), 0));
@@ -159,7 +159,7 @@ public class AutoBedrockBreak extends Module {
 			return false;
 		}
 
-		Hand hand = InventoryUtils.selectSlot(slot);
+		InteractionHand hand = InventoryUtils.selectSlot(slot);
 		if (hand != null) {
 			mc.interactionManager.interactBlock(mc.player, hand, new BlockHitResult(hitPos, dir, pos, false));
 			return true;

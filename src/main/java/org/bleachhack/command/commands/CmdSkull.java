@@ -25,7 +25,7 @@ import com.google.gson.JsonParser;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringNbtReader;
 
 public class CmdSkull extends Command {
@@ -69,7 +69,7 @@ public class CmdSkull extends Command {
 				BleachLogger.error("Error getting head! (" + e.getClass().getSimpleName() + ")");
 			}
 		} else if (args[0].equalsIgnoreCase("img")) {
-			NbtCompound tag = StringNbtReader.parse(
+			CompoundTag tag = StringNbtReader.parse(
 					"{SkullOwner:{Id:" + id + ",Properties:{textures:[{Value:\"" + encodeUrl(args[1]) + "\"}]}}}");
 			item.setNbt(tag);
 			BleachLogger.logger.info(tag);

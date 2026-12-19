@@ -11,7 +11,7 @@ package org.bleachhack.util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.chat.Component;
 
@@ -23,7 +23,7 @@ public class ItemContentUtils {
 
 	public static List<ItemStack> getItemsInContainer(ItemStack item) {
 		List<ItemStack> items = new ArrayList<>(Collections.nCopies(27, new ItemStack(Items.AIR)));
-		NbtCompound nbt = item.getOrCreateNbt().contains("BlockEntityTag", 10)
+		CompoundTag nbt = item.getOrCreateNbt().contains("BlockEntityTag", 10)
 				? item.getNbt().getCompound("BlockEntityTag") : item.getNbt();
 
 		if (nbt.contains("Items", 9)) {
@@ -39,7 +39,7 @@ public class ItemContentUtils {
 
 	public static List<List<String>> getTextInBook(ItemStack item) {
 		List<String> pages = new ArrayList<>();
-		NbtCompound nbt = item.getNbt();
+		CompoundTag nbt = item.getNbt();
 
 		if (nbt != null && nbt.contains("pages")) {
 			NbtList nbt2 = nbt.getList("pages", 8);

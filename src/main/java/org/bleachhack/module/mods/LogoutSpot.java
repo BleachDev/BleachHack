@@ -1,7 +1,7 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
+import net.minecraft.network.protocol.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
@@ -79,7 +79,7 @@ public class LogoutSpot extends Module {
 		// Spawns fake player when player leaves
 		if (list.getAction() == PlayerListS2CPacket.Action.REMOVE_PLAYER) {
 			for (PlayerListS2CPacket.Entry entry : list.getEntries()) {
-				PlayerEntity player = mc.world.getPlayerByUuid(entry.getProfile().getId());
+				Player player = mc.world.getPlayerByUuid(entry.getProfile().getId());
 
 				if (player != null && !mc.player.equals(player) && !players.containsKey(player.getUuid())) {
 					PlayerCopyEntity copy = new PlayerCopyEntity(player);

@@ -10,9 +10,9 @@ package org.bleachhack.util;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.protocol.c2s.play.PlayerInteractEntityC2SPacket;
 
 /* Mojang how */
 /* HOW */

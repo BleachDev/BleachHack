@@ -9,10 +9,10 @@
 package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.FluidBlock;
 import net.minecraft.client.particle.BlockDustParticle;
-import net.minecraft.util.Hand;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.*;
 import net.minecraft.util.shape.VoxelShape;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -144,7 +144,7 @@ public class Nuker extends Module {
 			mc.interactionManager.updateBlockBreakingProgress(pos.getKey(), pos.getValue().getRight());
 			renderBlocks.add(pos.getKey());
 
-			mc.player.swingHand(Hand.MAIN_HAND);
+			mc.player.swingHand(InteractionHand.MAIN_HAND);
 
 			broken++;
 			if (getSetting(0).asMode().getMode() == 0

@@ -12,20 +12,20 @@ import com.google.common.collect.Sets;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
-import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
+import net.minecraft.network.protocol.c2s.play.ServerboundSwingPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.*;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.RaycastContext;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.bleachhack.setting.module.SettingRotate;
 import org.bleachhack.util.InventoryUtils;
 
@@ -70,14 +70,14 @@ public class WorldUtils {
 			Blocks.CARTOGRAPHY_TABLE, Blocks.GRINDSTONE, Blocks.LECTERN, Blocks.LOOM,
 			Blocks.STONECUTTER, Blocks.SMITHING_TABLE);
 
-	public static List<WorldChunk> getLoadedChunks() {
-		List<WorldChunk> chunks = new ArrayList<>();
+	public static List<LevelChunk> getLoadedChunks() {
+		List<LevelChunk> chunks = new ArrayList<>();
 
 		int viewDist = mc.options.getViewDistance().getValue();
 
 		for (int x = -viewDist; x <= viewDist; x++) {
 			for (int z = -viewDist; z <= viewDist; z++) {
-				WorldChunk chunk = mc.world.getChunkManager().getWorldChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
+				LevelChunk chunk = mc.world.getChunkManager().getWorldChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
 
 				if (chunk != null) {
 					chunks.add(chunk);
@@ -90,7 +90,7 @@ public class WorldUtils {
 
 	public static List<BlockEntity> getBlockEntities() {
 		List<BlockEntity> list = new ArrayList<>();
-		for (WorldChunk chunk: getLoadedChunks())
+		for (LevelChunk chunk: getLoadedChunks())
 			list.addAll(chunk.getBlockEntities().values());
 
 		return list;
@@ -158,7 +158,7 @@ public class WorldUtils {
 			}
 
 			int prevSlot = mc.player.getInventory().selectedSlot;
-			Hand hand = InventoryUtils.selectSlot(slot);
+			InteractionHand hand = InventoryUtils.selectSlot(slot);
 
 			if (hand == null) {
 				return false;
@@ -171,20 +171,20 @@ public class WorldUtils {
 			}
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock)) {
-				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.PRESS_SHIFT_KEY));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
 			}
 
 			if (swingHand) {
 				mc.player.swingHand(hand);
 			} else {
-				mc.player.networkHandler.sendPacket(new HandSwingC2SPacket(hand));
+				mc.player.networkHandler.sendPacket(new ServerboundSwingPacket(hand));
 			}
 
 			mc.interactionManager.interactBlock(mc.player, hand,
 					new BlockHitResult(Vec3.ofCenter(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
-				mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
+				mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
 
 			mc.player.getInventory().selectedSlot = prevSlot;
 
@@ -216,8 +216,8 @@ public class WorldUtils {
 					continue;
 
 				if (raycast) {
-					if (mc.world.raycast(new RaycastContext(eyePos, lookPos,
-							RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS) {
+					if (mc.world.raycast(new ClipContext(eyePos, lookPos,
+							ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS) {
 						return lookPos;
 					}
 				} else {
@@ -269,7 +269,7 @@ public class WorldUtils {
 		}
 
 		mc.player.networkHandler.sendPacket(
-				new PlayerMoveC2SPacket.LookAndOnGround(
+				new ServerboundMovePlayerPacket.LookAndOnGround(
 						mc.player.getYaw() + Mth.wrapDegrees(rot[0] - mc.player.getYaw()),
 						mc.player.getPitch() + Mth.wrapDegrees(rot[1] - mc.player.getPitch()), mc.player.isOnGround()));
 	}

@@ -9,9 +9,9 @@
 package org.bleachhack.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.MutableText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,8 +22,8 @@ public class BleachLogger {
 	public static final Logger logger = LogManager.getFormatterLogger("BleachHack");
 
 	public static int INFO_COLOR = 0x64b9fa;
-	public static int WARN_COLOR = Formatting.YELLOW.getColorValue();
-	public static int ERROR_COLOR = Formatting.RED.getColorValue();
+	public static int WARN_COLOR = ChatFormatting.YELLOW.getColorValue();
+	public static int ERROR_COLOR = ChatFormatting.RED.getColorValue();
 	
 	// Info
 	
@@ -36,7 +36,7 @@ public class BleachLogger {
 			Minecraft.getInstance().inGameHud.getChatHud()
 			.addMessage(getBHText(INFO_COLOR)
 					//.append("§3§lINFO: §3")
-					.append(((MutableText) t).styled(s -> s.withColor(INFO_COLOR))));
+					.append(((MutableComponent) t).styled(s -> s.withColor(INFO_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.INFO, t.getString());
 		}
@@ -53,7 +53,7 @@ public class BleachLogger {
 			Minecraft.getInstance().inGameHud.getChatHud()
 			.addMessage(getBHText(WARN_COLOR)
 					//.append("§e§lWARN: §e")
-					.append(((MutableText) t).styled(s -> s.withColor(WARN_COLOR))));
+					.append(((MutableComponent) t).styled(s -> s.withColor(WARN_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.WARN, t.getString());
 		}
@@ -70,7 +70,7 @@ public class BleachLogger {
 			Minecraft.getInstance().inGameHud.getChatHud()
 			.addMessage(getBHText(ERROR_COLOR)
 					//.append("§c§lERROR: §c")
-					.append(((MutableText) t).styled(s -> s.withColor(ERROR_COLOR))));
+					.append(((MutableComponent) t).styled(s -> s.withColor(ERROR_COLOR))));
 		} catch (Exception e) {
 			logger.log(Level.ERROR, t.getString());
 		}
@@ -88,7 +88,7 @@ public class BleachLogger {
 		}
 	}
 
-	private static MutableText getBHText(int color) {
+	private static MutableComponent getBHText(int color) {
 		return Component.literal("[").styled(s -> s.withColor(color))
 				.append(BleachHack.watermark.getText())
 				.append(Component.literal("] ").styled(s -> s.withColor(color)));

@@ -20,7 +20,7 @@ import org.bleachhack.util.BleachLogger;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
+import net.minecraft.network.protocol.c2s.play.BookUpdateC2SPacket;
 
 public class CmdRbook extends Command {
 

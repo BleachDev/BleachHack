@@ -12,13 +12,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
+import net.minecraft.network.protocol.s2c.play.WorldTimeUpdateS2CPacket;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -251,7 +251,7 @@ public class UI extends Module {
 		// Server
 		String server = mc.getCurrentServerEntry() == null ? "Singleplayer" : mc.getCurrentServerEntry().address;
 		serverText = Component.literal("Server: ")
-				.append(Component.literal(server).styled(s -> s.withColor(Formatting.LIGHT_PURPLE)));
+				.append(Component.literal(server).styled(s -> s.withColor(ChatFormatting.LIGHT_PURPLE)));
 
 		// Timestamp
 		String timeString = ZonedDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd HH:mm:ss"
@@ -259,7 +259,7 @@ public class UI extends Module {
 				+ (getSetting(7).asToggle().getChild(1).asToggle().getState() ? " yyyy" : "")));
 
 		timestampText = Component.literal("Time: ")
-				.append(Component.literal(timeString).styled(s -> s.withColor(Formatting.YELLOW)));
+				.append(Component.literal(timeString).styled(s -> s.withColor(ChatFormatting.YELLOW)));
 	}
 
 	@BleachSubscribe

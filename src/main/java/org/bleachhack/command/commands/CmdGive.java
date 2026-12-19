@@ -12,7 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.world.item.AirBlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,7 @@ public class CmdGive extends Command {
 			String args2 = (args.length >= 3 ? args[2] : "");
 
 			ItemStack item = new ItemStack(args2.equalsIgnoreCase("egg") ? Items.STRIDER_SPAWN_EGG : args2.equalsIgnoreCase("chest") ? Items.CHEST : Items.PINK_SHULKER_BOX);
-			NbtCompound tag = null;
+			CompoundTag tag = null;
 
 			if (args[1].equalsIgnoreCase("negs")) {
 				long dmg = args.length < 2 ? 0 : NumberUtils.toLong(args[1]);
@@ -198,9 +198,9 @@ public class CmdGive extends Command {
 			}
 
 			if (args2.equalsIgnoreCase("egg")) {
-				NbtCompound ct = new NbtCompound();
+				CompoundTag ct = new CompoundTag();
 				ct.put("EntityTag", StringNbtReader.parse("{Time:1,id:\"minecraft:falling_block\",BlockState:{Name:\"minecraft:chest\"}}"));
-				((NbtCompound) ct.get("EntityTag")).put("TileEntityData", tag.get("BlockEntityTag"));
+				((CompoundTag) ct.get("EntityTag")).put("TileEntityData", tag.get("BlockEntityTag"));
 
 				item.setNbt(ct);
 			} else {

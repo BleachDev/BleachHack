@@ -11,7 +11,7 @@ package org.bleachhack.command.commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 
-import net.minecraft.network.chat.MutableText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 
 import org.apache.commons.lang3.StringUtils;
@@ -59,7 +59,7 @@ public class CmdFriends extends Command {
 						.min((f1, f2) -> f2.length() - f1.length())
 						.get().length() + 3;
 
-				MutableText text = Component.literal("Friends:");
+				MutableComponent text = Component.literal("Friends:");
 
 				for (String f : BleachHack.friendMang.getFriends()) {
 					String spaces = StringUtils.repeat(' ', len - f.length());

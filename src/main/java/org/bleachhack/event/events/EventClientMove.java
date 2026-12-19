@@ -8,7 +8,7 @@
  */
 package org.bleachhack.event.events;
 
-import net.minecraft.entity.MovementType;
+import net.minecraft.world.entity.MovementType;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.event.Event;
 

@@ -10,7 +10,7 @@ package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screens.ingame.SignEditScreen;
-import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
+import net.minecraft.network.protocol.c2s.play.UpdateSignC2SPacket;
 import org.bleachhack.event.events.EventOpenScreen;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.eventbus.BleachSubscribe;

@@ -10,7 +10,7 @@ package org.bleachhack.util.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.OtherClientPlayerEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
 
@@ -22,11 +22,11 @@ public class PlayerCopyEntity extends OtherClientPlayerEntity {
 		this(Minecraft.getInstance().player);
 	}
 
-	public PlayerCopyEntity(PlayerEntity player) {
+	public PlayerCopyEntity(Player player) {
 		this(player, player.getX(), player.getY(), player.getZ());
 	}
 
-	public PlayerCopyEntity(PlayerEntity player, double x, double y, double z) {
+	public PlayerCopyEntity(Player player, double x, double y, double z) {
 		super(Minecraft.getInstance().world, player.getGameProfile());
 
 		copyFrom(player);
@@ -57,7 +57,7 @@ public class PlayerCopyEntity extends OtherClientPlayerEntity {
 	}
 
 	@Override
-	public boolean isInvisibleTo(PlayerEntity player) {
+	public boolean isInvisibleTo(Player player) {
 		return ghost ? false : super.isInvisibleTo(player);
 	}
 }

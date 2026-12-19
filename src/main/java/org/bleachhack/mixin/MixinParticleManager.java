@@ -10,7 +10,7 @@ package org.bleachhack.mixin;
 
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventParticle;

@@ -9,17 +9,17 @@
 package org.bleachhack.util.world;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.AmbientEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.mob.WaterCreatureEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.passive.SnowGolemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.AbstractFireballEntity;
-import net.minecraft.entity.projectile.ShulkerBulletEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.mob.AmbientEntity;
+import net.minecraft.world.entity.mob.Monster;
+import net.minecraft.world.entity.mob.WaterCreatureEntity;
+import net.minecraft.world.entity.passive.IronGolemEntity;
+import net.minecraft.world.entity.passive.PassiveEntity;
+import net.minecraft.world.entity.passive.SnowGolemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractFireballEntity;
+import net.minecraft.world.entity.projectile.ShulkerBulletEntity;
 import org.bleachhack.BleachHack;
 
 public class EntityUtils {
@@ -37,11 +37,11 @@ public class EntityUtils {
 	}
 
 	public static boolean isPlayer(Entity e) {
-		return e instanceof PlayerEntity;
+		return e instanceof Player;
 	}
 
 	public static boolean isOtherServerPlayer(Entity e) {
-		return e instanceof PlayerEntity
+		return e instanceof Player
 				&& e != Minecraft.getInstance().player
 				&& !(e instanceof PlayerCopyEntity);
 	}

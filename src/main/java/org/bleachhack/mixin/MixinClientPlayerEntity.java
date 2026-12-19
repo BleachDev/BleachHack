@@ -35,9 +35,9 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.MovementType;
-import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
-import net.minecraft.util.Hand;
+import net.minecraft.world.entity.MovementType;
+import net.minecraft.network.protocol.c2s.play.ServerboundSwingPacket;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(ClientPlayerEntity.class)
@@ -115,7 +115,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 	}
 
 	@Overwrite
-	public void swingHand(Hand hand) {
+	public void swingHand(InteractionHand hand) {
 		EventSwingHand event = new EventSwingHand(hand);
 		BleachHack.eventBus.post(event);
 
@@ -123,7 +123,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
 			super.swingHand(event.getHand());
 		}
 
-		networkHandler.sendPacket(new HandSwingC2SPacket(hand));
+		networkHandler.sendPacket(new ServerboundSwingPacket(hand));
 	}
 
 	@Override

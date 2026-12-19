@@ -18,7 +18,7 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
 
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 
 public class AntiVoid extends Module {
@@ -54,8 +54,8 @@ public class AntiVoid extends Module {
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof PlayerMoveC2SPacket) {
-			PlayerMoveC2SPacket packet = (PlayerMoveC2SPacket) event.getPacket();
+		if (event.getPacket() instanceof ServerboundMovePlayerPacket) {
+			ServerboundMovePlayerPacket packet = (ServerboundMovePlayerPacket) event.getPacket();
 
 			if (getSetting(1).asToggle().getState()
 					&& mc.player.getY() >= mc.world.getBottomY() && packet.getY(mc.player.getY()) < mc.world.getBottomY()) {

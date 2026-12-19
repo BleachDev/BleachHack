@@ -20,10 +20,10 @@ import org.bleachhack.setting.module.SettingMode;
 import org.bleachhack.setting.module.SettingSlider;
 
 import net.minecraft.world.item.Items;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode;
-import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Mode;
+import net.minecraft.network.protocol.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -91,7 +91,7 @@ public class ElytraFly extends Module {
 					if (mc.options.jumpKey.isPressed()) vec3d = vec3d.add(0, getSetting(3).asSlider().getValue(), 0);
 					if (mc.options.sneakKey.isPressed()) vec3d = vec3d.add(0, -getSetting(3).asSlider().getValue(), 0);
 
-					mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 							mc.player.getX() + vec3d.x, mc.player.getY() - 0.01, mc.player.getZ() + vec3d.z, false));
 
 					mc.player.setVelocity(vec3d.x, vec3d.y, vec3d.z);
@@ -101,25 +101,25 @@ public class ElytraFly extends Module {
 			case 3:
 				if (shouldPacketFly()) {
 					mc.player.setVelocity(vec3d);
-					mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, Mode.START_FALL_FLYING));
-					mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_FALL_FLYING));
+					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 							mc.player.getX() + vec3d.x, mc.player.getY() + vec3d.y, mc.player.getZ() + vec3d.z, true));
 				}
 
 				break;
 			case 4:
 				if (shouldPacketFly()) {
-					mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.START_FALL_FLYING));
+					mc.player.networkHandler.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Mode.START_FALL_FLYING));
 					double randMult = RandomUtils.nextDouble(0.9, 1.1);
 
-					mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+					mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 							mc.player.getX() + vec3d.x * randMult,
 							mc.player.getY(),
 							mc.player.getZ() + vec3d.z * randMult,
 							false));
 
 					for (int i = 0; i < 6; i++) {
-						mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(
+						mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
 								mc.player.getX() + vec3d.x * (randMult + i),
 								mc.player.getY() - 0.0001,
 								mc.player.getZ() + vec3d.z * (randMult + i),
@@ -159,15 +159,15 @@ public class ElytraFly extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly()) {
-			if (event.getPacket() instanceof PlayerMoveC2SPacket.LookAndOnGround) {
+			if (event.getPacket() instanceof ServerboundMovePlayerPacket.LookAndOnGround) {
 				event.setCancelled(true);
 				return;
 			}
 
-			if (event.getPacket() instanceof PlayerMoveC2SPacket.Full) {
+			if (event.getPacket() instanceof ServerboundMovePlayerPacket.Full) {
 				event.setCancelled(true);
-				PlayerMoveC2SPacket p = (PlayerMoveC2SPacket) event.getPacket();
-				mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+				ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
+				mc.player.networkHandler.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
 			}
 		}
 	}

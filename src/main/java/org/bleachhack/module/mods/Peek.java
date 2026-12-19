@@ -40,7 +40,7 @@ import net.minecraft.client.renderer.RenderLayer;
 import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.client.renderer.VertexConsumer;
 import net.minecraft.client.renderer.VertexConsumerProvider;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.FilledMapItem;

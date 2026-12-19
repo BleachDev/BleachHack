@@ -11,7 +11,7 @@ package org.bleachhack.mixin;
 import net.minecraft.client.renderer.VertexConsumerProvider;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventEntityRender;

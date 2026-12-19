@@ -19,10 +19,10 @@ import org.bleachhack.util.BleachLogger;
 import org.bleachhack.util.world.DamageUtils;
 import org.bleachhack.util.world.EntityUtils;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
 import net.minecraft.network.chat.Component;
@@ -95,7 +95,7 @@ public class AutoLog extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState() && !hasTotem) {
-			for (PlayerEntity player: mc.world.getPlayers()) {
+			for (Player player: mc.world.getPlayers()) {
 				if ((!getSetting(1).asToggle().getChild(0).asToggle().getState() && BleachHack.friendMang.has(player))
 						|| player == mc.player) {
 					continue;
@@ -122,7 +122,7 @@ public class AutoLog extends Module {
 					? getSetting(3).asToggle().getChild(0).asToggle().getChild(0).asSlider().getValue()
 							: Double.MAX_VALUE;
 
-			for (PlayerEntity player: mc.world.getPlayers()) {
+			for (Player player: mc.world.getPlayers()) {
 				if (!EntityUtils.isOtherServerPlayer(player)
 						|| (!getSetting(3).asToggle().getChild(1).asToggle().getState() && BleachHack.friendMang.has(player))) {
 					continue;

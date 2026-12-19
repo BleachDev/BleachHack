@@ -9,7 +9,7 @@
 package org.bleachhack.module.mods;
 
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.enums.ChestType;
@@ -18,11 +18,11 @@ import net.minecraft.client.renderer.OverlayTexture;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.entity.BlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.vehicle.ChestMinecartEntity;
-import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
-import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrameEntity;
+import net.minecraft.world.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.world.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.world.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;

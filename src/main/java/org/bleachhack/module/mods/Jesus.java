@@ -15,7 +15,7 @@ import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;

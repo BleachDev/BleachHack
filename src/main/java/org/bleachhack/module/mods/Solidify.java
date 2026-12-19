@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.fluid.LavaFluid;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.network.protocol.c2s.play.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class Solidify extends Module {
@@ -72,8 +72,8 @@ public class Solidify extends Module {
 					mc.player.getVehicle().updatePosition(mc.player.getVehicle().prevX, mc.player.getVehicle().prevY, mc.player.getVehicle().prevZ);
 					event.setCancelled(true);
 				}
-			} else if (event.getPacket() instanceof PlayerMoveC2SPacket) {
-				PlayerMoveC2SPacket packet = (PlayerMoveC2SPacket) event.getPacket();
+			} else if (event.getPacket() instanceof ServerboundMovePlayerPacket) {
+				ServerboundMovePlayerPacket packet = (ServerboundMovePlayerPacket) event.getPacket();
 				if (!mc.world.getChunkManager().isChunkLoaded((int) packet.getX(mc.player.getX()) >> 4, (int) packet.getZ(mc.player.getZ()) >> 4)) {
 					event.setCancelled(true);
 				}

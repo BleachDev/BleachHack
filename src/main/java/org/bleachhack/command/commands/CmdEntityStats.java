@@ -15,9 +15,9 @@ import org.bleachhack.command.Command;
 import org.bleachhack.command.CommandCategory;
 import org.bleachhack.util.BleachLogger;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.passive.AbstractHorseEntity;
 
 public class CmdEntityStats extends Command {
 
@@ -60,7 +60,7 @@ public class CmdEntityStats extends Command {
 	}
 
 	public static double getSpeed(AbstractHorseEntity horse) {
-		return round(20 * horse.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED), 2);
+		return round(20 * horse.getAttributeValue(Attributes.GENERIC_MOVEMENT_SPEED), 2);
 	}
 
 	public static double getSpeedLiving(LivingEntity entity) {

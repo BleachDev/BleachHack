@@ -9,14 +9,14 @@
 package org.bleachhack.module.mods;
 
 import com.google.common.collect.Streams;
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
@@ -126,7 +126,7 @@ public class CrystalAura extends Module {
 					continue;
 
 				int oldSlot = mc.player.getInventory().selectedSlot;
-				if (explodeToggle.getChild(0).asToggle().getState() && mc.player.hasStatusEffect(StatusEffects.WEAKNESS)) {
+				if (explodeToggle.getChild(0).asToggle().getState() && mc.player.hasStatusEffect(MobEffects.WEAKNESS)) {
 					InventoryUtils.selectSlot(false, true, Comparator.comparing(i -> DamageUtils.getItemAttackDamage(mc.player.getInventory().getStack(i))));
 				}
 
@@ -144,7 +144,7 @@ public class CrystalAura extends Module {
 				}
 
 				mc.interactionManager.attackEntity(mc.player, c);
-				mc.player.swingHand(Hand.MAIN_HAND);
+				mc.player.swingHand(InteractionHand.MAIN_HAND);
 				blacklist.remove(c.getBlockPos().down());
 
 				InventoryUtils.selectSlot(oldSlot);
@@ -235,7 +235,7 @@ public class CrystalAura extends Module {
 					WorldUtils.facePosAuto(vec.x, vec.y, vec.z, getSetting(6).asRotate());
 				}
 
-				Hand hand = InventoryUtils.selectSlot(crystalSlot);
+				InteractionHand hand = InventoryUtils.selectSlot(crystalSlot);
 
 				render = block;
 				mc.interactionManager.interactBlock(mc.player, hand, new BlockHitResult(vec, dir, block, false));

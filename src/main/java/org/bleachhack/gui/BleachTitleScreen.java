@@ -21,7 +21,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.chat.MutableText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.Util;
@@ -103,7 +103,7 @@ public class BleachTitleScreen extends WindowScreen {
 		// Main Component
 		getWindow(0).addWidget(new WindowTextWidget(Component.empty(), true, WindowTextWidget.TextAlign.MIDDLE, 3f, w / 2, h / 4 - 25, 0)
 				.withRenderEvent((widget, ms, wx, wy) -> {
-					MutableText bhText = Component.literal("");
+					MutableComponent bhText = Component.literal("");
 
 					int i = 0;
 					for (char c: "BleachHack".toCharArray()) {

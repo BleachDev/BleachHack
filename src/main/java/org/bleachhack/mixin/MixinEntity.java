@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventPlayerPushed;
 import org.spongepowered.asm.mixin.Mixin;

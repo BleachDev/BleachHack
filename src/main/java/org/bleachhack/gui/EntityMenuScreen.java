@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.ingame.InventoryScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.core.Direction.Axis;

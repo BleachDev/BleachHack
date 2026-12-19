@@ -10,12 +10,12 @@ package org.bleachhack.module.mods;
 
 import com.google.common.collect.Sets;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
-import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
+import net.minecraft.network.protocol.s2c.common.DisconnectS2CPacket;
+import net.minecraft.network.protocol.s2c.play.GameJoinS2CPacket;
+import net.minecraft.network.protocol.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

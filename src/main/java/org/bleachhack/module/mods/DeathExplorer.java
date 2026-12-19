@@ -20,7 +20,7 @@ import org.bleachhack.setting.module.SettingToggle;
 
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
+import net.minecraft.network.protocol.s2c.play.GameJoinS2CPacket;
 
 public class DeathExplorer extends Module {
 

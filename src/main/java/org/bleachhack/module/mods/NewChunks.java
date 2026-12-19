@@ -10,7 +10,7 @@ package org.bleachhack.module.mods;
 
 import net.minecraft.fluid.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.core.ChunkPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.Direction;
 import org.bleachhack.event.events.EventWorldRender;
 import org.bleachhack.eventbus.BleachSubscribe;

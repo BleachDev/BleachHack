@@ -8,7 +8,7 @@
  */
 package org.bleachhack.util.operation;
 
-import net.minecraft.util.Hand;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +43,7 @@ public class RemoveOperation extends Operation {
 		for (Direction d: Direction.values()) {
 			if (!mc.world.getBlockState(pos.offset(d)).isSideSolidFullSquare(mc.world, pos.offset(d), d.getOpposite())) {
 				mc.interactionManager.updateBlockBreakingProgress(pos, d);
-				mc.player.swingHand(Hand.MAIN_HAND);
+				mc.player.swingHand(InteractionHand.MAIN_HAND);
 
 				return mc.world.getBlockState(pos).isAir();
 			}

@@ -28,14 +28,14 @@ import org.bleachhack.util.world.ProjectileSimulator;
 
 import com.google.common.collect.Streams;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.thrown.EggEntity;
-import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
-import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.entity.projectile.thrown.ThrownEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.world.entity.projectile.thrown.EggEntity;
+import net.minecraft.world.entity.projectile.thrown.EnderPearlEntity;
+import net.minecraft.world.entity.projectile.thrown.ExperienceBottleEntity;
+import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.projectile.thrown.ThrownEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -98,7 +98,7 @@ public class Trajectories extends Module {
 		}
 
 		if (getSetting(5).asToggle().getState()) {
-			for (PlayerEntity e : mc.world.getPlayers()) {
+			for (Player e : mc.world.getPlayers()) {
 				if (e == mc.player)
 					continue;
 

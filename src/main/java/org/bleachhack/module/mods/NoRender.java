@@ -32,12 +32,12 @@ import net.minecraft.client.particle.CampfireSmokeParticle;
 import net.minecraft.client.particle.ElderGuardianAppearanceParticle;
 import net.minecraft.client.particle.ExplosionLargeParticle;
 import net.minecraft.client.particle.FireworksSparkParticle.FireworkParticle;
-import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.world.entity.ExperienceOrbEntity;
+import net.minecraft.world.entity.FallingBlockEntity;
+import net.minecraft.world.entity.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStandEntity;
+import net.minecraft.world.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.particle.ParticleTypes;
 
 import net.minecraft.network.chat.Component;

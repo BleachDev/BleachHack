@@ -20,14 +20,14 @@ import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.LineColor;
 import org.bleachhack.util.world.EntityUtils;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStandEntity;
+import net.minecraft.world.entity.decoration.EndCrystalEntity;
+import net.minecraft.world.entity.mob.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.world.entity.vehicle.BoatEntity;
 import net.minecraft.world.phys.Vec3;
 
 public class Tracers extends Module {
@@ -86,7 +86,7 @@ public class Tracers extends Module {
 		if (e == mc.player)
 			return null;
 
-		if (e instanceof PlayerEntity && getSetting(0).asToggle().getState()) {
+		if (e instanceof Player && getSetting(0).asToggle().getState()) {
 			return getSetting(0).asToggle().getChild(BleachHack.friendMang.has(e) ? 1 : 0).asColor().getRGBArray();
 		} else if (e instanceof Monster && getSetting(1).asToggle().getState()) {
 			return getSetting(1).asToggle().getChild(0).asColor().getRGBArray();

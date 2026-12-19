@@ -1,6 +1,6 @@
 package org.bleachhack.mixin;
 
-import net.minecraft.world.level.block.BlockState;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.bleachhack.BleachHack;

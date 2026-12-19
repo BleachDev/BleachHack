@@ -10,8 +10,8 @@ package org.bleachhack.module.mods;
 
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.enums.Instrument;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -148,7 +148,7 @@ public class Notebot extends Module {
 								return;
 						}
 
-						mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
+						mc.interactionManager.interactBlock(mc.player, InteractionHand.MAIN_HAND,
 								new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
 					} else if (tuneMode >= 3) {
 						if (tuneDelay < (tuneMode == 3 ? 3 : 5)) {
@@ -160,7 +160,7 @@ public class Notebot extends Module {
 						int reqTunes = Math.min(tuneMode == 3 ? 5 : 25, neededNote - note);
 						for (int i = 0; i < reqTunes; i++)
 							mc.interactionManager.interactBlock(mc.player,
-									Hand.MAIN_HAND, new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
+									InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.ofCenter(e.getKey(), 1), Direction.UP, e.getKey(), true));
 
 						tuneDelay = 0;
 					}
@@ -228,7 +228,7 @@ public class Notebot extends Module {
 			return;
 
 		mc.interactionManager.attackBlock(pos, Direction.UP);
-		mc.player.swingHand(Hand.MAIN_HAND);
+		mc.player.swingHand(InteractionHand.MAIN_HAND);
 	}
 
 	public static class Song {
