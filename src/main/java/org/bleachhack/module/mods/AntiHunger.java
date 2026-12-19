@@ -28,7 +28,7 @@ public class AntiHunger extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ServerboundMovePlayerPacket) {
-			if (mc.player.getVelocity().y != 0 && !mc.options.jumpKey.isPressed() && (!bool || !getSetting(0).asToggle().getState())) {
+			if (mc.player.getDeltaMovement().y != 0 && !mc.options.keyJump.isDown() && (!bool || !getSetting(0).asToggle().getState())) {
 				// if (((ServerboundMovePlayerPacket) event.getPacket()).isOnGround())
 				// event.setCancelled(true);
 				boolean onGround = mc.player.fallDistance >= 0.1f;
