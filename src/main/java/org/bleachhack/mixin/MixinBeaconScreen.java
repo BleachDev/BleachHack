@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.world.entity.player.PlayerInventory;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +28,7 @@ public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconSc
 
 	@Unique private boolean unlocked = false;
 
-	private MixinBeaconScreen(BeaconScreenHandler handler, PlayerInventory inventory, Component title) {
+	private MixinBeaconScreen(BeaconScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
 	}
 

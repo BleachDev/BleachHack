@@ -8,8 +8,8 @@
  */
 package org.bleachhack.event.events;
 
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.Entity;
 import org.bleachhack.event.Event;
 
@@ -19,7 +19,7 @@ public class EventEntityRender extends Event {
 
 		protected Entity entity;
 		protected PoseStack matrices;
-		protected VertexConsumerProvider vertex;
+		protected SubmitNodeCollector collector;
 
 		public Entity getEntity() {
 			return entity;
@@ -29,24 +29,24 @@ public class EventEntityRender extends Event {
 			return matrices;
 		}
 
-		public VertexConsumerProvider getVertex() {
-			return vertex;
+		public SubmitNodeCollector getCollector() {
+			return collector;
 		}
 
 		public static class Pre extends Single {
 
-			public Pre(Entity entity, PoseStack matrices, VertexConsumerProvider vertex) {
+			public Pre(Entity entity, PoseStack matrices, SubmitNodeCollector collector) {
 				this.entity = entity;
 				this.matrices = matrices;
-				this.vertex = vertex;
+				this.collector = collector;
+			}
+
+			public void setCollector(SubmitNodeCollector collector) {
+				this.collector = collector;
 			}
 
 			public void setMatrix(PoseStack matrices) {
 				this.matrices = matrices;
-			}
-
-			public void setVertex(VertexConsumerProvider vertex) {
-				this.vertex = vertex;
 			}
 
 			public void setEntity(Entity entity) {
@@ -56,27 +56,35 @@ public class EventEntityRender extends Event {
 
 		public static class Post extends Single {
 
-			public Post(Entity entity, PoseStack matrices, VertexConsumerProvider vertex) {
+			public Post(Entity entity, PoseStack matrices, SubmitNodeCollector collector) {
 				this.entity = entity;
 				this.matrices = matrices;
-				this.vertex = vertex;
+				this.collector = collector;
+			}
+
+			public void setCollector(SubmitNodeCollector collector) {
+				this.collector = collector;
 			}
 		}
 
 		public static class Label extends Single {
 
-			public Label(Entity entity, PoseStack matrices, VertexConsumerProvider vertex) {
+			public Label(Entity entity, PoseStack matrices, SubmitNodeCollector collector) {
 				this.entity = entity;
 				this.matrices = matrices;
-				this.vertex = vertex;
+				this.collector = collector;
+			}
+
+			public void setCollector(SubmitNodeCollector collector) {
+				this.collector = collector;
 			}
 
 			public void setMatrix(PoseStack matrices) {
 				this.matrices = matrices;
 			}
 
-			public void setVertex(VertexConsumerProvider vertex) {
-				this.vertex = vertex;
+			public void setMatrix(PoseStack matrices) {
+				this.matrices = matrices;
 			}
 		}
 	}

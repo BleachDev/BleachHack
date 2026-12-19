@@ -8,7 +8,6 @@
  */
 package org.bleachhack.module.mods;
 
-import java.io.IOException;
 
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventEntityRender;
@@ -22,13 +21,9 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.bleachhack.util.shader.BleachCoreShaders;
 import org.bleachhack.util.shader.ColorVertexConsumerProvider;
-import org.bleachhack.util.shader.ShaderEffectWrapper;
-import org.bleachhack.util.shader.ShaderLoader;
 import org.bleachhack.util.world.EntityUtils;
 
-import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,11 +33,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.boat.Boat;
-import net.minecraft.resources.Identifier;
 
 public class ESP extends Module {
 
-	private ShaderEffectWrapper shader;
 	private ColorVertexConsumerProvider colorVertexer;
 
 	public ESP() {
@@ -74,20 +67,7 @@ public class ESP extends Module {
 				new SettingToggle("Armorstands", false).withDesc("Highlights armor stands.").withChildren(
 						new SettingColor("Color", 160, 150, 50).withDesc("Outline color for armor stands.")));
 		
-		try {
-			shader = new ShaderEffectWrapper(
-					ShaderLoader.loadEffect(mc.getFramebuffer(), new Identifier("bleachhack", "shaders/post/entity_outline.json")));
-			
-			colorVertexer = new ColorVertexConsumerProvider(shader.getFramebuffer("main"), BleachCoreShaders::getColorOverlayShader);
-		} catch (JsonSyntaxException | IOException e) {
-			throw new RuntimeException("Failed to initialize ESP Shader! loaded too early?", e);
-		}
-	}
-
-	@BleachSubscribe
-	public void onWorldRender(EventWorldRender.Pre event) {
-		shader.prepare();
-		shader.clearFramebuffer("main");
+		colorVertexer = new ColorVertexConsumerProvider();
 	}
 
 	@BleachSubscribe
@@ -98,16 +78,13 @@ public class ESP extends Module {
 		int[] color = getColor(event.getEntity());
 
 		if (color != null) {
-			event.setVertex(colorVertexer.createDualProvider(event.getVertex(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
+			event.setCollector(colorVertexer.wrap(event.getCollector(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
 		}
 	}
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
 		if (getSetting(0).asMode().getMode() == 0) {
-			colorVertexer.draw();
-			shader.render();
-			shader.drawFramebufferToMain("main");
 		} else {
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();

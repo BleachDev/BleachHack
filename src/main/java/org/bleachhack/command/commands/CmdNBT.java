@@ -20,8 +20,8 @@ import org.bleachhack.util.io.BleachJsonHelper;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 
@@ -51,7 +51,7 @@ public class CmdNBT extends Command {
 			CompoundTag nbt = getNbt(args[1]);
 
 			if (nbt != null) {
-				Component textNbt = NbtHelper.toPrettyPrintedText(nbt);
+				Component textNbt = NbtUtils.toPrettyPrintedText(nbt);
 
 				Component copy = Component.literal("§e§l<COPY>")
 						.styled(s ->
@@ -71,7 +71,7 @@ public class CmdNBT extends Command {
 
 			if (nbt != null) {
 				mc.keyboard.setClipboard(nbt.toString());
-				BleachLogger.info("§6Copied\n§f" + NbtHelper.toPrettyPrintedText(nbt).getString() + "\n§6to clipboard.");
+				BleachLogger.info("§6Copied\n§f" + NbtUtils.toPrettyPrintedText(nbt).getString() + "\n§6to clipboard.");
 			}
 		} else if (args[0].equalsIgnoreCase("set")) {
 			if (!mc.interactionManager.getCurrentGameMode().isCreative()) {
@@ -84,7 +84,7 @@ public class CmdNBT extends Command {
 			}
 
 			ItemStack item = mc.player.getMainHandStack();
-			item.setNbt(StringNbtReader.parse(StringUtils.join(ArrayUtils.subarray(args, 1, args.length), ' ')));
+			item.setNbt(TagParser.parse(StringUtils.join(ArrayUtils.subarray(args, 1, args.length), ' ')));
 			BleachLogger.info("§6Set NBT of " + item.getItem().getName().getString() + " to\n" + BleachJsonHelper.formatJson(item.getNbt().toString()));
 		} else if (args[0].equalsIgnoreCase("wipe")) {
 			if (!mc.interactionManager.getCurrentGameMode().isCreative()) {

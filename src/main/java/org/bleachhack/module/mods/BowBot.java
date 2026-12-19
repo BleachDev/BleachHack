@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.RangedWeaponItem;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.InteractionHand;
@@ -48,7 +48,7 @@ public class BowBot extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (!(mc.player.getMainHandStack().getItem() instanceof RangedWeaponItem) || !mc.player.isUsingItem())
+		if (!(mc.player.getMainHandStack().getItem() instanceof ProjectileWeaponItem) || !mc.player.isUsingItem())
 			return;
 
 		if (getSetting(0).asToggle().getState()) {

@@ -8,7 +8,6 @@
  */
 package org.bleachhack.module.mods;
 
-import com.google.gson.JsonSyntaxException;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.*;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import net.minecraft.world.item.Items;
-import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
@@ -43,19 +41,14 @@ import org.bleachhack.util.BleachLogger;
 import org.bleachhack.util.Boxes;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.bleachhack.util.shader.BleachCoreShaders;
 import org.bleachhack.util.shader.ColorVertexConsumerProvider;
-import org.bleachhack.util.shader.ShaderEffectWrapper;
-import org.bleachhack.util.shader.ShaderLoader;
 import org.bleachhack.util.world.WorldUtils;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
 public class StorageESP extends Module {
 
-	private ShaderEffectWrapper shader;
 	private ColorVertexConsumerProvider colorVertexer;
 
 	public StorageESP() {
@@ -77,20 +70,7 @@ public class StorageESP extends Module {
 				new SettingToggle("HopperCarts", true).withDesc("Highlights hoppers in minecarts."),
 				new SettingToggle("Itemframes", true).withDesc("Highlights item frames."));
 		
-		try {
-			shader = new ShaderEffectWrapper(
-					ShaderLoader.loadEffect(mc.getFramebuffer(), new Identifier("bleachhack", "shaders/post/entity_outline.json")));
-
-			colorVertexer = new ColorVertexConsumerProvider(shader.getFramebuffer("main"), BleachCoreShaders::getColorOverlayShader);
-		} catch (JsonSyntaxException | IOException e) {
-			throw new RuntimeException("Failed to initialize StorageESP Shader! loaded too early?", e);
-		}
-	}
-
-	@BleachSubscribe
-	public void onWorldRender(EventWorldRender.Pre event) {
-		shader.prepare();
-		shader.clearFramebuffer("main");
+		colorVertexer = new ColorVertexConsumerProvider();
 	}
 
 	@BleachSubscribe
@@ -101,7 +81,7 @@ public class StorageESP extends Module {
 		int[] color = getColorForEntity(event.getEntity());
 
 		if (color != null) {
-			event.setVertex(colorVertexer.createDualProvider(event.getVertex(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
+			event.setCollector(colorVertexer.wrap(event.getCollector(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
 		}
 	}
 
@@ -136,9 +116,6 @@ public class StorageESP extends Module {
 				}
 			}
 
-			colorVertexer.draw();
-			shader.render();
-			shader.drawFramebufferToMain("main");
 		} else {
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();

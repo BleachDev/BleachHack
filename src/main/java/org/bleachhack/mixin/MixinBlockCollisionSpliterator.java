@@ -20,13 +20,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.BlockCollisionSpliterator;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.BlockGetter;
 
 @Mixin(BlockCollisionSpliterator.class)
 public class MixinBlockCollisionSpliterator {
 
-	@Redirect(method = "computeNext", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/ShapeContext;)Lnet/minecraft/util/shape/VoxelShape;"))
-	private VoxelShape computeNext_getCollisionShape(BlockState blockState, BlockView world, BlockPos pos, ShapeContext context) {
+	@Redirect(method = "computeNext", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;getCollisionShape(Lnet/minecraft/world/BlockGetter;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/ShapeContext;)Lnet/minecraft/util/shape/VoxelShape;"))
+	private VoxelShape computeNext_getCollisionShape(BlockState blockState, BlockGetter world, BlockPos pos, ShapeContext context) {
 		VoxelShape shape = blockState.getCollisionShape(world, pos, context);
 		EventBlockShape event = new EventBlockShape((BlockState) blockState, pos, shape);
 		BleachHack.eventBus.post(event);

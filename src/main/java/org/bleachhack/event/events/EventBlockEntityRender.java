@@ -9,8 +9,8 @@
 package org.bleachhack.event.events;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.bleachhack.event.Event;
 
 public class EventBlockEntityRender extends Event {
@@ -19,7 +19,7 @@ public class EventBlockEntityRender extends Event {
 
 		protected BlockEntity blockEntity;
 		protected PoseStack matrices;
-		protected VertexConsumerProvider vertex;
+		protected SubmitNodeCollector collector;
 
 		public BlockEntity getBlockEntity() {
 			return blockEntity;
@@ -29,36 +29,40 @@ public class EventBlockEntityRender extends Event {
 			return matrices;
 		}
 
-		public VertexConsumerProvider getVertex() {
-			return vertex;
+		public SubmitNodeCollector getCollector() {
+			return collector;
 		}
 
 		public static class Pre extends Single {
 
-			public Pre(BlockEntity blockEntity, PoseStack matrices, VertexConsumerProvider vertex) {
+			public Pre(BlockEntity blockEntity, PoseStack matrices, SubmitNodeCollector collector) {
 				this.blockEntity = blockEntity;
 				this.matrices = matrices;
-				this.vertex = vertex;
+				this.collector = collector;
 			}
 
 			public void setBlockEntity(BlockEntity blockEntity) {
 				this.blockEntity = blockEntity;
 			}
 
-			public void setMatrices(PoseStack matrices) {
+			public void setMatrices(PoseStack matrices){
 				this.matrices = matrices;
 			}
 
-			public void setVertex(VertexConsumerProvider vertex) {
-				this.vertex = vertex;
+			public void setCollector(SubmitNodeCollector collector) {
+				this.collector = collector;
 			}
 		}
 
 		public static class Post extends Single {
-			public Post(BlockEntity blockEntity, PoseStack matrices, VertexConsumerProvider vertexConsumers) {
+			public Post(BlockEntity blockEntity, PoseStack matrices, SubmitNodeCollector collector) {
 				this.blockEntity = blockEntity;
 				this.matrices = matrices;
-				this.vertex = vertexConsumers;
+				this.collector = collector;
+			}
+
+			public void setCollector(SubmitNodeCollector collector) {
+				this.collector = collector;
 			}
 		}
 	}

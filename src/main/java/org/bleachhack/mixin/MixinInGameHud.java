@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.gui.components.InGameHud;
 import net.minecraft.resources.Identifier;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventRenderCrosshair;

@@ -6,121 +6,81 @@ accessWidener    v1    official
 
 # ClientPlayerInteractionManager
 # - For Nuker to get the current breaking progress
-accessible    field    net/minecraft/client/network/ClientPlayerInteractionManager    currentBreakingProgress    F
-
+accessible    field    net/minecraft/client/multiplayer/MultiPlayerGameMode    destroyDelay    I
 
 # MinecraftVersion
 # - For ProtocolScreen to make the version constants accessible
-accessible    field    net/minecraft/MinecraftVersion    name    Ljava/lang/String;
-mutable       field    net/minecraft/MinecraftVersion    name    Ljava/lang/String;
-# accessible    field    net/minecraft/MinecraftVersion    releaseTarget    Ljava/lang/String;
-# mutable       field    net/minecraft/MinecraftVersion    releaseTarget    Ljava/lang/String;
-accessible    field    net/minecraft/MinecraftVersion    protocolVersion    I
-mutable       field    net/minecraft/MinecraftVersion    protocolVersion    I
-accessible    field    net/minecraft/MinecraftVersion    dataPackVersion    I
-mutable       field    net/minecraft/MinecraftVersion    dataPackVersion    I
+accessible    method    net/minecraft/WorldVersion    name    ()Ljava/lang/String;
+accessible    method    net/minecraft/WorldVersion    protocolVersion    ()I
+accessible    method    net/minecraft/WorldVersion    dataVersion    ()Lnet/minecraft/world/level/storage/DataVersion;
 
-
-# MinecraftClient
+# Minecraft
 # - For AccountManager to change the session
-accessible    field    net/minecraft/client/MinecraftClient    session    Lnet/minecraft/client/session/Session;
-mutable       field    net/minecraft/client/MinecraftClient    session    Lnet/minecraft/client/session/Session;
+accessible    field    net/minecraft/client/Minecraft    user    Lnet/minecraft/client/User;
+mutable       field    net/minecraft/client/Minecraft    user    Lnet/minecraft/client/User;
 # - For FastUse to change the item use cooldown and rightclick the mouse
-accessible    method    net/minecraft/client/MinecraftClient    doItemUse    ()V
-accessible    field    net/minecraft/client/MinecraftClient    itemUseCooldown    I
+accessible    method    net/minecraft/client/Minecraft    startUseItem    ()V
+accessible    field    net/minecraft/client/Minecraft    rightClickDelay    I
 # - For UI to get the current FPS
-accessible    field    net/minecraft/client/MinecraftClient    currentFps    I
-
+accessible    field    net/minecraft/client/Minecraft    fps    I
 
 # SoundManager
 # - For NotebotStealer to access soundsystem
-accessible    field    net/minecraft/client/sound/SoundManager    soundSystem    Lnet/minecraft/client/sound/SoundSystem;
-accessible    field    net/minecraft/client/sound/SoundSystem    sounds    Lcom/google/common/collect/Multimap;
-
+accessible    field    net/minecraft/client/sounds/SoundManager    soundEngine    Lnet/minecraft/client/sounds/SoundEngine;
+accessible    field    net/minecraft/client/sounds/SoundEngine    instanceBySource    Lcom/google/common/collect/Multimap;
 
 ## =========== Render ===========
 
 
-# ChunkBuilder
+# SectionRenderDispatcher
 # - For MixinChunkRebuildTask to overwrite the chunk building method
-accessible    class    net/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk$RebuildTask
-accessible    class    net/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk$RebuildTask$RenderData
-accessible    field    net/minecraft/client/render/chunk/ChunkBuilder$ChunkData    nonEmptyLayers    Ljava/util/Set;
-accessible    field    net/minecraft/client/render/chunk/ChunkBuilder$ChunkData    occlusionGraph    Lnet/minecraft/client/render/chunk/ChunkOcclusionData;
-# accessible    field    net/minecraft/client/render/chunk/ChunkBuilder$ChunkData    bufferState    Lnet/minecraft/client/render/BufferBuilder$State;
-accessible    method    net/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk$RebuildTask$RenderData    <init>    ()V
+accessible    class    net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$CompileTask
+accessible    class    net/minecraft/client/renderer/chunk/SectionCompiler$Results
+accessible    field    net/minecraft/client/renderer/chunk/CompiledSectionMesh    visibilitySet    Lnet/minecraft/client/renderer/chunk/VisibilitySet;
+accessible    method    net/minecraft/client/renderer/chunk/SectionCompiler$Results    <init>    ()V
 
 
-# RenderLayer
-# - Making various classes accessible for ColorVertexConsumerProvider
-accessible    class    net/minecraft/client/render/RenderLayer$MultiPhase
-accessible    method    net/minecraft/client/render/RenderLayer$MultiPhase    getPhases    ()Lnet/minecraft/client/render/RenderLayer$MultiPhaseParameters;
-
-accessible    class    net/minecraft/client/render/RenderLayer$MultiPhaseParameters
-accessible    field    net/minecraft/client/render/RenderLayer$MultiPhaseParameters    texture    Lnet/minecraft/client/render/RenderPhase$TextureBase;
-accessible    field    net/minecraft/client/render/RenderLayer$MultiPhaseParameters    outlineMode    Lnet/minecraft/client/render/RenderLayer$OutlineMode;
-
-accessible    class    net/minecraft/client/render/RenderPhase$TextureBase
-accessible    method    net/minecraft/client/render/RenderPhase$TextureBase    getId    ()Ljava/util/Optional;
-
-accessible    class    net/minecraft/client/render/RenderLayer$OutlineMode
-accessible    field    net/minecraft/client/render/RenderLayer$MultiPhaseParameters    outlineMode    Lnet/minecraft/client/render/RenderLayer$OutlineMode;
 
 
 # TextRenderer
 # - Making the font storage accessible so WindowPassTextFieldWidget can override the text renderer
-accessible    field    net/minecraft/client/font/TextRenderer    fontStorageAccessor    Ljava/util/function/Function;
-
+accessible    method    net/minecraft/client/gui/Font    getGlyphSource    (Lnet/minecraft/network/chat/FontDescription;)Lnet/minecraft/client/gui/GlyphSource;
 
 ## =========== Screens ===========
 
 
 # DisconnectedScreen
 # - For AutoReconnect to read the various fields of DisconnectedScreen
-accessible    field    net/minecraft/client/gui/screen/DisconnectedScreen    parent    Lnet/minecraft/client/gui/screen/Screen;
-accessible    field    net/minecraft/client/gui/screen/DisconnectedScreen    reason    Lnet/minecraft/text/Text;
+accessible    field    net/minecraft/client/gui/screens/DisconnectedScreen    parent    Lnet/minecraft/client/gui/screens/Screen;
+accessible    field    net/minecraft/client/gui/screens/DisconnectedScreen    details    Lnet/minecraft/network/DisconnectionDetails;
 
-
-# HandledScreen
+# AbstractContainerScreen
 # - For Peek to get the focused slot
-accessible    field    net/minecraft/client/gui/screen/ingame/HandledScreen    focusedSlot    Lnet/minecraft/screen/slot/Slot;
+accessible    field    net/minecraft/client/gui/screens/inventory/AbstractContainerScreen    hoveredSlot    Lnet/minecraft/world/inventory/Slot;
 
-
-# SignEditScreen
+# AbstractSignEditScreen
 # - For AutoSign to read the sign entity from the sign screen
-accessible    field    net/minecraft/client/gui/screen/ingame/AbstractSignEditScreen    blockEntity    Lnet/minecraft/block/entity/SignBlockEntity;
-
+accessible    field    net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen    sign    Lnet/minecraft/world/level/block/entity/SignBlockEntity;
 
 ## =========== Entities ===========
 
 
-# FishingBobberEntity
+# FishingHook
 # - For AutoFish to read if the player hook has caught a fish
-accessible    field    net/minecraft/entity/projectile/FishingBobberEntity    CAUGHT_FISH    Lnet/minecraft/entity/data/TrackedData;
-
+accessible    field    net/minecraft/world/entity/projectile/FishingHook    DATA_BITING    Lnet/minecraft/network/syncher/EntityDataAccessor;
 
 ## =========== Packets ===========
 
 
-# EntityVelocityUpdateS2CPacket
+# ClientboundSetEntityMotionPacket
 # - For NoVelocity to cancel entity velocity
-accessible    field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityX    I
-mutable       field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityX    I
-accessible    field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityY    I
-mutable       field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityY    I
-accessible    field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityZ    I
-mutable       field    net/minecraft/network/packet/s2c/play/EntityVelocityUpdateS2CPacket    velocityZ    I
+accessible    field    net/minecraft/network/protocol/game/ClientboundSetEntityMotionPacket    movement    Lnet/minecraft/world/phys/Vec3;
+mutable       field    net/minecraft/network/protocol/game/ClientboundSetEntityMotionPacket    movement    Lnet/minecraft/world/phys/Vec3;
 
-
-# ExplosionS2CPacket
+# ClientboundExplodePacket
 # - For NoVelocity to cancel explosion velocity
-accessible    field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityX    F
-mutable       field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityX    F
-accessible    field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityY    F
-mutable       field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityY    F
-accessible    field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityZ    F
-mutable       field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket    playerVelocityZ    F
-
+accessible    field    net/minecraft/network/protocol/game/ClientboundExplodePacket    playerKnockback    Ljava/util/Optional;
+mutable       field    net/minecraft/network/protocol/game/ClientboundExplodePacket    playerKnockback    Ljava/util/Optional;
 
 # GameMessageS2CPacket
 # - For BetterChat to be able to edit the inbound message
@@ -128,31 +88,28 @@ mutable       field    net/minecraft/network/packet/s2c/play/ExplosionS2CPacket 
 # mutable       field    net/minecraft/network/packet/s2c/play/GameMessageS2CPacket    message    Lnet/minecraft/text/Text;
 
 
-# PlayerMoveC2SPacket
+# ServerboundMovePlayerPacket
 # - For AntiHunger, AntiVoid, EntityControl & Flight to change the values in playermove packets
-accessible    field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    y    D
-mutable       field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    y    D
-accessible    field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    yaw    F
-mutable       field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    yaw    F
-accessible    field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    pitch    F
-mutable       field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    pitch    F
-accessible    field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    onGround    Z
-mutable       field    net/minecraft/network/packet/c2s/play/PlayerMoveC2SPacket    onGround    Z
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    y    D
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    y    D
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    yRot    F
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    yRot    F
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    xRot    F
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    xRot    F
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    onGround    Z
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    onGround    Z
 
-
-# PlayerPositionLookS2CPacket
+# ClientboundPlayerPositionPacket
 # - For ElytraFly & PacketFly to change the yaw and pitch
-accessible    field    net/minecraft/network/packet/s2c/play/PlayerPositionLookS2CPacket    pitch    F
-mutable       field    net/minecraft/network/packet/s2c/play/PlayerPositionLookS2CPacket    pitch    F
-accessible    field    net/minecraft/network/packet/s2c/play/PlayerPositionLookS2CPacket    yaw    F
-mutable       field    net/minecraft/network/packet/s2c/play/PlayerPositionLookS2CPacket    yaw    F
+accessible    field    net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket    change    Lnet/minecraft/world/entity/PositionMoveRotation;
+mutable       field    net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket    change    Lnet/minecraft/world/entity/PositionMoveRotation;
+accessible    field    net/minecraft/world/entity/PositionMoveRotation    yRot    F
+mutable       field    net/minecraft/world/entity/PositionMoveRotation    yRot    F
+accessible    field    net/minecraft/world/entity/PositionMoveRotation    xRot    F
+mutable       field    net/minecraft/world/entity/PositionMoveRotation    xRot    F
 
-
-# VehicleMoveC2SPacket
+# ServerboundMoveVehiclePacket
 # - For EntityControl to change the pitch and yaw of the vehicle
-accessible    field    net/minecraft/network/packet/c2s/play/VehicleMoveC2SPacket    yaw    F
-mutable       field    net/minecraft/network/packet/c2s/play/VehicleMoveC2SPacket    yaw    F
-accessible    field    net/minecraft/network/packet/c2s/play/VehicleMoveC2SPacket    pitch    F
-mutable       field    net/minecraft/network/packet/c2s/play/VehicleMoveC2SPacket    pitch    F
-
+accessible    field    net/minecraft/network/protocol/game/ServerboundMoveVehiclePacket    movingTo    Lnet/minecraft/core/PositionAndRotation;
+mutable       field    net/minecraft/network/protocol/game/ServerboundMoveVehiclePacket    movingTo    Lnet/minecraft/core/PositionAndRotation;
 

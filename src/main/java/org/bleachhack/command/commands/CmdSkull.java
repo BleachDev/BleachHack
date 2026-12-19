@@ -26,7 +26,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.TagParser;
 
 public class CmdSkull extends Command {
 
@@ -61,7 +61,7 @@ public class CmdSkull extends Command {
 						Resources.toString(new URL("https://sessionserver.mojang.com/session/minecraft/profile/" + json.get("id").getAsString()), StandardCharsets.UTF_8))
 						.getAsJsonObject();
 
-				item.setNbt(StringNbtReader.parse("{SkullOwner:{Id:" + id + ",Properties:{textures:[{Value:\""
+				item.setNbt(TagParser.parse("{SkullOwner:{Id:" + id + ",Properties:{textures:[{Value:\""
 						+ json2.get("properties").getAsJsonArray().get(0).getAsJsonObject().get("value").getAsString()
 						+ "\"}]}}}"));
 			} catch (Exception e) {
@@ -69,7 +69,7 @@ public class CmdSkull extends Command {
 				BleachLogger.error("Error getting head! (" + e.getClass().getSimpleName() + ")");
 			}
 		} else if (args[0].equalsIgnoreCase("img")) {
-			CompoundTag tag = StringNbtReader.parse(
+			CompoundTag tag = TagParser.parse(
 					"{SkullOwner:{Id:" + id + ",Properties:{textures:[{Value:\"" + encodeUrl(args[1]) + "\"}]}}}");
 			item.setNbt(tag);
 			BleachLogger.logger.info(tag);

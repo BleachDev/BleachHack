@@ -1,7 +1,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.hud.PlayerListHud;
+import net.minecraft.client.gui.components.PlayerListHud;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;

@@ -9,36 +9,42 @@
 package org.bleachhack.event.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.bleachhack.event.Event;
 
 public class EventWorldRender extends Event {
 
 	protected float partialTicks;
 	protected PoseStack matrices;
-	
+	protected SubmitNodeCollector collector;
+
 	public static class Pre extends EventWorldRender {
 
-		public Pre(float partialTicks, PoseStack matrices) {
+		public Pre(float partialTicks, PoseStack matrices, SubmitNodeCollector collector) {
 			this.partialTicks = partialTicks;
 			this.matrices = matrices;
+			this.collector = collector;
 		}
-		
 	}
-	
+
 	public static class Post extends EventWorldRender {
 
-		public Post(float partialTicks, PoseStack matrices) {
+		public Post(float partialTicks, PoseStack matrices, SubmitNodeCollector collector) {
 			this.partialTicks = partialTicks;
 			this.matrices = matrices;
+			this.collector = collector;
 		}
-		
 	}
 
 	public float getPartialTicks() {
 		return partialTicks;
 	}
-	
+
 	public PoseStack getMatrices() {
 		return matrices;
+	}
+
+	public SubmitNodeCollector getCollector() {
+		return collector;
 	}
 }

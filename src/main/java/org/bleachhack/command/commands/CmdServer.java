@@ -10,8 +10,8 @@ package org.bleachhack.command.commands;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.network.protocol.game.RequestCommandCompletionsC2SPacket;
-import net.minecraft.network.protocol.game.CommandSuggestionsS2CPacket;
+import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
+import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 
@@ -90,10 +90,10 @@ public class CmdServer extends Command {
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (event.getPacket() instanceof CommandSuggestionsS2CPacket) {
+		if (event.getPacket() instanceof ClientboundCommandSuggestionsPacket) {
 			BleachHack.eventBus.unsubscribe(this);
 
-			CommandSuggestionsS2CPacket packet = (CommandSuggestionsS2CPacket) event.getPacket();
+			ClientboundCommandSuggestionsPacket packet = (ClientboundCommandSuggestionsPacket) event.getPacket();
 			List<String> plugins = packet.getSuggestions().getList().stream()
 					.map(s -> {
 						String[] split = s.getText().split(":");
@@ -121,7 +121,7 @@ public class CmdServer extends Command {
 
 	public void checkForPlugins() {
 		BleachHack.eventBus.subscribe(this); // Plugins
-		mc.player.networkHandler.sendPacket(new RequestCommandCompletionsC2SPacket(0, "/"));
+		mc.player.networkHandler.sendPacket(new ServerboundCommandSuggestionPacket(0, "/"));
 
 		Thread timeoutThread = new Thread(() -> {
 			try {

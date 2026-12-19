@@ -48,7 +48,7 @@ public class ProjectileSimulator {
 			return null;
 		}
 
-		if (hand.getItem() instanceof RangedWeaponItem) {
+		if (hand.getItem() instanceof ProjectileWeaponItem) {
 			float charged = hand.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(hand) ? 1f
 					: hand.getItem() == Items.CROSSBOW ? 0f : BowItem.getPullProgress(thrower.getItemUseTime());
 
@@ -83,7 +83,7 @@ public class ProjectileSimulator {
 	}
 
 	public static boolean isThrowable(Item item, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
-		return item instanceof RangedWeaponItem
+		return item instanceof ProjectileWeaponItem
 				|| (allowThrowables && (item instanceof EggItem || item instanceof SnowballItem || item instanceof EnderPearlItem))
 				|| (allowXp && item instanceof ExperienceBottleItem)
 				|| (allowPotions && item instanceof ThrowablePotionItem) || item instanceof TridentItem;

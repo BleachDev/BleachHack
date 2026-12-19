@@ -11,7 +11,7 @@ package org.bleachhack.mixin;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.damage.DamageSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventDamage;

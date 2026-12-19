@@ -18,7 +18,7 @@ import org.bleachhack.util.BleachQueue;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 
 public class CmdInvPeek extends Command {
@@ -34,7 +34,7 @@ public class CmdInvPeek extends Command {
 			throw new CmdSyntaxException();
 		}
 
-		for (AbstractClientPlayerEntity e: mc.world.getPlayers()) {
+		for (AbstractClientPlayer e: mc.world.getPlayers()) {
 			if (e.getDisplayName().getString().equalsIgnoreCase(args[0])) {
 				BleachQueue.add(() -> {
 					BleachLogger.info("Opened inventory for " + e.getDisplayName().getString());
