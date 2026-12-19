@@ -59,8 +59,8 @@ public class Surround extends Module {
 		if (inWorld) {
 			if (getSetting(3).asToggle().getState()) {
 				Vec3 centerPos = Vec3.atBottomCenterOf(mc.player.blockPosition());
-				mc.player.absMoveTo(centerPos.x, centerPos.y, centerPos.z);
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(centerPos.x, centerPos.y, centerPos.z, mc.player.onGround()));
+				mc.player.absSnapTo(centerPos.x, centerPos.y, centerPos.z);
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(centerPos.x, centerPos.y, centerPos.z, mc.player.onGround()));
 			}
 
 			place();

@@ -91,7 +91,7 @@ public class ElytraFly extends Module {
 					if (mc.options.keyJump.isDown()) vec3d = vec3d.add(0, getSetting(3).asSlider().getValue(), 0);
 					if (mc.options.keyShift.isDown()) vec3d = vec3d.add(0, -getSetting(3).asSlider().getValue(), 0);
 
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 							mc.player.getX() + vec3d.x, mc.player.getY() - 0.01, mc.player.getZ() + vec3d.z, false));
 
 					mc.player.setDeltaMovement(vec3d.x, vec3d.y, vec3d.z);
@@ -101,25 +101,25 @@ public class ElytraFly extends Module {
 			case 3:
 				if (shouldPacketFly()) {
 					mc.player.setDeltaMovement(vec3d);
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_FALL_FLYING));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_FALL_FLYING));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 							mc.player.getX() + vec3d.x, mc.player.getY() + vec3d.y, mc.player.getZ() + vec3d.z, true));
 				}
 
 				break;
 			case 4:
 				if (shouldPacketFly()) {
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
 					double randMult = RandomUtils.nextDouble(0.9, 1.1);
 
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 							mc.player.getX() + vec3d.x * randMult,
 							mc.player.getY(),
 							mc.player.getZ() + vec3d.z * randMult,
 							false));
 
 					for (int i = 0; i < 6; i++) {
-						mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+						mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 								mc.player.getX() + vec3d.x * (randMult + i),
 								mc.player.getY() - 0.0001,
 								mc.player.getZ() + vec3d.z * (randMult + i),
@@ -159,15 +159,15 @@ public class ElytraFly extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly()) {
-			if (event.getPacket() instanceof ServerboundMovePlayerPacket.LookAndOnGround) {
+			if (event.getPacket() instanceof ServerboundMovePlayerPacket.Rot) {
 				event.setCancelled(true);
 				return;
 			}
 
-			if (event.getPacket() instanceof ServerboundMovePlayerPacket.Full) {
+			if (event.getPacket() instanceof ServerboundMovePlayerPacket.PosRot) {
 				event.setCancelled(true);
 				ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
 			}
 		}
 	}

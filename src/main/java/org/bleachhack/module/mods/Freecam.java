@@ -66,7 +66,7 @@ public class Freecam extends Module {
 		}
 
 		if (mc.player.isSprinting()) {
-			mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 		}
 
 		prevFlying = mc.player.getAbilities().flying;
@@ -105,7 +105,7 @@ public class Freecam extends Module {
 	public void onOpenScreen(EventOpenScreen event) {
 		if (getSetting(1).asToggle().getState() && riding instanceof AbstractHorse) {
 			if (event.getScreen() instanceof InventoryScreen) {
-				mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
+				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
 				event.setCancelled(true);
 			}
 		}

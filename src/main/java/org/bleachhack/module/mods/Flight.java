@@ -45,8 +45,8 @@ public class Flight extends Module {
 		float speed = getSetting(1).asSlider().getValueFloat();
 
 		if (mc.player.tickCount % 20 == 0 && getSetting(2).asMode().getMode() == 3 && !(getSetting(0).asMode().getMode() == 1)) {
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() - 0.069, mc.player.getZ(), false));
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getZ() + 0.069, mc.player.getZ(), true));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() - 0.069, mc.player.getZ(), false));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getZ() + 0.069, mc.player.getZ(), true));
 		}
 
 		if (getSetting(0).asMode().getMode() == 0) {
@@ -54,15 +54,15 @@ public class Flight extends Module {
 
 			if (getSetting(2).asMode().getMode() == 1
 					&& mc.player.tickCount % 20 == 0
-					&& mc.level.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, -0.069, 0))).isReplaceable()) {
+					&& mc.level.getBlockState(BlockPos.containing(mc.player.position().add(0, -0.069, 0))).canBeReplaced()) {
 				antiKickVel = antiKickVel.add(0, -0.069, 0);
 			} else if (getSetting(2).asMode().getMode() == 2) {
 				if (mc.player.tickCount % 40 == 0) {
-					if (mc.level.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, 0.15, 0))).isReplaceable()) {
+					if (mc.level.getBlockState(BlockPos.containing(mc.player.position().add(0, 0.15, 0))).canBeReplaced()) {
 						antiKickVel = antiKickVel.add(0, 0.15, 0);
 					}
 				} else if (mc.player.tickCount % 20 == 0) {
-					if (mc.level.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, -0.15, 0))).isReplaceable()) {
+					if (mc.level.getBlockState(BlockPos.containing(mc.player.position().add(0, -0.15, 0))).canBeReplaced()) {
 						antiKickVel = antiKickVel.add(0, -0.15, 0);
 					}
 				}
@@ -91,11 +91,11 @@ public class Flight extends Module {
 				return;
 			mc.player.setDeltaMovement(mc.player.getDeltaMovement().x, speed / 3, mc.player.getDeltaMovement().z);
 		} else if (getSetting(0).asMode().getMode() == 2) {
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+			if (InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
 				mc.player.jumpFromGround();
 			} else {
-				if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
-					mc.player.absMoveTo(mc.player.getX(), mc.player.getY() - speed / 10f, mc.player.getZ());
+				if (InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() - speed / 10f, mc.player.getZ());
 				}
 			}
 		}

@@ -72,13 +72,13 @@ public class CmdClip extends Command {
 
 	private void move(double xOffset, double yOffset, double zOffset) {
 		if (mc.player.isPassenger()) {
-			mc.player.getVehicle().absMoveTo(
+			mc.player.getVehicle().absSnapTo(
 					mc.player.getVehicle().getX() + xOffset,
 					mc.player.getVehicle().getY() + yOffset,
 					mc.player.getVehicle().getZ() + zOffset);
 		}
 
-		mc.player.absMoveTo(mc.player.getX() + xOffset, mc.player.getY() + yOffset, mc.player.getZ() + zOffset);
+		mc.player.absSnapTo(mc.player.getX() + xOffset, mc.player.getY() + yOffset, mc.player.getZ() + zOffset);
 	}
 
 }

@@ -24,7 +24,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.core.BlockPos;
 
 public class AutoTool extends Module {
@@ -50,30 +50,30 @@ public class AutoTool extends Module {
 
 				queueSlot = -1;
 
-				lastSlot = mc.player.getInventory().selected;
+				lastSlot = mc.player.getInventory().getSelectedSlot();
 
 				int slot = getBestSlot(p.getPos());
 
-				if (slot != mc.player.getInventory().selected) {
+				if (slot != mc.player.getInventory().getSelectedSlot()) {
 					if (slot < 9) {
-						mc.player.getInventory().selected = slot;
-						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot));
+						mc.player.getInventory().setSelectedSlot(slot);
+						mc.player.connection.send(new ServerboundSetCarriedItemPacket(slot));
 					} else if (mc.player.inventoryMenu == mc.player.containerMenu) {
-						boolean itemInHand = !mc.player.getInventory().getSelected().isEmpty();
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 36 + mc.player.getInventory().selected, 0, ClickAction.PICKUP, mc.player);
+						boolean itemInHand = !mc.player.getInventory().getSelectedItem().isEmpty();
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 36 + mc.player.getInventory().getSelectedSlot(), 0, ContainerInput.PICKUP, mc.player);
 
 						if (itemInHand)
-							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
+							mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
 					}
 				}
 			} else if (p.getAction() == Action.STOP_DESTROY_BLOCK) {
 				if (getSetting(1).asToggle().getState()) {
 					ItemStack handSlot = mc.player.getMainHandItem();
 					if (getSetting(0).asToggle().getState() && handSlot.isDamageableItem() && handSlot.getMaxDamage() - handSlot.getDamageValue() < 2
-							&& queueSlot == mc.player.getInventory().selected) {
-						queueSlot = mc.player.getInventory().selected == 0 ? 1 : mc.player.getInventory().selected - 1;
-					} else if (lastSlot >= 0 && lastSlot <= 8 && lastSlot != mc.player.getInventory().selected) {
+							&& queueSlot == mc.player.getInventory().getSelectedSlot()) {
+						queueSlot = mc.player.getInventory().getSelectedSlot() == 0 ? 1 : mc.player.getInventory().getSelectedSlot() - 1;
+					} else if (lastSlot >= 0 && lastSlot <= 8 && lastSlot != mc.player.getInventory().getSelectedSlot()) {
 						queueSlot = lastSlot;
 					}
 				}
@@ -84,8 +84,8 @@ public class AutoTool extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick event) {
 		if (queueSlot != -1) {
-			mc.player.getInventory().selected = queueSlot;
-			mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(queueSlot));
+			mc.player.getInventory().setSelectedSlot(queueSlot);
+			mc.player.connection.send(new ServerboundSetCarriedItemPacket(queueSlot));
 			queueSlot = -1;
 		}
 	}
@@ -93,7 +93,7 @@ public class AutoTool extends Module {
 	private int getBestSlot(BlockPos pos) {
 		BlockState state = mc.level.getBlockState(pos);
 
-		int bestSlot = mc.player.getInventory().selected;
+		int bestSlot = mc.player.getInventory().getSelectedSlot();
 
 		ItemStack handSlot = mc.player.getInventory().getItem(bestSlot);
 		if (getSetting(0).asToggle().getState() && handSlot.isDamageableItem() && handSlot.getMaxDamage() - handSlot.getDamageValue() < 2) {
@@ -101,12 +101,12 @@ public class AutoTool extends Module {
 		}
 
 		if (state.isAir())
-			return mc.player.getInventory().selected;
+			return mc.player.getInventory().getSelectedSlot();
 
 		float bestSpeed = getMiningSpeed(mc.player.getInventory().getItem(bestSlot), state);
 
 		for (int slot = 0; slot < 36; slot++) {
-			if (slot == mc.player.getInventory().selected || slot == bestSlot)
+			if (slot == mc.player.getInventory().getSelectedSlot() || slot == bestSlot)
 				continue;
 
 			ItemStack stack = mc.player.getInventory().getItem(slot);

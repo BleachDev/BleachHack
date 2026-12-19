@@ -8,6 +8,8 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.util.Mth;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -93,7 +95,7 @@ public class Nuker extends Module {
 
 					double distTo = getSetting(3).asMode().getMode() == 0
 							? Mth.absMax(Mth.absMax(mc.player.getX() - (pos.getX() + 0.5), mc.player.getEyeY() - (pos.getY() + 0.5)), mc.player.getZ() - (pos.getZ() + 0.5))
-									: mc.player.getPos().distanceTo(Vec3.atCenterOf(pos));
+									: mc.player.position().distanceTo(Vec3.atCenterOf(pos));
 
 					BlockState state = mc.level.getBlockState(pos);
 					if (distTo - 0.5 > getSetting(4).asSlider().getValue() || state.isAir() || state.getBlock() instanceof LiquidBlock)
@@ -142,10 +144,10 @@ public class Nuker extends Module {
 				WorldUtils.facePosAuto(v.x, v.y, v.z, getSetting(9).asRotate());
 			}
 
-			mc.gameMode.updateBlockBreakingProgress(pos.getKey(), pos.getValue().getRight());
+			mc.gameMode.continueDestroyBlock(pos.getKey(), pos.getValue().getRight());
 			renderBlocks.add(pos.getKey());
 
-			mc.player.swingHand(InteractionHand.MAIN_HAND);
+			mc.player.swing(InteractionHand.MAIN_HAND);
 
 			broken++;
 			if (getSetting(0).asMode().getMode() == 0
@@ -169,10 +171,10 @@ public class Nuker extends Module {
 
 				if (!shape.isEmpty()) {
 					if (getSetting(11).asToggle().getChild(0).asMode().getMode() == 0) {
-						Renderer.drawBoxBoth(shape.getBoundingBox().offset(pos),
+						Renderer.drawBoxBoth(shape.bounds().move(pos),
 								QuadColor.single(color[0], color[1], color[2], (int) (breakingProgress * 200)), 2.5f);
 					} else {
-						Renderer.drawBoxBoth(Boxes.multiply(shape.getBoundingBox().offset(pos), breakingProgress),
+						Renderer.drawBoxBoth(Boxes.multiply(shape.bounds().move(pos), breakingProgress),
 								QuadColor.single(color[0], color[1], color[2], 128), 2.5f);
 					}
 				}
@@ -180,7 +182,7 @@ public class Nuker extends Module {
 		}
 
 		if (getSetting(12).asToggle().getState()) {
-			Vec3 pos = mc.player.getPos().subtract(Renderer.getInterpolationOffset(mc.player));
+			Vec3 pos = mc.player.position().subtract(Renderer.getInterpolationOffset(mc.player));
 			double range = getSetting(4).asSlider().getValue();
 			int color = 0xff000000 | getSetting(12).asToggle().getChild(1).asColor().getRGB();
 			float width = getSetting(12).asToggle().getChild(0).asSlider().getValueFloat();
@@ -238,7 +240,7 @@ public class Nuker extends Module {
 	private Comparator<BlockPos> getBlockOrderComparator() {
 		// Comparator that moves the block under the player to last
 		// so it doesn't mine itself down without clearing everything above first
-		Comparator<BlockPos> keepBlockUnderComparator = Comparator.comparing(BlockPos.ofFloored(mc.player.getPos().add(0, -0.8, 0))::equals);
+		Comparator<BlockPos> keepBlockUnderComparator = Comparator.comparing(BlockPos.containing(mc.player.position().add(0, -0.8, 0))::equals);
 
 		Comparator<BlockPos> distComparator = Comparator.comparingDouble(b -> mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(b)));
 		Comparator<BlockPos> hardnessComparator = Comparator.comparing(b -> mc.level.getBlockState(b).getDestroySpeed(mc.level, b));

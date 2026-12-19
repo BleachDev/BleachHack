@@ -93,17 +93,17 @@ public class StorageESP extends Module {
 				int[] color = getColorForBlock(be);
 
 				if (color != null) {
-					BlockEntityRenderer<BlockEntity> renderer = mc.getBlockEntityRenderDispatcher().get(be);
-					PoseStack matrices = Renderer.matrixFrom(be.getPos().getX(), be.getPos().getY(), be.getPos().getZ());
+					BlockEntityRenderer<BlockEntity> renderer = mc.getBlockEntityRenderDispatcher().getRenderer(be);
+					PoseStack matrices = Renderer.matrixFrom(be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ());
 					try {
 						if (renderer != null) {
-							renderer.render(be, mc.getTickDelta(), matrices,
+							renderer.render(be, mc.getFrameTime(), matrices,
 									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
 									0xF000F0, OverlayTexture.NO_OVERLAY);
 						} else {
 							BlockState state = be.getBlockState();
 							mc.getBlockRenderer().getModelRenderer().renderFlat(mc.level,
-									mc.getBlockRenderer().getModel(state), state, be.getPos(), matrices,
+									mc.getBlockRenderer().getModel(state), state, be.getBlockPos(), matrices,
 									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockRenderType(state)),
 									false, Random.create(0L), 0L, OverlayTexture.NO_OVERLAY);
 						}
@@ -140,16 +140,16 @@ public class StorageESP extends Module {
 
 			Set<BlockPos> skip = new HashSet<>();
 			for (BlockEntity be: WorldUtils.getBlockEntities()) {
-				if (skip.contains(be.getPos()))
+				if (skip.contains(be.getBlockPos()))
 					continue;
 
 				int[] color = getColorForBlock(be);
-				AABB box = be.getBlockState().getOutlineShape(mc.level, be.getPos()).getBoundingBox().offset(be.getPos());
+				AABB box = be.getBlockState().getShape(mc.level, be.getBlockPos()).bounds().move(be.getBlockPos());
 
 				Direction dir = getChestDirection(be);
 				if (dir != null) {
 					box = Boxes.stretch(box, dir, 0.94);
-					skip.add(be.getPos().offset(dir));
+					skip.add(be.getBlockPos().offset(dir));
 				}
 
 				if (color != null) {
@@ -205,7 +205,7 @@ public class StorageESP extends Module {
 
 	/** returns the direction of the other chest if its linked, otherwise null **/
 	private Direction getChestDirection(BlockEntity entity) {
-		if (entity instanceof ChestBlockEntity && entity.getBlockState().get(ChestBlock.TYPE) != ChestType.SINGLE) {
+		if (entity instanceof ChestBlockEntity && entity.getBlockState().getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
 			return ChestBlock.getConnectedDirection(entity.getBlockState());
 		}
 

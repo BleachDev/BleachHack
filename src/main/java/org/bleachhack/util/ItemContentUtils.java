@@ -24,7 +24,7 @@ public class ItemContentUtils {
 	public static List<ItemStack> getItemsInContainer(ItemStack item) {
 		List<ItemStack> items = new ArrayList<>(Collections.nCopies(27, new ItemStack(Items.AIR)));
 		CompoundTag nbt = item.getOrCreateTag().contains("BlockEntityTag", 10)
-				? item.getNbt().getCompound("BlockEntityTag") : item.getNbt();
+				? item.getTag().getCompound("BlockEntityTag") : item.getTag();
 
 		if (nbt.contains("Items", 9)) {
 			ListTag nbt2 = nbt.getList("Items", 10);
@@ -39,7 +39,7 @@ public class ItemContentUtils {
 
 	public static List<List<String>> getTextInBook(ItemStack item) {
 		List<String> pages = new ArrayList<>();
-		CompoundTag nbt = item.getNbt();
+		CompoundTag nbt = item.getTag();
 
 		if (nbt != null && nbt.contains("pages")) {
 			ListTag nbt2 = nbt.getList("pages", 8);

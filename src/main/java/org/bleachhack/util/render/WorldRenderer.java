@@ -8,6 +8,9 @@
  */
 package org.bleachhack.util.render;
 
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -45,8 +48,8 @@ public class WorldRenderer {
 		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getMainCamera();
-		matrices.multiply(Axis.YP.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
+		matrices.rotateAround(Axis.YP.rotationDegrees(-camera.yRot()));
+		matrices.rotateAround(Axis.XP.rotationDegrees(camera.xRot()));
 
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
@@ -85,13 +88,13 @@ public class WorldRenderer {
 		PoseStack matrices = matrixFrom(x, y, z);
 
 		Camera camera = mc.gameRenderer.getMainCamera();
-		matrices.multiply(Axis.YP.rotationDegrees(-camera.getYaw()));
-		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
+		matrices.rotateAround(Axis.YP.rotationDegrees(-camera.yRot()));
+		matrices.rotateAround(Axis.XP.rotationDegrees(camera.xRot()));
 
 		matrices.translate(offX, offY, 0);
 		matrices.scale((float) scale, (float) scale, 0.001f);
 
-		matrices.multiply(Axis.YP.rotationDegrees(180f));
+		matrices.rotateAround(Axis.YP.rotationDegrees(180f));
 
 		mc.renderBuffers().getEntityVertexConsumers().draw();
 		
@@ -102,7 +105,7 @@ public class WorldRenderer {
 		DiffuseLighting.disableGuiDepthLighting();
 
 		mc.getItemRenderer().renderItem(item, ItemDisplayContext.GUI, 0xF000F0,
-				OverlayTexture.DEFAULT_UV, matrices, mc.renderBuffers().getEntityVertexConsumers(), mc.level, 0);
+				OverlayTexture.NO_OVERLAY, matrices, mc.renderBuffers().getEntityVertexConsumers(), mc.level, 0);
 
 		mc.renderBuffers().getEntityVertexConsumers().draw();
 
@@ -114,10 +117,10 @@ public class WorldRenderer {
 		PoseStack matrices = new PoseStack();
 
 		Camera camera = mc.gameRenderer.getMainCamera();
-		matrices.multiply(Axis.XP.rotationDegrees(camera.getPitch()));
-		matrices.multiply(Axis.YP.rotationDegrees(camera.getYaw() + 180.0F));
+		matrices.rotateAround(Axis.XP.rotationDegrees(camera.xRot()));
+		matrices.rotateAround(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
 
-		matrices.translate(x - camera.getPos().x, y - camera.getPos().y, z - camera.getPos().z);
+		matrices.translate(x - camera.getPosition().x, y - camera.getPosition().y, z - camera.getPosition().z);
 
 		return matrices;
 	}

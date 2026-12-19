@@ -105,7 +105,7 @@ public class CmdEnchant extends Command {
 		}
 
 		int level = args.length == 1 ? 1 : Integer.parseInt(args[1]);
-		ItemStack item = mc.player.getInventory().getSelected();
+		ItemStack item = mc.player.getInventory().getSelectedItem();
 
 		if (args[0].equalsIgnoreCase("all")) {
 			for (Enchantment e : BuiltInRegistries.ENCHANTMENT) {
@@ -132,13 +132,13 @@ public class CmdEnchant extends Command {
 			throw new CmdSyntaxException("Invalid enchantment!");
 		}
 
-		if (item.getNbt() == null)
+		if (item.getTag() == null)
 			item.setTag(new CompoundTag());
-		if (!item.getNbt().contains("Enchantments", 9)) {
-			item.getNbt().put("Enchantments", new ListTag());
+		if (!item.getTag().contains("Enchantments", 9)) {
+			item.getTag().put("Enchantments", new ListTag());
 		}
 
-		ListTag listnbt = item.getNbt().getList("Enchantments", 10);
+		ListTag listnbt = item.getTag().getList("Enchantments", 10);
 		CompoundTag compoundnbt = new CompoundTag();
 		compoundnbt.putString("id", String.valueOf(BuiltInRegistries.ENCHANTMENT.getId(e)));
 		compoundnbt.putInt("lvl", level);

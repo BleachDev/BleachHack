@@ -34,12 +34,12 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.renderer.BufferRenderer;
+import net.minecraft.client.renderer.BufferUploader;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.MultiBufferSource;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.world.item.BlockItem;
@@ -54,7 +54,7 @@ import org.joml.Matrix4f;
 
 public class Peek extends Module {
 
-	private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderType.getText(new Identifier("textures/map/map_background_checkerboard.png"));
+	private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderType.text(Identifier.parse("textures/map/map_background_checkerboard.png"));
 
 	private List<List<String>> pages;
 	private int slotX = -1;
@@ -89,7 +89,7 @@ public class Peek extends Module {
 			slotY = slot.y;
 		}
 
-		event.drawContext().pose().push();
+		event.drawContext().pose().pushMatrix();
 		event.drawContext().pose().translate(0, 0, 400);
 
 		if (getSetting(0).asToggle().getState()) {
@@ -106,7 +106,7 @@ public class Peek extends Module {
 		if (getSetting(1).asToggle().getState()) drawBookToolTip(event.drawContext(), slot, event.getMouseX(), event.getMouseY());
 		if (getSetting(2).asToggle().getState()) drawMapToolTip(event.drawContext(), slot, event.getMouseX(), event.getMouseY());
 
-		event.drawContext().pose().popPose();
+		event.drawContext().pose().popMatrix();
 	}
 
 	public List<TooltipComponent> drawShulkerToolTip(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY) {
@@ -156,7 +156,7 @@ public class Peek extends Module {
 		}
 
 		if (mode == 1) {
-			return Arrays.asList(TooltipComponent.of(slot.getItem().getName().asOrderedText()));
+			return Arrays.asList(TooltipComponent.of(slot.getItem().getHoverName().getVisualOrderText()));
 		} else if (mode == 2) {
 			return List.of();
 		}
@@ -199,7 +199,7 @@ public class Peek extends Module {
 		Component pageIndexText = Component.translatable("book.pageIndicator", pageCount + 1, pages.size());
 		int pageIndexLength = mc.font.width(pageIndexText);
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().scale(0.7f, 0.7f, 1f);
 
 		//VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
@@ -218,7 +218,7 @@ public class Peek extends Module {
 			count++;
 		}*/
 
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 
 	}
 
@@ -236,7 +236,7 @@ public class Peek extends Module {
 
 		float scale = getSetting(2).asToggle().getChild(0).asSlider().getValueFloat() / 1.25f;
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().translate(mouseX + 14, mouseY - 18 - 135 * scale, 0);
 		drawContext.pose().scale(scale, scale, 0.0078125f);
 
@@ -251,7 +251,7 @@ public class Peek extends Module {
 		mc.gameRenderer.getMapRenderer().draw(drawContext.pose(), immediate, id, mapState, false, 0xf000f0);
 		immediate.draw();
 
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 
 	}
 

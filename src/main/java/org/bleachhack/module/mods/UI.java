@@ -106,49 +106,49 @@ public class UI extends Module {
 				new UIWindow(new Position("l", 1, "b", 0), container,
 						() -> getSetting(3).asToggle().getState(),
 						() -> new int[] { mc.font.width(coordsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, coordsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, coordsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("fps",
 				new UIWindow(new Position("l", 1, "coords", 0), container,
 						() -> getSetting(1).asToggle().getState(),
 						() -> new int[] { mc.font.width(fpsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, fpsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, fpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("ping",
 				new UIWindow(new Position("l", 1, "fps", 0), container,
 						() -> getSetting(2).asToggle().getState(),
 						() -> new int[] { mc.font.width(pingText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, pingText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, pingText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("tps",
 				new UIWindow(new Position("l", 1, "ping", 0), container,
 						() -> getSetting(4).asToggle().getState(),
 						() -> new int[] { mc.font.width(tpsText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, tpsText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, tpsText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("durability",
 				new UIWindow(new Position(0.2, 0.9), container,
 						() -> getSetting(5).asToggle().getState(),
 						() -> new int[] { mc.font.width(durabilityText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, durabilityText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, durabilityText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("server",
 				new UIWindow(new Position(0.2, 0.85, "durability", 0), container,
 						() -> getSetting(6).asToggle().getState(),
 						() -> new int[] { mc.font.width(serverText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, serverText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, serverText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		container.windows.put("timestamp",
 				new UIWindow(new Position(0.2, 0.8, "server", 0), container,
 						() -> getSetting(7).asToggle().getState(),
 						() -> new int[] { mc.font.width(timestampText) + 2, 10 },
-						(ms, x, y) -> drawContext.drawString(mc.font, timestampText, x + 1, y + 1, 0xa0a0a0))
+						(ms, x, y) -> drawContext.text(mc.font, timestampText, x + 1, y + 1, 0xa0a0a0))
 				);
 
 		// Players
@@ -211,16 +211,16 @@ public class UI extends Module {
 				.append(colorText(Integer.toString(fps), Math.min(fps, 120) / 360f));
 
 		// Ping
-		PlayerInfo playerEntry = mc.player.connection.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.connection.getPlayerInfo(mc.player.getGameProfile().id());
 		int ping = playerEntry == null ? 0 : playerEntry.getLatency();
 		pingText = Component.literal("Ping: ")
 				.append(colorText(Integer.toString(ping), (800 - Mth.clamp(ping, 0, 800)) / 2400f));
 
 		// Coords
-		boolean nether = mc.level.dimension().getValue().getPath().contains("nether");
+		boolean nether = mc.level.dimension().identifier().getPath().contains("nether");
 		BlockPos pos = mc.player.blockPosition();
-		BlockPos pos2 = nether ? BlockPos.ofFloored(mc.player.getPos().multiply(8, 1, 8))
-				: BlockPos.ofFloored(mc.player.getPos().multiply(0.125, 1, 0.125));
+		BlockPos pos2 = nether ? BlockPos.containing(mc.player.position().multiply(8, 1, 8))
+				: BlockPos.containing(mc.player.position().multiply(0.125, 1, 0.125));
 
 		coordsText = Component.literal("XYZ: ")
 				.append(Component.literal(pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(s -> s.withColor(nether ? 0xb02020 : 0x40f0f0)))
@@ -312,7 +312,7 @@ public class UI extends Module {
 				drawContext.fill(outerX, y + arrayCount * 10, outerX + 1, y + 10 + arrayCount * 10, color);
 			}
 
-			drawContext.drawString(mc.font, t, textStart, y + 1 + arrayCount * 10, color);
+			drawContext.text(mc.font, t, textStart, y + 1 + arrayCount * 10, color);
 			arrayCount++;
 		}
 	}
@@ -336,7 +336,7 @@ public class UI extends Module {
 	}
 
 	public void drawPlayerList(GuiGraphicsExtractor drawContext, int x, int y) {
-		drawContext.drawString(mc.font, "Players:", x + 1, y + 1, 0xff0000);
+		drawContext.text(mc.font, "Players:", x + 1, y + 1, 0xff0000);
 
 		int count = 1;
 		for (Entity e : mc.level.players().stream()
@@ -356,7 +356,7 @@ public class UI extends Module {
 					((255 - (int) Math.min(dist * 2.1, 255) & 0xFF) << 16) |
 					(((int) Math.min(dist * 4.28, 255) & 0xFF) << 8);
 
-			drawContext.drawString(mc.font, text, x + 1, y + 1 + count * 10, playerColor);
+			drawContext.text(mc.font, text, x + 1, y + 1 + count * 10, playerColor);
 			count++;
 		}
 	}
@@ -375,10 +375,10 @@ public class UI extends Module {
 			int xd = x + 72 - mc.font.width(text) / 2;
 			switch (getSetting(10).asToggle().getChild(0).asMode().getMode()) {
 
-				case 0 -> drawContext.drawString(mc.font, text, xd, (int) (y + 1 + Math.min((time - lastPacket - 1200) / 20, 0)), 0xd0d0d0);
-				case 1 -> drawContext.drawString(mc.font, text, xd, y + 1,
+				case 0 -> drawContext.text(mc.font, text, xd, (int) (y + 1 + Math.min((time - lastPacket - 1200) / 20, 0)), 0xd0d0d0);
+				case 1 -> drawContext.text(mc.font, text, xd, y + 1,
 						(Mth.clamp((int) (time - lastPacket - 500) / 3, 5, 255) << 24) | 0xd0d0d0);
-				case 2 -> drawContext.drawString(mc.font, text, xd, y + 1, 0xd0d0d0);
+				case 2 -> drawContext.text(mc.font, text, xd, y + 1, 0xd0d0d0);
 			}
 		}
 	}
@@ -406,30 +406,30 @@ public class UI extends Module {
 
 			int durcolor = is.isDamageableItem() ? 0xff000000 | Mth.hsvToRgb((float) (is.getMaxDamage() - is.getDamageValue()) / is.getMaxDamage() / 3.0F, 1.0F, 1.0F) : 0;
 
-			drawContext.pose().push();
+			drawContext.pose().pushMatrix();
 			drawContext.pose().translate(0, 0, /*mc.getItemRenderer().zOffset +*/ 200);
 			
 			if (is.getCount() > 1) {
-				drawContext.pose().push();
+				drawContext.pose().pushMatrix();
 				String s = Integer.toString(is.getCount());
 
 				drawContext.pose().translate(curX + 19 - mc.font.width(s), curY + 9, 0);
 				drawContext.pose().scale(0.85f, 0.85f, 1f);
 
-				drawContext.drawString(mc.font, s, 0, 0, 0xffffff);
-				drawContext.pose().popPose();
+				drawContext.text(mc.font, s, 0, 0, 0xffffff);
+				drawContext.pose().popMatrix();
 			}
 
 			if (is.isDamageableItem()) {
 				int mode = getSetting(9).asToggle().getChild(1).asMode().getMode();
 				if (mode == 0) {
-					drawContext.pose().push();
+					drawContext.pose().pushMatrix();
 					drawContext.pose().scale(0.75f, 0.75f, 1f);
 
 					String dur = Integer.toString(is.getMaxDamage() - is.getDamageValue());
-					drawContext.drawString(mc.font, dur, (int) ((curX + 7 - mc.font.width(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
+					drawContext.text(mc.font, dur, (int) ((curX + 7 - mc.font.width(dur) * 1.333f / 4) * 1.333f), (int) ((curY - (vertical ? 2 : 3)) * 1.333f), durcolor);
 
-					drawContext.pose().popPose();
+					drawContext.pose().popMatrix();
 				} else if (mode == 1) {
 					int barLength = Math.round(13.0F - is.getDamageValue() * 13.0F / is.getMaxDamage());
 					drawContext.fill(curX + 2, curY + 13, curX + 15, curY + 15, 0xff000000);
@@ -441,7 +441,7 @@ public class UI extends Module {
 				}
 			}
 
-			drawContext.pose().popPose();
+			drawContext.pose().popMatrix();
 		}
 	}
 
@@ -456,7 +456,7 @@ public class UI extends Module {
 			drawContext.fill(x + 155, y, x, y + 53,
 					(getSetting(11).asToggle().getChild(0).asSlider().getValueInt() << 24) | 0x212120);
 
-			drawContext.pose().push();
+			drawContext.pose().pushMatrix();
 			for (int i = 0; i < 27; i++) {
 				ItemStack itemStack = mc.player.getInventory().getItem(i + 9);
 				int offsetX = x + 1 + (i % 9) * 17;
@@ -467,7 +467,7 @@ public class UI extends Module {
 
 			//mc.getItemRenderer().zOffset = 0.0F;
 			RenderSystem.enableDepthTest();
-			drawContext.pose().popPose();
+			drawContext.pose().popMatrix();
 		}
 	}
 

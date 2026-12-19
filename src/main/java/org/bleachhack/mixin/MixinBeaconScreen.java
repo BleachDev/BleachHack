@@ -8,8 +8,10 @@
  */
 package org.bleachhack.mixin;
 
+import net.minecraft.client.gui.components.AbstractWidget;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Drawable;
+import net.minecraft.client.gui.Renderable;
 import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.Button;
@@ -24,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BeaconScreen.class)
-public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconScreenHandler> {
+public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
 	@Unique private boolean unlocked = false;
 
@@ -41,9 +43,9 @@ public abstract class MixinBeaconScreen extends AbstractContainerScreen<BeaconSc
 	@Inject(method = "render", at = @At("HEAD"))
 	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
 		if (unlocked) {
-			for (Drawable b: ((AccessorScreen) this).getDrawables()) {
-				if (b instanceof ClickableWidget) {
-					((ClickableWidget) b).active = true;
+			for (Renderable b: ((AccessorScreen) this).getDrawables()) {
+				if (b instanceof AbstractWidget) {
+					((AbstractWidget) b).active = true;
 				}
 			}
 		}

@@ -46,7 +46,7 @@ public class AutoFish extends Module {
 				InteractionHand hand = getHandWithRod();
 				if (hand != null) {
 					// reel back
-					mc.gameMode.interactItem(mc.player, hand);
+					mc.gameMode.useItem(mc.player, hand);
 					reeledFish = true;
 					return;
 				}
@@ -59,7 +59,7 @@ public class AutoFish extends Module {
 			InteractionHand newHand = getSetting(0).asMode().getMode() == 1 ? InventoryUtils.selectSlot(getBestRodSlot()) : getHandWithRod();
 			if (newHand != null) {
 				// throw again
-				mc.gameMode.interactItem(mc.player, newHand);
+				mc.gameMode.useItem(mc.player, newHand);
 				threwRod = true;
 				reeledFish = false;
 			}
@@ -78,7 +78,7 @@ public class AutoFish extends Module {
 			if (is.getItem() != Items.FISHING_ROD)
 				return -1;
 
-			return EnchantmentHelper.get(is).values().stream().mapToInt(Integer::intValue).sum();
+			return EnchantmentHelper.getEnchantmentTags(is).values().stream().mapToInt(Integer::intValue).sum();
 		}));
 
 		if (mc.player.getInventory().getItem(slot).getItem() == Items.FISHING_ROD) {

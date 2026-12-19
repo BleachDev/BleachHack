@@ -34,7 +34,7 @@ public class PlaceOperation extends Operation {
 	}
 
 	public static OperationBlueprint blueprint(int localX, int localY, int localZ, Item... items) {
-		return (origin, dir) -> new PlaceOperation(origin.add(rotate(localX, localY, localZ, dir)), items);
+		return (origin, dir) -> new PlaceOperation(origin.offset(rotate(localX, localY, localZ, dir)), items);
 	}
 
 	@Override

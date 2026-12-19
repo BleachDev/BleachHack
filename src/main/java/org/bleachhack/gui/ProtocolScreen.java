@@ -8,14 +8,14 @@
  */
 package org.bleachhack.gui;
 
-import net.minecraft.MinecraftVersion;
+import net.minecraft.DetectedVersion;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.server.packs.resources.ResourceType;
+import net.minecraft.server.packs.resources.PackType;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.math.NumberUtils;
 
@@ -40,15 +40,15 @@ public class ProtocolScreen extends Screen {
 		super.init();
 
 		addButton = addRenderableWidget(Button.builder(Component.literal("Done"), button -> {
-			int i = Integer.parseInt(protocolField.getText());
-			int i1 = Integer.parseInt(packVerField.getText());
+			int i = Integer.parseInt(protocolField.getValue());
+			int i1 = Integer.parseInt(packVerField.getValue());
 
-			MinecraftVersion version = (MinecraftVersion) SharedConstants.getCurrentVersion();
-			version.name = versionField.getText();
+			DetectedVersion version = (DetectedVersion) SharedConstants.getCurrentVersion();
+			version.name = versionField.getValue();
 			// version.releaseTarget = versionField.getText();
-			version.protocolVersion =  i;
+			version.protocol =  i;
 			version.dataPackVersion = i1;
-			BRAND = brandField.getText();
+			BRAND = brandField.getValue();
 
 			close();
 		}).pos(width / 2 - 100, height / 2 + 50).size(196, 20).build());
@@ -60,7 +60,7 @@ public class ProtocolScreen extends Screen {
 		versionField.setText(SharedConstants.getCurrentVersion().getName());
 
 		protocolField = addRenderableWidget(new EditBox(font, width / 2 - 98, height / 2 - 35, 196, 18, Component.empty()));
-		protocolField.setText(Integer.toString(SharedConstants.getProtocolVersion()));
+		protocolField.setValue(Integer.toString(SharedConstants.getProtocolVersion()));
 		protocolField.setResponder(text -> updateAddButton());
 
 		packVerField = addRenderableWidget(new EditBox(font, width / 2 - 98, height / 2 - 10, 196, 18, Component.empty()));
@@ -68,24 +68,24 @@ public class ProtocolScreen extends Screen {
 		packVerField.setResponder(text -> updateAddButton());
 		
 		brandField = addRenderableWidget(new EditBox(font, width / 2 - 98, height / 2 + 15, 128, 18, Component.empty()));
-		brandField.setText(ClientBrandRetriever.getClientModName());
+		brandField.setValue(ClientBrandRetriever.getClientModName());
 		
 		addRenderableWidget(Button.builder(Component.literal("V"),
-				button -> brandField.setText("vanilla")).pos(width / 2 + 33, height / 2 + 14).size(20, 20).build());
+				button -> brandField.setValue("vanilla")).pos(width / 2 + 33, height / 2 + 14).size(20, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Fa"),
-				button -> brandField.setText("fabric")).pos(width / 2 + 56, height / 2 + 14).size(20, 20).build());
+				button -> brandField.setValue("fabric")).pos(width / 2 + 56, height / 2 + 14).size(20, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Fo"),
-				button -> brandField.setText("forge")).pos(width / 2 + 79, height / 2 + 14).size(20, 20).build());
+				button -> brandField.setValue("forge")).pos(width / 2 + 79, height / 2 + 14).size(20, 20).build());
 	}
 
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
 		renderBackground(drawContext, mouseX, mouseY, delta);
-		drawContext.drawString(font, "NOTE: This will not make the game compatible with other versions", width / 5, 5, 0xaaaaaa);
-		drawContext.drawString(font, "It will only change what the client says it is to servers.", width / 5, 15, 0xaaaaaa);
-		drawContext.drawTextWithShadow(font, "Version:", width / 2 - 103 - font.getWidth("Version:"), height / 2 - 55, 0xaaaaaa);
-		drawContext.drawTextWithShadow(font, "Protocol:", width / 2 - 103 - font.getWidth("Protocol:"), height / 2 - 30, 0xaaaaaa);
-		drawContext.drawTextWithShadow(font, "Pack Ver:", width / 2 - 103 - font.getWidth("Pack Ver:"), height / 2 - 5, 0xaaaaaa);
-		drawContext.drawTextWithShadow(font, "Brand:", width / 2 - 103 - font.getWidth("Brand:"), height / 2 + 20, 0xaaaaaa);
+		drawContext.text(font, "NOTE: This will not make the game compatible with other versions", width / 5, 5, 0xaaaaaa);
+		drawContext.text(font, "It will only change what the client says it is to servers.", width / 5, 15, 0xaaaaaa);
+		drawContext.text(font, "Version:", width / 2 - 103 - font.width("Version:"), height / 2 - 55, 0xaaaaaa);
+		drawContext.text(font, "Protocol:", width / 2 - 103 - font.width("Protocol:"), height / 2 - 30, 0xaaaaaa);
+		drawContext.text(font, "Pack Ver:", width / 2 - 103 - font.width("Pack Ver:"), height / 2 - 5, 0xaaaaaa);
+		drawContext.text(font, "Brand:", width / 2 - 103 - font.width("Brand:"), height / 2 + 20, 0xaaaaaa);
 
 		super.render(drawContext, mouseX, mouseY, delta);
 	}
@@ -105,6 +105,6 @@ public class ProtocolScreen extends Screen {
 	}
 
 	private void updateAddButton() {
-		addButton.active = NumberUtils.isDigits(protocolField.getText()) && NumberUtils.isDigits(packVerField.getText());
+		addButton.active = NumberUtils.isDigits(protocolField.getValue()) && NumberUtils.isDigits(packVerField.getValue());
 	}
 }

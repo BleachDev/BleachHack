@@ -8,9 +8,9 @@ import java.io.IOException;
 
 public class BleachCoreShaders {
 	
-	private static final ShaderProgram COLOR_OVERLAY_SHADER;
+	private static final GlProgram COLOR_OVERLAY_SHADER;
 	
-	public static ShaderProgram getColorOverlayShader() {
+	public static GlProgram getColorOverlayShader() {
 		return COLOR_OVERLAY_SHADER;
 	}
 	

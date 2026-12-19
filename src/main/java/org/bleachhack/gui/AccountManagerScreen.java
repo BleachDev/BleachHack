@@ -78,7 +78,7 @@ public class AccountManagerScreen extends WindowScreen {
 		mainWindow.addWidget(new WindowButtonWidget(w - 70, h - 22, w - 3, h - 3, "Login", () -> {
 			Account account = accounts.get(selected);
 			for (int i = 0; i < textFieldWidgets.size(); i++) {
-				account.input[i] = textFieldWidgets.get(i).textField.getText();
+				account.input[i] = textFieldWidgets.get(i).textField.getValue();
 			}
 
 			AuthenticationException exception = account.login();
@@ -141,7 +141,7 @@ public class AccountManagerScreen extends WindowScreen {
 		drawContext.drawTextWithShadow(textRenderer, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);
 		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().getName(), 4, height - 20, -1);
-		drawContext.drawTextWithShadow(font, "Logged in as: §a" + minecraft.getSession().getUsername(), 4, height - 10, -1);
+		drawContext.text(font, "Logged in as: §a" + minecraft.getUser().getName(), 4, height - 10, -1);
 
 		hovered = -1;
 		super.render(drawContext, mouseX, mouseY, delta);
@@ -205,13 +205,13 @@ public class AccountManagerScreen extends WindowScreen {
 		}
 
 		double pixelSize = ((height - 6) / 10d) * 0.625;
-		drawContext.drawString(font, "§7Name: " + acc.username,
+		drawContext.text(font, "§7Name: " + acc.username,
 				extendText ? (int) (x + height + pixelSize * 10 + 3) : x + height, y + 4, -1);
-		drawContext.drawString(font, "§eNo Auth",
+		drawContext.text(font, "§eNo Auth",
 				extendText ? (int) (x + height + pixelSize * 10 + 3) : x + height, y + height - 11, -1);
 
 		if (acc.type != AccountType.NO_AUTH) {
-			drawContext.drawString(font, (acc.success == 0 ? "§6?" : acc.success == 1 ? "§cx" : "§a+"),
+			drawContext.text(font, (acc.success == 0 ? "§6?" : acc.success == 1 ? "§cx" : "§a+"),
 					x + width - 10, y + height - 11, -1);
 		}
 	}
@@ -220,7 +220,7 @@ public class AccountManagerScreen extends WindowScreen {
 		if (hovered >= 0 && hovered < accounts.size()) {
 			if (selected >= 0 && selected < accounts.size()) {
 				for (int i = 0; i < textFieldWidgets.size(); i++) {
-					accounts.get(selected).input[i] = textFieldWidgets.get(i).textField.getText();
+					accounts.get(selected).input[i] = textFieldWidgets.get(i).textField.getValue();
 				}
 			}
 
@@ -277,7 +277,7 @@ public class AccountManagerScreen extends WindowScreen {
 		}
 
 		addWindow.addWidget(new WindowButtonWidget(100, h - 20, 157, h - 3, "Add", () -> {
-			Account account = new Account(type, 0, null, null, tf.stream().map(t -> t.textField.getText()).toArray(String[]::new));
+			Account account = new Account(type, 0, null, null, tf.stream().map(t -> t.textField.getValue()).toArray(String[]::new));
 			try {
 				User session = account.getSession();
 				account.uuid = NO_UUID;

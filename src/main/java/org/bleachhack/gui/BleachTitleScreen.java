@@ -79,7 +79,7 @@ public class BleachTitleScreen extends WindowScreen {
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, h / 4 + 62, w / 2 + 100, h / 4 + 82, I18n.get("menu.multiplayer"), () ->
-			minecraft.setScreen(new JoinMultiplayerScreen(minecraft.this$0))
+			minecraft.closeAndSetScreen(new JoinMultiplayerScreen(minecraft.this$0))
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, h / 4 + 86, w / 2 + 100, h / 4 + 106, I18n.get("menu.online"), () ->
@@ -89,7 +89,7 @@ public class BleachTitleScreen extends WindowScreen {
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 124, h / 4 + 86, w / 2 - 104, h / 4 + 106, "MC", () -> {
 			customTitleScreen = !customTitleScreen;
 			BleachFileHelper.saveMiscSetting("customTitleScreen", new JsonPrimitive(false));
-			minecraft.setScreen(new TitleScreen(false));
+			minecraft.closeAndSetScreen(new TitleScreen(false));
 		}));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, maxY, w / 2 - 2, maxY + 20, I18n.get("menu.options"), () ->
@@ -127,7 +127,7 @@ public class BleachTitleScreen extends WindowScreen {
 						windgetText.color = (windgetText.color & 0x00ffffff) | ((splashTicks * 17) << 24);
 
 						float scale = 1.8F - Mth.abs(Mth.sin(Util.getMillis() % 1000L / 1000.0F * 6.2831855F) * 0.1F);
-						scale = scale * 66.0F / (font.getWidth(splash) + 32);
+						scale = scale * 66.0F / (font.width(splash) + 32);
 						windgetText.setScale(scale);
 					}
 				}));
@@ -137,7 +137,7 @@ public class BleachTitleScreen extends WindowScreen {
 		if (updateJson != null && updateJson.has("version") && updateJson.get("version").getAsInt() > BleachHack.INTVERSION) {
 			getWindow(0).addWidget(new WindowTextWidget("§6§nUpdate§6", true, 4, h - 12, 0xffffff)
 					.withClickEvent((widget, mx, my, wx, wy) ->
-						minecraft.setScreen(new UpdateScreen(minecraft.this$0, updateJson))
+						minecraft.closeAndSetScreen(new UpdateScreen(minecraft.this$0, updateJson))
 					));
 		}
 	}
@@ -148,10 +148,10 @@ public class BleachTitleScreen extends WindowScreen {
 
 		int copyWidth = this.font.width("Copyright Mojang AB. Do not distribute!") + 2;
 		drawContext.drawTextWithShadow(textRenderer, "Copyright Mojang AB. Do not distribute!", width - copyWidth, height - 10, -1);
-		drawContext.drawString(font, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
+		drawContext.text(font, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);
 		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().getName(), 4, height - 20, -1);
-		drawContext.drawTextWithShadow(font, "Logged in as: §a" + minecraft.getSession().getUsername(), 4, height - 10, -1);
+		drawContext.text(font, "Logged in as: §a" + minecraft.getUser().getName(), 4, height - 10, -1);
 
 		super.render(drawContext, mouseX, mouseY, delta);
 

@@ -20,7 +20,7 @@ import org.bleachhack.util.BleachLogger;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.protocol.game.BookUpdateC2SPacket;
+import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 
 public class CmdRbook extends Command {
 
@@ -31,7 +31,7 @@ public class CmdRbook extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws Exception {
-		ItemStack item = mc.player.getInventory().getSelected();
+		ItemStack item = mc.player.getInventory().getSelectedItem();
 
 		if (item.getItem() != Items.WRITABLE_BOOK) {
 			BleachLogger.error("Not Holding A Writable Book!");
@@ -48,7 +48,7 @@ public class CmdRbook extends Command {
 		for (int t = 0; t < pages; t++)
 			textSplit.add(RandomStringUtils.random(pageChars, startChar, endChar, false, false));
 
-		mc.player.connection.sendPacket(new BookUpdateC2SPacket(mc.player.getInventory().selected, textSplit, Optional.empty()));
+		mc.player.connection.send(new ServerboundEditBookPacket(mc.player.getInventory().getSelectedSlot(), textSplit, Optional.empty()));
 
 		BleachLogger.info("Written book (" + pages + " pages, " + pageChars + " chars/page)");
 	}

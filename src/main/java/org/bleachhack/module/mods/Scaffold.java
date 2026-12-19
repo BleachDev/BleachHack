@@ -90,7 +90,7 @@ public class Scaffold extends Module {
 		double range = getSetting(2).asSlider().getValue();
 		int mode = getSetting(0).asMode().getMode();
 
-		Vec3 placeVec = mc.player.getPos().add(0, -0.85, 0);
+		Vec3 placeVec = mc.player.position().add(0, -0.85, 0);
 		Set<BlockPos> blocks = mode == 0
 				? Sets.newHashSet(
 						BlockPos.containing(placeVec),
@@ -101,7 +101,7 @@ public class Scaffold extends Module {
 						: getSpiral(mode, BlockPos.containing(placeVec));
 
 		if (getSetting(6).asToggle().getState()
-				&& InputConstants.isKeyPressed(mc.getWindow().getWindow(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+				&& InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
 
 			if (mc.level.getBlockState(mc.player.blockPosition().below()).canBeReplaced()
 					&& !mc.level.getBlockState(mc.player.blockPosition().below(2)).canBeReplaced()
@@ -180,13 +180,13 @@ public class Scaffold extends Module {
 
 			for (int j = 0; j < step; j++) {
 				if (i % 4 == 0) {
-					currentPos = currentPos.add(-1, 0, 0);
+					currentPos = currentPos.offset(-1, 0, 0);
 				} else if (i % 4 == 1) {
-					currentPos = currentPos.add(0, 0, -1);
+					currentPos = currentPos.offset(0, 0, -1);
 				} else if (i % 4 == 2) {
-					currentPos = currentPos.add(1, 0, 0);
+					currentPos = currentPos.offset(1, 0, 0);
 				} else {
-					currentPos = currentPos.add(0, 0, 1);
+					currentPos = currentPos.offset(0, 0, 1);
 				}
 
 				list.add(currentPos);

@@ -32,7 +32,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.core.BlockPos;
 
 /* Rebranded queueskip exploit. credit > https://www.youtube.com/watch?v=-BA4ABlFJuc */
@@ -103,9 +103,9 @@ public class BookCrash extends Module {
 					Int2ObjectMap<ItemStack> map = new Int2ObjectOpenHashMap<>(1);
 					map.put(0, bookObj);
 
-					mc.player.connection.sendPacket(new ServerboundContainerClickPacket(0, 0, 0, 0, ClickAction.PICKUP, bookObj, map));
+					mc.player.connection.sendPacket(new ServerboundContainerClickPacket(0, 0, 0, 0, ContainerInput.PICKUP, bookObj, map));
 				} else {
-					mc.player.connection.sendPacket(new ServerboundSetCreativeModeSlotPacket(0, bookObj));
+					mc.player.connection.send(new ServerboundSetCreativeModeSlotPacket(0, bookObj));
 				}
 			}
 		}

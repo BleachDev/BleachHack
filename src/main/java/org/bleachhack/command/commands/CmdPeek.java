@@ -33,7 +33,7 @@ public class CmdPeek extends Command {
 
 	@Override
 	public void onCommand(String alias, String[] args) throws Exception {
-		ItemStack item = mc.player.getInventory().getSelected();
+		ItemStack item = mc.player.getInventory().getSelectedItem();
 
 		if (item.getItem() instanceof BlockItem) {
 			Block block = ((BlockItem) item.getItem()).getBlock();
@@ -54,10 +54,10 @@ public class CmdPeek extends Command {
 		SimpleContainer inv = new SimpleContainer(items.toArray(new ItemStack[27]));
 
 		BleachQueue.add(() ->
-				mc.setScreen(new PeekShulkerScreen(
+				mc.closeAndSetScreen(new PeekShulkerScreen(
 						new ShulkerBoxMenu(420, mc.player.getInventory(), inv),
 						mc.player.getInventory(),
-						item.getName())));
+						item.getHoverName())));
 	}
 
 	static class PeekShulkerScreen extends ShulkerBoxScreen {

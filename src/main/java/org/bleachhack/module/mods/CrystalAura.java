@@ -118,15 +118,15 @@ public class CrystalAura extends Module {
 			boolean end = false;
 			for (EndCrystal c : nearestCrystals) {
 				if (mc.player.distanceTo(c) > getSetting(7).asSlider().getValue()
-						|| mc.level.getEntities(null, new AABB(c.getPos(), c.getPos()).inflate(7), targets::contains).isEmpty())
+						|| mc.level.getEntities(null, new AABB(c.position(), c.position()).inflate(7), targets::contains).isEmpty())
 					continue;
 
-				float damage = DamageUtils.getExplosionDamage(c.getPos(), 6f, mc.player);
+				float damage = DamageUtils.getExplosionDamage(c.position(), 6f, mc.player);
 				if (DamageUtils.willGoBelowHealth(mc.player, damage, explodeToggle.getChild(4).asSlider().getValueFloat()))
 					continue;
 
-				int oldSlot = mc.player.getInventory().selected;
-				if (explodeToggle.getChild(0).asToggle().getState() && mc.player.hasStatusEffect(MobEffects.WEAKNESS)) {
+				int oldSlot = mc.player.getInventory().getSelectedSlot();
+				if (explodeToggle.getChild(0).asToggle().getState() && mc.player.hasEffect(MobEffects.WEAKNESS)) {
 					InventoryUtils.selectSlot(false, true, Comparator.comparing(i -> DamageUtils.getItemAttackDamage(mc.player.getInventory().getItem(i))));
 				}
 
@@ -144,7 +144,7 @@ public class CrystalAura extends Module {
 				}
 
 				mc.gameMode.attack(mc.player, c);
-				mc.player.swingHand(InteractionHand.MAIN_HAND);
+				mc.player.swing(InteractionHand.MAIN_HAND);
 				blacklist.remove(c.blockPosition().below());
 
 				InventoryUtils.selectSlot(oldSlot);
@@ -167,7 +167,7 @@ public class CrystalAura extends Module {
 		SettingToggle placeToggle = getSetting(4).asToggle();
 		if (placeToggle.getState() && placeCooldown <= 0) {
 			int crystalSlot = !placeToggle.getChild(0).asToggle().getState()
-					? (mc.player.getMainHandItem().getItem() == Items.END_CRYSTAL ? mc.player.getInventory().selected
+					? (mc.player.getMainHandItem().getItem() == Items.END_CRYSTAL ? mc.player.getInventory().getSelectedSlot()
 							: mc.player.getOffhandItem().getItem() == Items.END_CRYSTAL ? 40
 									: -1)
 							: InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.END_CRYSTAL);
@@ -204,7 +204,7 @@ public class CrystalAura extends Module {
 					.sorted((b1, b2) -> Float.compare(b2.getValue(), b1.getValue()))
 					.collect(Collectors.toMap(Entry::getKey, Entry::getValue, (x, y) -> y, LinkedHashMap::new));
 
-			int oldSlot = mc.player.getInventory().selected;
+			int oldSlot = mc.player.getInventory().getSelectedSlot();
 			int places = 0;
 			for (Entry<BlockPos, Float> e : placeBlocks.entrySet()) {
 				BlockPos block = e.getKey();
@@ -238,7 +238,7 @@ public class CrystalAura extends Module {
 				InteractionHand hand = InventoryUtils.selectSlot(crystalSlot);
 
 				render = block;
-				mc.gameMode.interactBlock(mc.player, hand, new BlockHitResult(vec, dir, block, false));
+				mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(vec, dir, block, false));
 
 				places++;
 				if (places >= placeToggle.getChild(6).asSlider().getValueInt()) {
@@ -272,7 +272,7 @@ public class CrystalAura extends Module {
 		for (int x = -range; x <= range; x++) {
 			for (int y = -range; y <= range; y++) {
 				for (int z = -range; z <= range; z++) {
-					BlockPos basePos = BlockPos.containing(mc.player.getEyePosition()).add(x, y, z);
+					BlockPos basePos = BlockPos.containing(mc.player.getEyePosition()).offset(x, y, z);
 
 					if (!canPlace(basePos) || (blacklist.containsKey(basePos) && getSetting(4).asToggle().getChild(2).asToggle().getState()))
 						continue;
@@ -291,7 +291,7 @@ public class CrystalAura extends Module {
 						}
 					}
 
-					if (mc.player.getPos().distanceTo(Vec3.atLowerCornerOf(basePos).add(0.5, 1, 0.5)) <= getSetting(7).asSlider().getValue() + 0.25)
+					if (mc.player.position().distanceTo(Vec3.atLowerCornerOf(basePos).add(0.5, 1, 0.5)) <= getSetting(7).asSlider().getValue() + 0.25)
 						poses.add(Vec3.atLowerCornerOf(basePos).add(0.5, 1, 0.5));
 				}
 			}

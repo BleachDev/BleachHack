@@ -39,7 +39,7 @@ public class NewChunks extends Module {
 			(cp, chunk) -> {
 				if (!newChunks.contains(cp) && mc.level.getChunkSource().getChunk(cp.x, cp.z) == null) {
 					for (int x = 0; x < 16; x++) {
-						for (int y = mc.level.getMinBuildHeight(); y < mc.level.getHeight(); y++) {
+						for (int y = mc.level.getMinY(); y < mc.level.getHeight(); y++) {
 							for (int z = 0; z < 16; z++) {
 								FluidState fluid = chunk.getFluidState(x, y, z);
 								
@@ -96,7 +96,7 @@ public class NewChunks extends Module {
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		int renderY = mc.level.getMinBuildHeight() + getSetting(0).asSlider().getValueInt();
+		int renderY = mc.level.getMinY() + getSetting(0).asSlider().getValueInt();
 		int opacity = (int) (getSetting(2).asToggle().getChild(0).asSlider().getValueFloat() * 255);
 
 		if (getSetting(3).asToggle().getState()) {

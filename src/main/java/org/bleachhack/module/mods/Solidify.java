@@ -69,7 +69,7 @@ public class Solidify extends Module {
 			if (event.getPacket() instanceof ServerboundMoveVehiclePacket) {
 				ServerboundMoveVehiclePacket packet = (ServerboundMoveVehiclePacket) event.getPacket();
 				if (!mc.level.getChunkSource().hasChunk((int) packet.getX() >> 4, (int) packet.getZ() >> 4)) {
-					mc.player.getVehicle().absMoveTo(mc.player.getVehicle().xo, mc.player.getVehicle().yo, mc.player.getVehicle().zo);
+					mc.player.getVehicle().absSnapTo(mc.player.getVehicle().xo, mc.player.getVehicle().yo, mc.player.getVehicle().zo);
 					event.setCancelled(true);
 				}
 			} else if (event.getPacket() instanceof ServerboundMovePlayerPacket) {

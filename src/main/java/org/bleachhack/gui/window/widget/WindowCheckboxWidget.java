@@ -36,10 +36,10 @@ public class WindowCheckboxWidget extends WindowWidget {
 		Window.fill(drawContext, x, y, x + 11, y + 11, color);
 
 		if (checked) {
-			drawContext.drawString(textRenderer, "\u2714", x + 2, y + 2, 0xffeeff);
+			drawContext.text(textRenderer, "\u2714", x + 2, y + 2, 0xffeeff);
 			//fill(matrix, x + 3, y + 3, x + 7, y + 7, 0xffffffff);
 		}
-		drawContext.drawString(textRenderer, text, x + 15, y + 2, 0xc0c0c0);
+		drawContext.text(textRenderer, text, x + 15, y + 2, 0xc0c0c0);
 	}
 
 	@Override

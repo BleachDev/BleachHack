@@ -8,6 +8,10 @@
  */
 package org.bleachhack.mixin;
 
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.ClientboundPacketListener;
+
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventClientMove;
 import org.bleachhack.event.events.EventSendMovementPackets;
@@ -45,10 +49,10 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Shadow private float mountJumpStrength;
 
-	@Shadow private ClientPlayNetworkHandler networkHandler;
+	@Shadow private ClientboundPacketListener networkHandler;
 	@Shadow private Minecraft client;
 
-	private MixinClientPlayerEntity(ClientWorld world, GameProfile profile) {
+	private MixinClientPlayerEntity(ClientLevel world, GameProfile profile) {
 		super(world, profile);
 	}
 
@@ -66,7 +70,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Redirect(method = "tickMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"),
 			require = 0 /* TODO: meteor compatibility */)
-	private boolean tickMovement_isUsingItem(ClientPlayerEntity player) {
+	private boolean tickMovement_isUsingItem(LocalPlayer player) {
 		NoSlow noSlow = ModuleManager.getModule(NoSlow.class);
 		if (noSlow.isEnabled() && noSlow.getSetting(5).asToggle().getState())
 			return false;
@@ -98,7 +102,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Redirect(method = "updateNausea", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;closeHandledScreen()V", ordinal = 0),
 			require = 0 /* TODO: inertia compatibility */)
-	private void updateNausea_closeHandledScreen(ClientPlayerEntity player) {
+	private void updateNausea_closeHandledScreen(LocalPlayer player) {
 		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
 				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
 			closeContainer();
@@ -110,7 +114,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 	private void updateNausea_setScreen(Minecraft client, Screen screen) {
 		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
 				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
-			client.setScreen(screen);
+			client.closeAndSetScreen(screen);
 		}
 	}
 
@@ -120,15 +124,15 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 		BleachHack.eventBus.post(event);
 
 		if (!event.isCancelled()) {
-			super.swingHand(event.getHand());
+			super.swing(event.getHand());
 		}
 
-		networkHandler.sendPacket(ServerboundPunchPacket.INSTANCE);
+		networkHandler.send(ServerboundPunchPacket.INSTANCE);
 	}
 
 	@Override
 	protected boolean clipAtLedge() {
-		return super.clipAtLedge()
+		return super.isStayingOnGroundSurface()
 				|| ModuleManager.getModule(SafeWalk.class).isEnabled()
 				|| (ModuleManager.getModule(Scaffold.class).isEnabled()
 						&& ModuleManager.getModule(Scaffold.class).getSetting(8).asToggle().getState());

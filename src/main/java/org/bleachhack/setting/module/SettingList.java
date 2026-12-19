@@ -48,14 +48,14 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.drawString(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
-		drawContext.drawString(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
+		drawContext.text(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
+		drawContext.text(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);
 			Minecraft.getInstance().this$0.mouseReleased(window.mouseX, window.mouseY, 0);
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
-			Minecraft.getInstance().setScreen(new ListWidowScreen(Minecraft.getInstance().this$0));
+			Minecraft.getInstance().closeAndSetScreen(new ListWidowScreen(Minecraft.getInstance().this$0));
 		}
 	}
 
@@ -64,16 +64,16 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 	}
 
 	public void renderItem(Minecraft mc, GuiGraphicsExtractor drawContext, T item, int x, int y, int w, int h) {
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 
 		float scale = (h - 2) / 10f;
 		float offset = 1f / scale;
 
 		drawContext.pose().scale(scale, scale, 1f);
 
-		drawContext.drawString(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
+		drawContext.text(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
 
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 	}
 
 	/**
@@ -136,7 +136,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 				BleachFileHelper.SCHEDULE_SAVE_MODULES.set(true);
 			}));
 
-			inputField = getWindow(0).addWidget(new WindowTextFieldWidget(5, y2 - 22, x2 / 3, 17, inputField != null ? inputField.textField.getText() : ""));
+			inputField = getWindow(0).addWidget(new WindowTextFieldWidget(5, y2 - 22, x2 / 3, 17, inputField != null ? inputField.textField.getValue() : ""));
 
 			scrollbar = getWindow(0).addWidget(new WindowScrollbarWidget(x2 - 11, 12, 0, y2 - 39, scrollbar == null ? 0 : scrollbar.getPageOffset()));
 		}
@@ -184,18 +184,18 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 						if (toDraw.size() >= 10)
 							break;
 
-						if (!getValue().contains(e) && getName(e).getString().toLowerCase(Locale.ENGLISH).contains(inputField.textField.getText().toLowerCase(Locale.ENGLISH))) {
+						if (!getValue().contains(e) && getName(e).getString().toLowerCase(Locale.ENGLISH).contains(inputField.textField.getValue().toLowerCase(Locale.ENGLISH))) {
 							toDraw.add(e);
 						}
 					}
 
 					int curY = y1 + inputField.y1 - 4 - toDraw.size() * 17;
-					int longest = toDraw.stream().mapToInt(e -> font.getWidth(getName(e))).max().orElse(0);
+					int longest = toDraw.stream().mapToInt(e -> font.width(getName(e))).max().orElse(0);
 
 					RenderSystem.getModelViewStack().push();
 					RenderSystem.getModelViewStack().translate(0, 0, 150);
 
-					drawContext.pose().push();
+					drawContext.pose().pushMatrix();
 					drawContext.pose().translate(0, 0, 150);
 
 					for (T e: toDraw) {
@@ -203,7 +203,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 						curY += 17;
 					}
 
-					drawContext.pose().popPose();
+					drawContext.pose().popMatrix();
 					RenderSystem.getModelViewStack().popPose();
 					RenderSystem.applyModelViewMatrix();
 				}
@@ -220,8 +220,8 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 			renderItem(client, drawContext, item, x, y, height, height);
 
-			drawContext.drawString(font, getName(item), x + height + 4, y + 4, -1);
-			drawContext.drawString(font, "§cx", x + width - 10, y + 5, -1);
+			drawContext.text(font, getName(item), x + height + 4, y + 4, -1);
+			drawContext.text(font, "§cx", x + width - 10, y + 5, -1);
 		}
 
 		private void drawSearchEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
@@ -233,7 +233,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			}
 
 			renderItem(client, drawContext, item, x, y, height, height);
-			drawContext.drawString(font, getName(item), x + height + 4, y + 4, -1);
+			drawContext.text(font, getName(item), x + height + 4, y + 4, -1);
 		}
 
 		@Override
@@ -263,7 +263,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 		}
 
 		public boolean mouseScrolled(double mouseX, double mouseY, double amountH, double amountV) {
-			if (!inputField.textField.isFocused() || inputField.textField.getText().isEmpty()) {
+			if (!inputField.textField.isFocused() || inputField.textField.getValue().isEmpty()) {
 				scrollbar.scroll(amountV);
 			}
 

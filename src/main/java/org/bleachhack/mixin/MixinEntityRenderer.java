@@ -8,7 +8,7 @@
  */
 package org.bleachhack.mixin;
 
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.Entity;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinEntityRenderer<T extends Entity> {
 
 	@Inject(method = "renderLabelIfPresent", at = @At("HEAD"), cancellable = true)
-	private void renderLabelIfPresent(T entity, Component text, PoseStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo info) {
+	private void renderLabelIfPresent(T entity, Component text, PoseStack matrices, MultiBufferSource vertexConsumers, int light, CallbackInfo info) {
 		EventEntityRender.Single.Label event = new EventEntityRender.Single.Label(entity, matrices, vertexConsumers);
 		BleachHack.eventBus.post(event);
 

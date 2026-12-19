@@ -46,7 +46,7 @@ public class DamageUtils {
 				.findFirst().orElse(0);
 
 		damage *= 0.2f + cooldown * cooldown * 0.8f;
-		float enchDamage = EnchantmentHelper.getAttackDamage(
+		float enchDamage = EnchantmentHelper.getDamageBonus(
 				attacker.getMainHandItem(), target instanceof LivingEntity ? ((LivingEntity) target).getMobType() : EntityGroup.DEFAULT) * cooldown;
 
 		if (damage <= 0f && enchDamage <= 0f) {
@@ -59,7 +59,7 @@ public class DamageUtils {
 				&& !attacker.onGround()
 				&& !attacker.onClimbable()
 				&& !attacker.isInWater()
-				&& !attacker.hasStatusEffect(MobEffects.BLINDNESS)
+				&& !attacker.hasEffect(MobEffects.BLINDNESS)
 				&& !attacker.isPassenger()
 				&& !attacker.isSprinting()
 				&& target instanceof LivingEntity) {
@@ -75,7 +75,7 @@ public class DamageUtils {
 					(float) livingTarget.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
 
 			// Enchantments
-			if (livingTarget.hasStatusEffect(MobEffects.RESISTANCE)) {
+			if (livingTarget.hasEffect(MobEffects.RESISTANCE)) {
 				int resistance = 25 - (livingTarget.getEffect(MobEffects.RESISTANCE).getAmplifier() + 1) * 5;
 				float resistance_1 = damage * resistance;
 				damage = Math.max(resistance_1 / 25f, 0f);
@@ -135,7 +135,7 @@ public class DamageUtils {
 							(float) target.getAttribute(Attributes.ARMOR_TOUGHNESS).getValue());
 
 					// Enchantments
-					if (target.hasStatusEffect(MobEffects.RESISTANCE)) {
+					if (target.hasEffect(MobEffects.RESISTANCE)) {
 						int resistance = 25 - (target.getEffect(MobEffects.RESISTANCE).getAmplifier() + 1) * 5;
 						float resistance_1 = toDamage * resistance;
 						toDamage = Math.max(resistance_1 / 25f, 0f);

@@ -8,6 +8,9 @@
  */
 package org.bleachhack.util.render;
 
+import net.minecraft.client.Camera;
+import net.minecraft.util.Mth;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
@@ -199,10 +202,10 @@ public class Renderer {
 		PoseStack matrices = new PoseStack();
 
 		Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
+		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.xRot()));
+		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.yRot() + 180.0F));
 
-		matrices.translate(x - camera.getPos().x, y - camera.getPos().y, z - camera.getPos().z);
+		matrices.translate(x - camera.getPosition().x, y - camera.getPosition().y, z - camera.getPosition().z);
 
 		return matrices;
 	}
@@ -212,7 +215,7 @@ public class Renderer {
 			return Vec3.ZERO;
 		}
 
-		double tickDelta = Minecraft.getInstance().getTickDelta();
+		double tickDelta = Minecraft.getInstance().getFrameTime();
 		return new Vec3(
 				e.getX() - Mth.lerp(tickDelta, e.xOld, e.getX()),
 				e.getY() - Mth.lerp(tickDelta, e.yOld, e.getY()),

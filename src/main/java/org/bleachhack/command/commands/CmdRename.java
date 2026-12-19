@@ -30,7 +30,7 @@ public class CmdRename extends Command {
 			return;
 		}
 
-		ItemStack i = mc.player.getInventory().getSelected();
+		ItemStack i = mc.player.getInventory().getSelectedItem();
 
 		i.setHoverName(Component.literal(StringUtils.join(args, ' ').replace("&", "§").replace("§§", "&")));
 		BleachLogger.info("Renamed Item");

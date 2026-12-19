@@ -26,8 +26,8 @@ public class ShaderEffectWrapper {
 	}
 
 	public void render() {
-		shader.render(mc.getTickDelta());
-		mc.getFramebuffer().beginWrite(false);
+		shader.render(mc.getFrameTime());
+		mc.getMainRenderTarget().beginWrite(false);
 	}
 	
 	public RenderTarget getFramebuffer(String framebuffer) {
@@ -36,13 +36,13 @@ public class ShaderEffectWrapper {
 
 	public void clearFramebuffer(String framebuffer) {
 		getFramebuffer(framebuffer).clear(Minecraft.ON_OSX);
-		mc.getFramebuffer().beginWrite(false);
+		mc.getMainRenderTarget().beginWrite(false);
 	}
 
 	public void drawFramebufferToMain(String framebuffer) {
 		RenderTarget buffer = getFramebuffer(framebuffer);
-		ShaderProgram blitshader = mc.gameRenderer.blitShader;
-		blitshader.addSampler("DiffuseSampler", buffer.getColorTextureId());
+		GlProgram blitshader = mc.gameRenderer.blitShader;
+		blitshader.addSampler("DiffuseSampler", buffer.getColorTexture());
 
 		double w = mc.getWindow().getWidth();
 		double h = mc.getWindow().getHeight();

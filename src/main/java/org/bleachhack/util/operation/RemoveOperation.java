@@ -22,7 +22,7 @@ public class RemoveOperation extends Operation {
 	}
 
 	public static OperationBlueprint blueprint(int localX, int localY, int localZ) {
-		return (origin, dir) -> new RemoveOperation(origin.add(rotate(localX, localY, localZ, dir)));
+		return (origin, dir) -> new RemoveOperation(origin.offset(rotate(localX, localY, localZ, dir)));
 	}
 
 	@Override
@@ -42,8 +42,8 @@ public class RemoveOperation extends Operation {
 	public boolean execute() {
 		for (Direction d: Direction.values()) {
 			if (!mc.level.getBlockState(pos.offset(d)).isSideSolidFullSquare(mc.level, pos.offset(d), d.getOpposite())) {
-				mc.gameMode.updateBlockBreakingProgress(pos, d);
-				mc.player.swingHand(InteractionHand.MAIN_HAND);
+				mc.gameMode.continueDestroyBlock(pos, d);
+				mc.player.swing(InteractionHand.MAIN_HAND);
 
 				return mc.level.getBlockState(pos).isAir();
 			}

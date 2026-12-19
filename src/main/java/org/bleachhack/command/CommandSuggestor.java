@@ -53,7 +53,7 @@ public class CommandSuggestor {
 
 		if (screen instanceof ChatScreen) {
 			EditBox field = ((AccessorChatScreen) screen).getChatField();
-			String text = field.getText();
+			String text = field.getValue();
 
 			if (!text.equals(curText)) {
 				suggestions.clear();
@@ -68,7 +68,7 @@ public class CommandSuggestor {
 			}
 
 			if (selected >= 0 && selected < suggestions.size()) {
-				String[] split = field.getText().split(" ", -1);
+				String[] split = field.getValue().split(" ", -1);
 				int offset = split[split.length - 1].length() - (split.length == 1 ? Command.getPrefix().length() : 0);
 
 				if (offset > suggestions.get(selected).length()) {
@@ -79,7 +79,7 @@ public class CommandSuggestor {
 			}
 
 			if (!suggestions.isEmpty()) {
-				event.getContext().pose().push();
+				event.getContext().pose().pushMatrix();
 				event.getContext().pose().translate(0, 0, 200);
 
 				int length = suggestions.stream()
@@ -87,19 +87,19 @@ public class CommandSuggestor {
 						.min(Comparator.reverseOrder()).orElse(0);
 
 				int startX = Minecraft.getInstance().font.width(
-						field.getText().replaceFirst("[^ ]*$", "") + (!field.getText().contains(" ") ? Command.getPrefix() : "")) + 3;
+						field.getValue().replaceFirst("[^ ]*$", "") + (!field.getValue().contains(" ") ? Command.getPrefix() : "")) + 3;
 				int startY = screen.height - Math.min(suggestions.size(), 10) * 12 - 15;
 				for (int i = scroll; i < suggestions.size() && i < scroll + 10; i++) {
 					String suggestion = suggestions.get(i);
 
 					event.getContext().fill(startX, startY, startX + length + 2, startY + 12, 0xd0000000);
-					event.getContext().drawString(Minecraft.getInstance().font,
+					event.getContext().text(Minecraft.getInstance().font,
 							suggestion, startX + 1, startY + 2, i == selected ? 0xffff00: 0xb0b0b0);
 
 					startY += 12;
 				}
 
-				event.getContext().pose().popPose();
+				event.getContext().pose().popMatrix();
 			}
 		}
 	}
@@ -116,11 +116,11 @@ public class CommandSuggestor {
 			} else if (event.getKey() == GLFW.GLFW_KEY_SPACE || event.getKey() == GLFW.GLFW_KEY_TAB) {
 				if (selected >= 0 && selected < suggestions.size()) {
 					EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
-					String[] split = field.getText().split(" ", -1);
+					String[] split = field.getValue().split(" ", -1);
 					int offset = split[split.length - 1].length() - (split.length == 1 ? Command.getPrefix().length() : 0);
 
 					if (offset < suggestions.get(selected).length() && !suggestions.get(selected).matches("^<.*>$")) {
-						field.setText(field.getText() + suggestions.get(selected).substring(offset));
+						field.setValue(field.getValue() + suggestions.get(selected).substring(offset));
 					}
 				}
 			}
@@ -130,7 +130,7 @@ public class CommandSuggestor {
 	@BleachSubscribe
 	public void onKeyPressChat(EventKeyPress.InChat event) {
 		EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
-		if (field.getText().startsWith(Command.getPrefix())
+		if (field.getValue().startsWith(Command.getPrefix())
 				&& (event.getKey() == GLFW.GLFW_KEY_TAB || event.getKey() == GLFW.GLFW_KEY_UP || event.getKey() == GLFW.GLFW_KEY_DOWN)) {
 			event.setCancelled(true);
 		}

@@ -11,7 +11,7 @@ import org.bleachhack.util.BleachLogger;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.inventory.CraftingMenu;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 
 public class AutoCraft extends Module {
 
@@ -54,7 +54,7 @@ public class AutoCraft extends Module {
 
 		// quick hack
 		CraftingMenu handler = (CraftingMenu) mc.player.containerMenu;
-		mc.player.getRecipeBook().setGuiOpen(handler.getCategory(), true);
+		mc.player.getRecipeBook().setOpen(handler.getRecipeBookType(), true);
 
 		CraftingMenu currentScreenHandler = (CraftingMenu) mc.player.containerMenu;
 		var recipeResultCollectionList = mc.player.getRecipeBook().getCollections();
@@ -67,8 +67,8 @@ public class AutoCraft extends Module {
 				var output = recipe.provider().getResult(mc.getConnection().registryAccess()).getItem();
 				if (getSetting(0).asList(Item.class).contains(output)) {
 					mc.gameMode.handlePlaceRecipe(currentScreenHandler.containerId, recipe, craftAll);
-					mc.gameMode.handleInventoryMouseClick(currentScreenHandler.containerId, 0, 0,
-							drop ? ClickAction.THROW : ClickAction.QUICK_MOVE, mc.player);
+					mc.gameMode.handleContainerInput(currentScreenHandler.containerId, 0, 0,
+							drop ? ContainerInput.THROW : ContainerInput.QUICK_MOVE, mc.player);
 
 					crafted++;
 					return;

@@ -61,7 +61,7 @@ public abstract class ClickGuiScreen extends WindowScreen {
 
 		super.render(drawContext, mouseX, mouseY, delta);
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().translate(0, 0, 250);
 
 		for (Window w : getWindows()) {
@@ -88,10 +88,10 @@ public abstract class ClickGuiScreen extends WindowScreen {
 						int start = tooltipY - lines.size() * 10;
 						for (int l = 0; l < lines.size(); l++) {
 							drawContext.fill(tooltip.x, start + (l * 10) - 1,
-									tooltip.x + font.getWidth(lines.get(l)) + 3,
+									tooltip.x + font.width(lines.get(l)) + 3,
 									start + (l * 10) + 9, 0xff000000);
 
-							drawContext.drawString(font, lines.get(l), tooltip.x + 2, start + (l * 10), -1);
+							drawContext.text(font, lines.get(l), tooltip.x + 2, start + (l * 10), -1);
 						}
 
 						tooltipY -= lines.size() * 10;
@@ -105,16 +105,16 @@ public abstract class ClickGuiScreen extends WindowScreen {
 		Window.fill(drawContext, width / 2 + 2, -1, width / 2 + 50, 12,
 				mouseX >= width / 2 + 2 && mouseX <= width / 2 + 50 && mouseY >= 0 && mouseY <= 12 ? 0x60b070f0 : 0x60606090);
 
-		drawContext.drawString(font, "Modules", width / 2 - 26, 2, 0xf0f0f0);
-		drawContext.drawString(font, "UI", width / 2 + 26, 2, 0xf0f0f0);
+		drawContext.text(font, "Modules", width / 2 - 26, 2, 0xf0f0f0);
+		drawContext.text(font, "UI", width / 2 + 26, 2, 0xf0f0f0);
 		
 		if (warningOpacity > 3) {
-			drawContext.drawString(font, "UI not available on the main menu!", width / 2, 17,
+			drawContext.text(font, "UI not available on the main menu!", width / 2, 17,
 					warningOpacity > 255 ? 0xd14a3b : (warningOpacity << 24) | 0xd14a3b);
 			warningOpacity -= 3;
 		}
 
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 
 		lmDown = false;
 		rmDown = false;
@@ -159,7 +159,7 @@ public abstract class ClickGuiScreen extends WindowScreen {
 	
 	private void tryOpen(Screen screen) {
 		if (minecraft.level != null) {
-			minecraft.setScreen(screen);
+			minecraft.closeAndSetScreen(screen);
 		} else {
 			warningOpacity = 500;
 		}

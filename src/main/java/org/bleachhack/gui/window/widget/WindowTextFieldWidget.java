@@ -13,7 +13,7 @@ public class WindowTextFieldWidget extends WindowWidget {
 	public WindowTextFieldWidget(int x, int y, int width, int height, String text) {
 		super(x, y, x + width, y + height);
 		this.textField = new EditBox(mc.font, x, y, width, height, Component.empty());
-		this.textField.setText(text);
+		this.textField.setValue(text);
 		this.textField.setMaxLength(32767);
 	}
 
@@ -25,7 +25,7 @@ public class WindowTextFieldWidget extends WindowWidget {
 	public void render(GuiGraphicsExtractor drawContext, int windowX, int windowY, int mouseX, int mouseY) {
 		textField.setX(windowX + x1);
 		textField.setY(windowY + y1);
-		textField.render(drawContext, mouseX, mouseY, Minecraft.getInstance().getTickDelta());
+		textField.render(drawContext, mouseX, mouseY, Minecraft.getInstance().getFrameTime());
 
 		super.render(drawContext, windowX, windowY, mouseX, mouseY);
 	}

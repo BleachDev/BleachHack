@@ -22,7 +22,7 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 // Tweaks to the json effect shader class to make it compatible with OpenResourceManager
-@Mixin(JsonEffectShaderProgram.class)
+@Mixin(EffectInstance.class)
 public class MixinJsonEffectShaderProgram {
 	
 	@ModifyArgs(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Identifier;<init>(Ljava/lang/String;)V"))

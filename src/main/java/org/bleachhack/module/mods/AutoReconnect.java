@@ -42,7 +42,7 @@ public class AutoReconnect extends Module {
 	public void onOpenScreen(EventOpenScreen event) {
 		if (event.getScreen() instanceof DisconnectedScreen
 				&& !(event.getScreen() instanceof NewDisconnectScreen)) {
-			mc.setScreen(new NewDisconnectScreen((DisconnectedScreen) event.getScreen()));
+			mc.closeAndSetScreen(new NewDisconnectScreen((DisconnectedScreen) event.getScreen()));
 			event.setCancelled(true);
 		}
 	}
@@ -73,7 +73,7 @@ public class AutoReconnect extends Module {
 
 			addRenderableWidget(Button.builder(Component.literal("Reconnect"), button -> {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parse(server.ip), server, false);
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parseString(server.ip), server, false);
 			}).pos(width / 2 - 100, buttonH + 22).size(200, 20).build());
 			reconnectButton = addRenderableWidget(Button.builder(Component.empty(), button -> {
 				getSetting(0).asToggle().setValue(!getSetting(0).asToggle().getState());
@@ -92,7 +92,7 @@ public class AutoReconnect extends Module {
 
 			if (reconnectTime + startTime < System.currentTimeMillis() && getSetting(0).asToggle().getState()) {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parse(server.ip), server, false);
+					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parseString(server.ip), server, false);
 			}
 		}
 

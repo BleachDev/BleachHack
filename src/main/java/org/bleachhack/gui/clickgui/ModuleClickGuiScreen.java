@@ -72,12 +72,12 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 		searchField.visible = clickGui.getSetting(1).asToggle().getState();
 
 		if (clickGui.getSetting(1).asToggle().getState()) {
-			searchField.setSuggestion(searchField.getText().isEmpty() ? "Search here" : "");
+			searchField.setSuggestion(searchField.getValue().isEmpty() ? "Search here" : "");
 
 			Set<Module> seachMods = new HashSet<>();
-			if (!searchField.getText().isEmpty()) {
+			if (!searchField.getValue().isEmpty()) {
 				for (Module m : ModuleManager.getModules()) {
-					if (m.getName().toLowerCase(Locale.ENGLISH).contains(searchField.getText().toLowerCase(Locale.ENGLISH).replace(" ", ""))) {
+					if (m.getName().toLowerCase(Locale.ENGLISH).contains(searchField.getValue().toLowerCase(Locale.ENGLISH).replace(" ", ""))) {
 						seachMods.add(m);
 					}
 				}
@@ -103,8 +103,8 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 		drawContext.drawTextWithShadow(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().getName(), 2, 2, 0x6090d0);
 
 		if (clickGui.getSetting(2).asToggle().getState()) {
-			drawContext.drawString(font, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, 0x99ff99);
-			drawContext.drawString(font, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, 0x9999ff);
+			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, 0x99ff99);
+			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, 0x9999ff);
 		}
 	}
 }

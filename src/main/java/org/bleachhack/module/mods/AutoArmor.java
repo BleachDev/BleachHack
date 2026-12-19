@@ -28,9 +28,9 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ToolItem;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 
 public class AutoArmor extends Module {
 
@@ -74,9 +74,9 @@ public class AutoArmor extends Module {
 					int forceMoveSlot = -1;
 					for (int s = 0; s < 36; s++) {
 						if (mc.player.getInventory().getItem(s).isEmpty()) {
-							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, armorSlot, 1, ClickAction.QUICK_MOVE, mc.player);
+							mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, armorSlot, 1, ContainerInput.QUICK_MOVE, mc.player);
 							return;
-						} else if (!(mc.player.getInventory().getItem(s).getItem() instanceof ToolItem)
+						} else if (!(mc.player.getInventory().getItem(s).getItem() instanceof TieredItem)
 								&& !(mc.player.getInventory().getItem(s).getItem() instanceof ArmorItem)
 								&& !(mc.player.getInventory().getItem(s).getItem() instanceof ElytraItem)
 								&& mc.player.getInventory().getItem(s).getItem() != Items.TOTEM_OF_UNDYING && forceMoveSlot == -1) {
@@ -87,14 +87,14 @@ public class AutoArmor extends Module {
 					/* Bruh no empty spots, then force move to a non-totem/tool/armor item */
 					if (forceMoveSlot != -1) {
 						//System.out.println(forceMoveSlot);
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId,
-								forceMoveSlot < 9 ? 36 + forceMoveSlot : forceMoveSlot, 1, ClickAction.THROW, mc.player);
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, armorSlot, 1, ClickAction.QUICK_MOVE, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId,
+								forceMoveSlot < 9 ? 36 + forceMoveSlot : forceMoveSlot, 1, ContainerInput.THROW, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, armorSlot, 1, ContainerInput.QUICK_MOVE, mc.player);
 						return;
 					}
 
 					/* No spots to move to, yeet the armor to not cause any bruh moments */
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, armorSlot, 1, ClickAction.THROW, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, armorSlot, 1, ContainerInput.THROW, mc.player);
 					return;
 				}
 			}
@@ -121,22 +121,22 @@ public class AutoArmor extends Module {
 		for (Entry<EquipmentSlot, int[]> e: armorMap.entrySet()) {
 			if (e.getValue()[2] != -1) {
 				if (e.getValue()[1] == -1 && e.getValue()[2] < 9) {
-					if (e.getValue()[2] != mc.player.getInventory().selected) {
-						mc.player.getInventory().selected = e.getValue()[2];
-						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(e.getValue()[2]));
+					if (e.getValue()[2] != mc.player.getInventory().getSelectedSlot()) {
+						mc.player.getInventory().setSelectedSlot(e.getValue()[2]);
+						mc.player.connection.send(new ServerboundSetCarriedItemPacket(e.getValue()[2]));
 					}
 
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 36 + e.getValue()[2], 1, ClickAction.QUICK_MOVE, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 36 + e.getValue()[2], 1, ContainerInput.QUICK_MOVE, mc.player);
 				} else if (mc.player.inventoryMenu == mc.player.containerMenu) {
 					/* Convert inventory slots to container slots */
 					int armorSlot = (e.getValue()[0] - 34) + (39 - e.getValue()[0]) * 2;
 					int newArmorslot = e.getValue()[2] < 9 ? 36 + e.getValue()[2] : e.getValue()[2];
 
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, newArmorslot, 0, ClickAction.PICKUP, mc.player);
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, armorSlot, 0, ClickAction.PICKUP, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, newArmorslot, 0, ContainerInput.PICKUP, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, armorSlot, 0, ContainerInput.PICKUP, mc.player);
 
 					if (e.getValue()[1] != -1)
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, newArmorslot, 0, ClickAction.PICKUP, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, newArmorslot, 0, ContainerInput.PICKUP, mc.player);
 				}
 
 				return;
@@ -162,7 +162,7 @@ public class AutoArmor extends Module {
 			}
 
 			if (is.isEnchanted()) {
-				for (Entry<Enchantment, Integer> e: EnchantmentHelper.get(is).entrySet()) {
+				for (Entry<Enchantment, Integer> e: EnchantmentHelper.getEnchantmentTags(is).entrySet()) {
 					if (e.getKey() instanceof ProtectionEnchantment)
 						prot += e.getValue();
 				}

@@ -86,18 +86,18 @@ public class Window {
 
 		/* window icon */
 		if (icon != null) {
-			drawContext.pose().push();
+			drawContext.pose().pushMatrix();
 			drawContext.pose().translate(x1 + (blockItem ? 3 : 2), y1 + 2, 0);
 			drawContext.pose().scale(0.6f, 0.6f, 1f);
 
 			//DiffuseLighting.enableGuiDepthLighting();
 
 			drawContext.drawItem(icon, 0, 0);
-			drawContext.pose().popPose();
+			drawContext.pose().popMatrix();
 		}
 
 		/* window title */
-		drawContext.drawString(textRend, title,
+		drawContext.text(textRend, title,
 				x1 + (icon == null || icon.getItem() == Items.AIR ? 4 : (blockItem ? 15 : 14)), y1 + 3, -1);
 	}
 

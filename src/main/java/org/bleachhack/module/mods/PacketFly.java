@@ -46,7 +46,7 @@ public class PacketFly extends Module {
 
 		super.onEnable(inWorld);
 
-		cachedPos = mc.player.getRootVehicle().getPos();
+		cachedPos = mc.player.getRootVehicle().position();
 	}
 
 	@BleachSubscribe
@@ -77,15 +77,15 @@ public class PacketFly extends Module {
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof ServerboundMovePlayerPacket.LookAndOnGround) {
+		if (event.getPacket() instanceof ServerboundMovePlayerPacket.Rot) {
 			event.setCancelled(true);
 			return;
 		}
 
-		if (event.getPacket() instanceof ServerboundMovePlayerPacket.Full) {
+		if (event.getPacket() instanceof ServerboundMovePlayerPacket.PosRot) {
 			event.setCancelled(true);
 			ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
 		}
 	}
 
@@ -130,12 +130,12 @@ public class PacketFly extends Module {
 			cachedPos = cachedPos.add(moveVec);
 
 			//target.noClip = true;
-			target.updatePositionAndAngles(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYRot(), mc.player.getXRot());
+			target.absSnapTo(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYRot(), mc.player.getXRot());
 			if (target != mc.player) {
 				mc.player.connection.sendPacket(new ServerboundMoveVehiclePacket(target));
 			} else {
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y, cachedPos.z, false));
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y, cachedPos.z, false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
 			//moveVec = Vec3.ZERO;
@@ -155,10 +155,10 @@ public class PacketFly extends Module {
 				timer = 0;
 			}
 
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false));
 
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(
+			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
 					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true));
 		}
 	}

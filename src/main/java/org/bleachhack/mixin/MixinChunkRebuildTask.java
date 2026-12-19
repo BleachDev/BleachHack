@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.world.level.block.BlockRenderType;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.Minecraft;
@@ -32,12 +32,12 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.minecraft.client.renderer.block.BlockModelRenderer;
-import net.minecraft.client.renderer.block.BlockRenderManager;
-import net.minecraft.client.renderer.chunk.BlockBufferBuilderStorage;
-import net.minecraft.client.renderer.chunk.ChunkBuilder;
-import net.minecraft.client.renderer.chunk.ChunkOcclusionDataBuilder;
-import net.minecraft.client.renderer.chunk.ChunkRendererRegion;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.chunk.SectionBufferBuilderPack;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.chunk.VisGraph;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.core.BlockPos;
@@ -52,38 +52,38 @@ public class MixinChunkRebuildTask {
 	@Unique private static boolean OPTIFABRIC_INSTALLED = FabricLoader.getInstance().isModLoaded("optifabric");
 
 	@Shadow private /* outer */ ChunkBuilder.BuiltChunk field_20839;
-	@Shadow private ChunkRendererRegion region;
+	@Shadow private RenderSectionRegion region;
 
 	@Shadow private <E extends BlockEntity> void addBlockEntity(ChunkBuilder.BuiltChunk.RebuildTask.RenderData renderData, E blockEntity) {}
-	@Shadow private ChunkBuilder.BuiltChunk.RebuildTask.RenderData render(float cameraX, float cameraY, float cameraZ, BlockBufferBuilderStorage buffers) { return null; }
+	@Shadow private ChunkBuilder.BuiltChunk.RebuildTask.RenderData render(float cameraX, float cameraY, float cameraZ, SectionBufferBuilderPack buffers) { return null; }
 
 	// i have gone past the point of insanity
 	@Redirect(method = "run", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk$RebuildTask;render(FFFLnet/minecraft/client/render/chunk/BlockBufferBuilderStorage;)Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk$RebuildTask$RenderData;"))
-	private ChunkBuilder.BuiltChunk.RebuildTask.RenderData run_render(@Coerce Object thisObject, float cameraX, float cameraY, float cameraZ, BlockBufferBuilderStorage buffers) {
+	private ChunkBuilder.BuiltChunk.RebuildTask.RenderData run_render(@Coerce Object thisObject, float cameraX, float cameraY, float cameraZ, SectionBufferBuilderPack buffers) {
 		return OPTIFABRIC_INSTALLED 
 				? render(cameraX, cameraY, cameraZ, buffers) : newRender(cameraX, cameraY, cameraZ, buffers);
 	}
 
-	private ChunkBuilder.BuiltChunk.RebuildTask.RenderData newRender(float cameraX, float cameraY, float cameraZ, BlockBufferBuilderStorage buffers) {
+	private ChunkBuilder.BuiltChunk.RebuildTask.RenderData newRender(float cameraX, float cameraY, float cameraZ, SectionBufferBuilderPack buffers) {
 		ChunkBuilder.BuiltChunk.RebuildTask.RenderData renderData = new ChunkBuilder.BuiltChunk.RebuildTask.RenderData();
 		BlockPos blockPos = field_20839.getOrigin().toImmutable();
-		BlockPos blockPos2 = blockPos.add(15, 15, 15);
-		ChunkOcclusionDataBuilder chunkOcclusionDataBuilder = new ChunkOcclusionDataBuilder();
-		ChunkRendererRegion chunkRendererRegion = this.region;
+		BlockPos blockPos2 = blockPos.offset(15, 15, 15);
+		VisGraph chunkOcclusionDataBuilder = new VisGraph();
+		RenderSectionRegion chunkRendererRegion = this.region;
 		this.region = null;
 		PoseStack matrixStack = new PoseStack();
 		if (chunkRendererRegion != null) {
 			BlockModelRenderer.enableBrightnessCache();
 			Set<RenderType> set = new ReferenceArraySet(RenderType.chunkBufferLayers().size());
 			net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
-			BlockRenderManager blockRenderManager = Minecraft.getInstance().getBlockRenderer();
+			BlockRenderDispatcher blockRenderManager = Minecraft.getInstance().getBlockRenderer();
 			Iterator var15 = BlockPos.betweenClosed(blockPos, blockPos2).iterator();
 
 			while(var15.hasNext()) {
 				BlockPos blockPos3 = (BlockPos)var15.next();
 				BlockState blockState = chunkRendererRegion.getBlockState(blockPos3);
-				if (blockState.isOpaqueFullCube(chunkRendererRegion, blockPos3)) {
-					chunkOcclusionDataBuilder.markClosed(blockPos3);
+				if (blockState.isSolidRender(chunkRendererRegion, blockPos3)) {
+					chunkOcclusionDataBuilder.setOpaque(blockPos3);
 				}
 
 				if (blockState.hasBlockEntity()) {
@@ -115,7 +115,7 @@ public class MixinChunkRebuildTask {
 				}
 
 				if (blockState.getRenderShape() != BlockRenderType.INVISIBLE) {
-					renderLayer = RenderType.getBlockLayer(blockState);
+					renderLayer = RenderType.getChunkRenderType(blockState);
 					bufferBuilder = buffers.get(renderLayer);
 					if (set.add(renderLayer)) {
 						bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.BLOCK);
@@ -146,7 +146,7 @@ public class MixinChunkRebuildTask {
 
 			while(var15.hasNext()) {
 				RenderType renderLayer2 = (RenderType)var15.next();
-				BufferBuilder.BuiltBuffer builtBuffer = buffers.get(renderLayer2).endNullable();
+				BufferBuilder.RenderedBuffer builtBuffer = buffers.get(renderLayer2).endNullable();
 				if (builtBuffer != null) {
 					renderData.buffers.put(renderLayer2, builtBuffer);
 				}
@@ -155,7 +155,7 @@ public class MixinChunkRebuildTask {
 			BlockModelRenderer.disableBrightnessCache();
 		}
 
-		renderData.chunkOcclusionData = chunkOcclusionDataBuilder.build();
+		renderData.chunkOcclusionData = chunkOcclusionDataBuilder.resolve();
 		return renderData;
 	}
 }

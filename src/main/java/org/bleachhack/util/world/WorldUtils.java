@@ -8,6 +8,9 @@
  */
 package org.bleachhack.util.world;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+
 import com.google.common.collect.Sets;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -74,7 +77,7 @@ public class WorldUtils {
 	public static List<LevelChunk> getLoadedChunks() {
 		List<LevelChunk> chunks = new ArrayList<>();
 
-		int viewDist = mc.options.renderDistance().getValue();
+		int viewDist = mc.options.renderDistance().get();
 
 		for (int x = -viewDist; x <= viewDist; x++) {
 			for (int z = -viewDist; z <= viewDist; z++) {
@@ -158,7 +161,7 @@ public class WorldUtils {
 				}
 			}
 
-			int prevSlot = mc.player.getInventory().selected;
+			int prevSlot = mc.player.getInventory().getSelectedSlot();
 			InteractionHand hand = InventoryUtils.selectSlot(slot);
 
 			if (hand == null) {
@@ -172,22 +175,22 @@ public class WorldUtils {
 			}
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock)) {
-				mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
+				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
 			}
 
 			if (swingHand) {
-				mc.player.swingHand(hand);
+				mc.player.swing(hand);
 			} else {
-				mc.player.connection.sendPacket(ServerboundPunchPacket.INSTANCE);
+				mc.player.connection.send(ServerboundPunchPacket.INSTANCE);
 			}
 
-			mc.gameMode.interactBlock(mc.player, hand,
+			mc.gameMode.useItemOn(mc.player, hand,
 					new BlockHitResult(Vec3.atCenterOf(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
-				mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
+				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
 
-			mc.player.getInventory().selected = prevSlot;
+			mc.player.getInventory().setSelectedSlot(prevSlot);
 
 			return true;
 		}
@@ -256,8 +259,8 @@ public class WorldUtils {
 	public static void facePos(double x, double y, double z) {
 		float[] rot = getViewingRotation(mc.player, x, y, z);
 
-		mc.player.setYaw(mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()));
-		mc.player.setPitch(mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()));
+		mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()));
+		mc.player.setXRot(mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()));
 	}
 
 	public static void facePosPacket(double x, double y, double z) {
@@ -270,7 +273,7 @@ public class WorldUtils {
 		}
 
 		mc.player.connection.sendPacket(
-				new ServerboundMovePlayerPacket.LookAndOnGround(
+				new ServerboundMovePlayerPacket.Rot(
 						mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()),
 						mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()), mc.player.onGround()));
 	}
@@ -290,10 +293,10 @@ public class WorldUtils {
 	public static int getTopBlockIgnoreLeaves(int x, int z) {
 		int top = mc.level.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
 
-		while (top > mc.level.getMinBuildHeight()) {
+		while (top > mc.level.getMinY()) {
 			BlockState state = mc.level.getBlockState(new BlockPos(x, top, z));
 
-			if (!(state.isAir() || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof PlantBlock)) {
+			if (!(state.isAir() || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof VegetationBlock)) {
 				break;
 			}
 

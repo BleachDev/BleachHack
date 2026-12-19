@@ -69,7 +69,7 @@ public class Tracers extends Module {
 			int[] col = getColor(e);
 
 			if (col != null) {
-				Vec3 vec = e.getPos().subtract(Renderer.getInterpolationOffset(e));
+				Vec3 vec = e.position().subtract(Renderer.getInterpolationOffset(e));
 				Vec3 vec2 = new Vec3(0, 0, 75)
 						.xRot(-(float) Math.toRadians(mc.gameRenderer.getMainCamera().getPitch()))
 						.yRot(-(float) Math.toRadians(mc.gameRenderer.getMainCamera().getYaw()))
@@ -77,7 +77,7 @@ public class Tracers extends Module {
 
 				LineColor lineColor =  LineColor.single(col[0], col[1], col[2], opacity);
 				Renderer.drawLine(vec2.x, vec2.y, vec2.z, vec.x, vec.y, vec.z, lineColor, width);
-				Renderer.drawLine(vec.x, vec.y, vec.z, vec.x, vec.y + e.getHeight() * 0.9, vec.z, lineColor, width);
+				Renderer.drawLine(vec.x, vec.y, vec.z, vec.x, vec.y + e.getBbHeight() * 0.9, vec.z, lineColor, width);
 			}
 		}
 	}

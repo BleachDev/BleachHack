@@ -73,8 +73,8 @@ public class LiquidFiller extends Module {
 			FluidState fluid = mc.level.getFluidState(pos);
 
 			int slot = InventoryUtils.getSlot(true, i -> shouldUseItem(mc.player.getInventory().getItem(i).getItem()));
-			if ((fluid.getType() instanceof WaterFluid.Still && getSetting(0).asMode().getMode() != 0)
-							|| (fluid.getType() instanceof LavaFluid.Still && getSetting(0).asMode().getMode() != 1)) {
+			if ((fluid.getType() instanceof WaterFluid.Source && getSetting(0).asMode().getMode() != 0)
+							|| (fluid.getType() instanceof LavaFluid.Source && getSetting(0).asMode().getMode() != 1)) {
 					if (WorldUtils.placeBlock(
 							pos, slot,
 							getSetting(6).asRotate(),
@@ -102,10 +102,10 @@ public class LiquidFiller extends Module {
 			for (BlockPos pos: BlockPos.withinManhattan(mc.player.blockPosition().above(), ceilRange, ceilRange, ceilRange)) {
 				FluidState fluid = mc.level.getFluidState(pos);
 
-				if (fluid.getType() instanceof WaterFluid.Still && getSetting(0).asMode().getMode() != 0) {
-					Renderer.drawBoxBoth(fluid.getShape(mc.level, pos).getBoundingBox().offset(pos), waterColor, 3f);
-				} else if (fluid.getType() instanceof LavaFluid.Still && getSetting(0).asMode().getMode() != 1) {
-					Renderer.drawBoxBoth(fluid.getShape(mc.level, pos).getBoundingBox().offset(pos), lavaColor, 3f);
+				if (fluid.getType() instanceof WaterFluid.Source && getSetting(0).asMode().getMode() != 0) {
+					Renderer.drawBoxBoth(fluid.getShape(mc.level, pos).bounds().move(pos), waterColor, 3f);
+				} else if (fluid.getType() instanceof LavaFluid.Source && getSetting(0).asMode().getMode() != 1) {
+					Renderer.drawBoxBoth(fluid.getShape(mc.level, pos).bounds().move(pos), lavaColor, 3f);
 				}
 			}
 		}

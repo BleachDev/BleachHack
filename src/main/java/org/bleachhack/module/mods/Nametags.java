@@ -163,7 +163,7 @@ public class Nametags extends Module {
 				continue;
 			}
 
-			Vec3 rPos = entity.getPos().subtract(Renderer.getInterpolationOffset(entity)).add(0, entity.getHeight() + 0.25, 0);
+			Vec3 rPos = entity.position().subtract(Renderer.getInterpolationOffset(entity)).add(0, entity.getBbHeight() + 0.25, 0);
 
 			if (entity instanceof Player && getSetting(1).asToggle().getState()) {
 				double scale = Math.max(getSetting(1).asToggle().getChild(0).asSlider().getValue() * (mc.mainCamera.distanceTo(entity) / 20), 1);
@@ -233,8 +233,8 @@ public class Nametags extends Module {
 				x, y, z, (offX - w) * scale, (offY - 0.07) * scale, scale * 1.75, false);
 
 		int c = 0;
-		for (Entry<Enchantment, Integer> m : EnchantmentHelper.get(item).entrySet()) {
-			String text = I18n.translate(m.getKey().getName(2).getString());
+		for (Entry<Enchantment, Integer> m : EnchantmentHelper.getEnchantmentTags(item).entrySet()) {
+			String text = I18n.translate(m.getKey().getFullname(2).getString());
 
 			if (text.isEmpty())
 				continue;
@@ -259,7 +259,7 @@ public class Nametags extends Module {
 		List<Component> lines = new ArrayList<>();
 		List<Component> mainText = new ArrayList<>();
 
-		PlayerInfo playerEntry = mc.player.connection.getPlayerListEntry(player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.connection.getPlayerInfo(player.getGameProfile().id());
 
 		if (getSetting(1).asToggle().getChild(4).asToggle().getState() && playerEntry != null) { // Ping
 			mainText.add(Component.literal(playerEntry.getLatency() + "ms").withStyle(ChatFormatting.GRAY));
@@ -311,11 +311,11 @@ public class Nametags extends Module {
 					// Try to see if the owner is online on the server before calling the mojang api
 					Optional<GameProfile> owner = mc.player.connection.getOnlinePlayers().stream()
 							.map(PlayerInfo::getProfile)
-							.filter(profile -> profile != null && ownerUUID.equals(profile.getId()) && profile.getName() != null)
+							.filter(profile -> profile != null && ownerUUID.equals(profile.id()) && profile.name() != null)
 							.findFirst();
 
 					if (owner.isPresent()) {
-						uuidCache.put(ownerUUID, owner.get().getName());
+						uuidCache.put(ownerUUID, owner.get().name());
 					} else if (!uuidQueue.contains(ownerUUID) && !uuidFutures.containsKey(ownerUUID)) {
 						uuidQueue.add(ownerUUID);
 					}
@@ -378,10 +378,10 @@ public class Nametags extends Module {
 	public List<Component> getItemLines(ItemEntity item) {
 		List<Component> lines = new ArrayList<>();
 
-		if (!item.getName().getString().equals(item.getItem().getName().getString()) && getSetting(4).asToggle().getChild(1).asToggle().getState()) {
+		if (!item.getName().getString().equals(item.getItem().getHoverName().getString()) && getSetting(4).asToggle().getChild(1).asToggle().getState()) {
 			lines.add(
 					Component.literal("\"").withStyle(ChatFormatting.GOLD)
-					.append(((MutableComponent) item.getItem().getName()).withStyle(ChatFormatting.YELLOW))
+					.append(((MutableComponent) item.getItem().getHoverName()).withStyle(ChatFormatting.YELLOW))
 					.append(Component.literal("\"").withStyle(ChatFormatting.GOLD)));
 		}
 

@@ -3,7 +3,7 @@ package org.bleachhack.gui.window.widget;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import com.mojang.math.Axis;
 
@@ -56,7 +56,7 @@ public class WindowTextWidget extends WindowWidget {
 
 		float offset = mc.font.width(text) * align.offset * scale;
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().scale(scale, scale, 1f);
 		drawContext.pose().translate((windowX + x1 - offset) / scale, (windowY + y1) / scale, 0);
 		drawContext.pose().multiply(Axis.ZP.rotationDegrees(rotation));
@@ -67,13 +67,13 @@ public class WindowTextWidget extends WindowWidget {
 
 		if (text.getStyle() != null && mc.this$0 != null
 				&& mouseX >= windowX + x1 - offset && mouseX <= windowX + x2 - offset && mouseY >= windowY + y1 && mouseY <= windowY + y2) {
-			drawContext.pose().push();
+			drawContext.pose().pushMatrix();
 			drawContext.pose().translate(0, 0, 250);
 			//((AccessorScreen) mc.currentScreen).callRenderTextHoverEffect(drawContext, text.getStyle(), mouseX - (windowX + x1 - (int) offset), mouseY - (windowY + y1));
-			drawContext.pose().popPose();
+			drawContext.pose().popMatrix();
 		}
 
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 	}
 
 	public Component getText() {

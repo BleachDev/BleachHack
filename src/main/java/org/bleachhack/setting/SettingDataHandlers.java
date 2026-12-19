@@ -92,7 +92,7 @@ public class SettingDataHandlers {
 		}
 
 		public Block read(JsonElement json) {
-			Block bl = BuiltInRegistries.BLOCK.get(new Identifier(json.getAsString()));
+			Block bl = BuiltInRegistries.BLOCK.get(Identifier.parse(json.getAsString()));
 			return bl != Blocks.AIR ? bl : null;
 		}
 	};
@@ -103,7 +103,7 @@ public class SettingDataHandlers {
 		}
 
 		public Item read(JsonElement json) {
-			Item item = BuiltInRegistries.ITEM.get(new Identifier(json.getAsString()));
+			Item item = BuiltInRegistries.ITEM.get(Identifier.parse(json.getAsString()));
 			return item != Items.AIR ? item : null;
 		}
 	};

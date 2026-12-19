@@ -62,7 +62,7 @@ public class Search extends Module {
 
 				SettingList<Block> list = getSetting(5).asList(Block.class);
 				for (int x = 0; x < 16; x++) {
-					for (int y = mc.level.getMinBuildHeight(); y < mc.level.getHeight(); y++) {
+					for (int y = mc.level.getMinY(); y < mc.level.getHeight(); y++) {
 						for (int z = 0; z < 16; z++) {
 							BlockPos pos = new BlockPos(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
 							BlockState state = chunk.getBlockState(pos);
@@ -150,13 +150,13 @@ public class Search extends Module {
 	public void onTick(EventTick event) {
 		Set<Block> blockList = getSetting(5).asList(Block.class).getValue();
 
-		if (!prevBlockList.equals(blockList) || oldViewDistance != mc.options.renderDistance().getValue()) {
+		if (!prevBlockList.equals(blockList) || oldViewDistance != mc.options.renderDistance().get()) {
 			foundBlocks.clear();
 
 			processor.submitAllLoadedChunks();
 
 			prevBlockList = new HashSet<>(blockList);
-			oldViewDistance = mc.options.renderDistance().getValue();
+			oldViewDistance = mc.options.renderDistance().get();
 		}
 	}
 

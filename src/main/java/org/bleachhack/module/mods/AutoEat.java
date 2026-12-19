@@ -86,9 +86,9 @@ public class AutoEat extends Module {
 		}
 
 		if (hunger != -1) {
-			if (slot == mc.player.getInventory().selected || slot == 40) {
+			if (slot == mc.player.getInventory().getSelectedSlot() || slot == 40) {
 				mc.options.keyUse.setDown(true);
-				mc.gameMode.interactItem(mc.player, slot == 40 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+				mc.gameMode.useItem(mc.player, slot == 40 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
 				eating = true;
 			} else {
 				InventoryUtils.selectSlot(slot);

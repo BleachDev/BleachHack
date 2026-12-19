@@ -10,7 +10,7 @@ package org.bleachhack.gui.window;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.CellInhabitant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.tuple.Triple;
@@ -50,12 +50,12 @@ public class WindowManagerScreen extends WindowScreen {
 	public void selectWindow(int s) {
 		selected = s;
 		for (Triple<WindowScreen, String, ItemStack> t: windows) {
-			remove(t.getLeft());
+			removeWidget(t.getLeft());
 		}
 
 		getSelectedScreen().init(minecraft, width, height - 16);
 		addRenderableOnly(getSelectedScreen());
-		((List<Element>) children()).add(getSelectedScreen());
+		((List<CellInhabitant>) children()).add(getSelectedScreen());
 	}
 
 	public WindowScreen getSelectedScreen() {
@@ -125,7 +125,7 @@ public class WindowManagerScreen extends WindowScreen {
 			RenderSystem.getModelViewStack().popPose();
 			RenderSystem.applyModelViewMatrix();
 
-			drawContext.drawString(mc.font, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
+			drawContext.text(mc.font, text, bx1 + 16, by1 + (by2 - by1) / 2 - 4, -1);
 		}
 	}
 }

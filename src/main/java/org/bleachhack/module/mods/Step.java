@@ -58,33 +58,33 @@ public class Step extends Module {
 			}
 		}
 
-		if (!mc.level.getBlockState(mc.player.blockPosition().add(0, (int) (mc.player.getHeight() + 1), 0)).isReplaceable()
+		if (!mc.level.getBlockState(mc.player.blockPosition().offset(0, (int) (mc.player.getBbHeight() + 1), 0)).canBeReplaced()
 				|| mc.player.input.jumping
 				|| !(mc.player.input.pressingForward || mc.player.input.pressingBack || mc.player.input.pressingLeft || mc.player.input.pressingRight)) {
 			return;
 		}
 
 		if (!queue.isEmpty()) {
-			mc.player.absMoveTo(mc.player.getX(), queue.poll(), mc.player.getZ());
+			mc.player.absSnapTo(mc.player.getX(), queue.poll(), mc.player.getZ());
 			return;
 		}
 
 		if (getSetting(0).asMode().getMode() == 0 && mc.player.horizontalCollision && mc.player.onGround()) {
 			if (!isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) || !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false));
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false));
 
 				if (isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) && !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true));
-					mc.player.absMoveTo(mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ());
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true));
+					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ());
 				} else {
-					mc.player.absMoveTo(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ());
+					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ());
 				}
 
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.OnGroundOnly(true));
+				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.StatusOnly(true));
 				lastStep = mc.player.tickCount;
 			}
 		} else if (getSetting(0).asMode().getMode() == 2) {

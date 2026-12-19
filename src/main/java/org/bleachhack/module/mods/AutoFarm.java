@@ -8,6 +8,9 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
@@ -95,11 +98,11 @@ public class AutoFarm extends Module {
 
 				if (bestBlock != null) {
 					if (!mc.level.isEmptyBlock(bestBlock.above())) {
-						mc.gameMode.updateBlockBreakingProgress(bestBlock.above(), Direction.UP);
+						mc.gameMode.continueDestroyBlock(bestBlock.above(), Direction.UP);
 					}
 
 					InteractionHand hand = InventoryUtils.selectSlot(slot);
-					mc.gameMode.interactBlock(mc.player, hand,
+					mc.gameMode.useItemOn(mc.player, hand,
 							new BlockHitResult(Vec3.atCenterOf(bestBlock, 1), Direction.UP, bestBlock, false));
 					mossMap.put(bestBlock, 100);
 					return;
@@ -115,12 +118,12 @@ public class AutoFarm extends Module {
 			Block block = state.getBlock();
 			if (tillSetting.getState() && canTill(block) && mc.level.isEmptyBlock(pos.above())) {
 				if (!tillSetting.getChild(0).asToggle().getState()
-						|| BlockPos.stream(pos.getX() - 4, pos.getY(), pos.getZ() - 4, pos.getX() + 4, pos.getY(), pos.getZ() + 4).anyMatch(
-								b -> mc.level.getFluidState(b).isIn(FluidTags.WATER))) {
+						|| BlockPos.betweenClosedStream(pos.getX() - 4, pos.getY(), pos.getZ() - 4, pos.getX() + 4, pos.getY(), pos.getZ() + 4).anyMatch(
+								b -> mc.level.getFluidState(b).is(FluidTags.WATER))) {
 					InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getItem(i).getItem() instanceof HoeItem);
 					
 					if (hand != null) {
-						mc.gameMode.interactBlock(mc.player, hand,
+						mc.gameMode.useItemOn(mc.player, hand,
 								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
@@ -128,15 +131,15 @@ public class AutoFarm extends Module {
 			}
 
 			if (harvestSetting.getState()) {
-				if ((harvestSetting.getChild(0).asToggle().getState() && block instanceof CropBlock && ((CropBlock) block).isMature(state))
+				if ((harvestSetting.getChild(0).asToggle().getState() && block instanceof CropBlock && ((CropBlock) block).isMaxAge(state))
 						|| (harvestSetting.getChild(1).asToggle().getState() && block == Blocks.MELON)
 						|| (harvestSetting.getChild(1).asToggle().getState() && block == Blocks.PUMPKIN)
-						|| (harvestSetting.getChild(2).asToggle().getState() && block instanceof NetherWartBlock && state.get(NetherWartBlock.AGE) >= 3)
-						|| (harvestSetting.getChild(3).asToggle().getState() && block instanceof CocoaBlock && state.get(CocoaBlock.AGE) >= 2)
-						|| (harvestSetting.getChild(4).asToggle().getState() && block instanceof SweetBerryBushBlock && state.get(SweetBerryBushBlock.AGE) >= 3)
+						|| (harvestSetting.getChild(2).asToggle().getState() && block instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= 3)
+						|| (harvestSetting.getChild(3).asToggle().getState() && block instanceof CocoaBlock && state.getValue(CocoaBlock.AGE) >= 2)
+						|| (harvestSetting.getChild(4).asToggle().getState() && block instanceof SweetBerryBushBlock && state.getValue(SweetBerryBushBlock.AGE) >= 3)
 						|| (harvestSetting.getChild(5).asToggle().getState() && shouldHarvestTallCrop(pos, block, SugarCaneBlock.class))
 						|| (harvestSetting.getChild(6).asToggle().getState() && shouldHarvestTallCrop(pos, block, CactusBlock.class))) {
-					mc.gameMode.updateBlockBreakingProgress(pos, Direction.UP);
+					mc.gameMode.continueDestroyBlock(pos, Direction.UP);
 					return;
 				}
 			}
@@ -173,14 +176,14 @@ public class AutoFarm extends Module {
 				int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.BONE_MEAL);
 
 				if (slot != -1) {
-					if ((bonemealSetting.getChild(0).asToggle().getState() && block instanceof CropBlock && !((CropBlock) block).isMature(state))
-							|| (bonemealSetting.getChild(1).asToggle().getState() && block instanceof StemBlock && state.get(StemBlock.AGE) < StemBlock.MAX_AGE)
-							|| (bonemealSetting.getChild(2).asToggle().getState() && block instanceof CocoaBlock && state.get(CocoaBlock.AGE) < 2)
-							|| (bonemealSetting.getChild(3).asToggle().getState() && block instanceof SweetBerryBushBlock && state.get(SweetBerryBushBlock.AGE) < 3)
-							|| (bonemealSetting.getChild(4).asToggle().getState() && block instanceof MushroomPlantBlock)
+					if ((bonemealSetting.getChild(0).asToggle().getState() && block instanceof CropBlock && !((CropBlock) block).isMaxAge(state))
+							|| (bonemealSetting.getChild(1).asToggle().getState() && block instanceof StemBlock && state.getValue(StemBlock.AGE) < StemBlock.MAX_AGE)
+							|| (bonemealSetting.getChild(2).asToggle().getState() && block instanceof CocoaBlock && state.getValue(CocoaBlock.AGE) < 2)
+							|| (bonemealSetting.getChild(3).asToggle().getState() && block instanceof SweetBerryBushBlock && state.getValue(SweetBerryBushBlock.AGE) < 3)
+							|| (bonemealSetting.getChild(4).asToggle().getState() && block instanceof MushroomBlock)
 							|| (bonemealSetting.getChild(5).asToggle().getState() && (block instanceof SaplingBlock || block instanceof AzaleaBlock) && canPlaceSapling(pos))) {
 						InteractionHand hand = InventoryUtils.selectSlot(slot);
-						mc.gameMode.interactBlock(mc.player, hand,
+						mc.gameMode.useItemOn(mc.player, hand,
 								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
@@ -213,8 +216,8 @@ public class AutoFarm extends Module {
 	}
 	
 	private boolean canPlaceSapling(BlockPos pos) {
-		return BlockPos.stream(pos.getX() - 1, pos.getY() + 1, pos.getZ() - 1, pos.getX() + 1, pos.getY() + 5, pos.getZ() + 1)
-				.allMatch(b -> TreeFeature.canReplace(mc.level, b));
+		return BlockPos.betweenClosedStream(pos.getX() - 1, pos.getY() + 1, pos.getZ() - 1, pos.getX() + 1, pos.getY() + 5, pos.getZ() + 1)
+				.allMatch(b -> TreeFeature.validTreePos(mc.level, b));
 	}
 	
 	private boolean canTill(Block block) {

@@ -56,7 +56,7 @@ public class SettingSlider extends ModuleSetting<Double> {
 		Window.horizontalGradient(x + 1, y, x + pixels, y + 12,
 				mo ? 0xf03078b0 : 0xf03080a0, mo ? 0xf02068c0 : 0xf02070b0);
 
-		drawContext.drawString(Minecraft.getInstance().font, getName() + ": " + (decimals == 0 ? Integer.toString(getValueInt()) : getValue()),
+		drawContext.text(Minecraft.getInstance().font, getName() + ": " + (decimals == 0 ? Integer.toString(getValueInt()) : getValue()),
 				x + 3, y + 2, 0xcfe0cf);
 
 		if (window.mouseOver(x + 1, y, x + len, y + 12)) {

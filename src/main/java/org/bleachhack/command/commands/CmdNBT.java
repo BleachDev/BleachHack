@@ -58,7 +58,7 @@ public class CmdNBT extends Command {
 						s.withClickEvent(
 								new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, textNbt.getString()))
 						.withHoverEvent(
-								new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Copy the nbt of this item to your clipboard"))));
+								new HoverEvent.ShowText(Component.literal("Copy the nbt of this item to your clipboard"))));
 
 				BleachLogger.info(Component.literal("§6§lNBT: ").append(copy).append("§6\n" + textNbt));
 			}
@@ -84,8 +84,8 @@ public class CmdNBT extends Command {
 			}
 
 			ItemStack item = mc.player.getMainHandItem();
-			item.setNbt(TagParser.parse(StringUtils.join(ArrayUtils.subarray(args, 1, args.length), ' ')));
-			BleachLogger.info("§6Set NBT of " + item.getItem().getName().getString() + " to\n" + BleachJsonHelper.formatJson(item.getNbt().toString()));
+			item.setNbt(TagParser.parseTag(StringUtils.join(ArrayUtils.subarray(args, 1, args.length), ' ')));
+			BleachLogger.info("§6Set NBT of " + item.getItem().getName().getString() + " to\n" + BleachJsonHelper.formatJson(item.getTag().toString()));
 		} else if (args[0].equalsIgnoreCase("wipe")) {
 			if (!mc.gameMode.getPlayerMode().isCreative()) {
 				BleachLogger.error("You must be in creative mode to wipe NBT!");

@@ -101,7 +101,7 @@ public class EntityControl extends Module {
 		}
 
 		if (getSetting(3).asToggle().getState()) {
-			BlockPos p = BlockPos.ofFloored(e.getPos());
+			BlockPos p = BlockPos.containing(e.position());
 			if (!mc.level.getBlockState(p.below()).canBeReplaced() && e.fallDistance > 0.01) {
 				e.setDeltaMovement(e.getDeltaMovement().x, -1, e.getDeltaMovement().z);
 			}

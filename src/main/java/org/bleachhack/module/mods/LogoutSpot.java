@@ -137,9 +137,9 @@ public class LogoutSpot extends Module {
 			if (getSetting(1).asToggle().getState()) {
 				PlayerCopyEntity player = playerPair.getLeft();
 
-				Vec3 rVec = new Vec3(player.xOld + (player.getX() - player.xOld) * mc.getTickDelta(),
-						player.yOld + (player.getY() - player.yOld) * mc.getTickDelta() + player.getHeight(),
-						player.zOld + (player.getZ() - player.zOld) * mc.getTickDelta());
+				Vec3 rVec = new Vec3(player.xOld + (player.getX() - player.xOld) * mc.getFrameTime(),
+						player.yOld + (player.getY() - player.yOld) * mc.getFrameTime() + player.getBbHeight(),
+						player.zOld + (player.getZ() - player.zOld) * mc.getFrameTime());
 
 				Vec3 offset = new Vec3(0, 0, 0.45 + mc.font.width(player.getDisplayName().getString()) / 90d)
 						.yRot((float) -Math.toRadians(mc.player.getYRot() + 90));

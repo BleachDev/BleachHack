@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.renderer.Camera;
-import net.minecraft.client.renderer.CameraSubmersionType;
+import net.minecraft.client.renderer.FogMode;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.BetterCamera;
@@ -29,7 +29,7 @@ public class MixinCamera {
 	@Shadow private double clipToSpace(double desiredCameraDistance) { return 0; }
 
 	@Inject(method = "getSubmersionType", at = @At("HEAD"), cancellable = true)
-	private void getSubmergedFluidState(CallbackInfoReturnable<CameraSubmersionType> ci) {
+	private void getSubmergedFluidState(CallbackInfoReturnable<FogMode> ci) {
 		if (ModuleManager.getModule(NoRender.class).isOverlayToggled(3)) {
 			ci.setReturnValue(CameraSubmersionType.NONE);
 		}

@@ -41,11 +41,11 @@ public class ShaderRender extends Module {
 		
 		for (String s: getSetting(0).asMode().modes) {
 			if (s.equals("Vibrant")) {
-				shaders.add(new Identifier("shaders/post/color_convolve.json"));
+				shaders.add(Identifier.parse("shaders/post/color_convolve.json"));
 			} else if (s.equals("Scanline")) {
-				shaders.add(new Identifier("shaders/post/scan_pincushion.json"));
+				shaders.add(Identifier.parse("shaders/post/scan_pincushion.json"));
 			} else {
-				shaders.add(new Identifier("shaders/post/" + s.toLowerCase(Locale.ENGLISH) + ".json"));
+				shaders.add(Identifier.parse("shaders/post/" + s.toLowerCase(Locale.ENGLISH) + ".json"));
 			}
 		}
 	}
@@ -63,7 +63,7 @@ public class ShaderRender extends Module {
 					lastShader.close();
 				}
 
-				lastShader = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), lastId);
+				lastShader = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), lastId);
 				lastShader.grow(mc.getWindow().getWidth(), mc.getWindow().getHeight());
 			} catch (JsonSyntaxException | IOException e) {
 				e.printStackTrace();

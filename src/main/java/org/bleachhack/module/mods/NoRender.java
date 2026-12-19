@@ -154,8 +154,8 @@ public class NoRender extends Module {
 			if (signSetting.getChild(0).asMode().getMode() == 0) {
 				event.setCancelled(true);
 			} else {
-				SignBlockEntity sign = new SignBlockEntity(event.getBlockEntity().getPos(), event.getBlockEntity().getBlockState());
-				sign.setWorld(mc.level);
+				SignBlockEntity sign = new SignBlockEntity(event.getBlockEntity().getBlockPos(), event.getBlockEntity().getBlockState());
+				sign.setLevel(mc.level);
 
 				if (signSetting.getChild(0).asMode().getMode() == 2) {
 					for (int i = 0; i < 4; i++) {
@@ -173,7 +173,7 @@ public class NoRender extends Module {
 		if ((isWorldToggled(2) && event.getParticle() instanceof ElderGuardianParticle)
 				|| (isParticleToggled(0) && event.getParticle() instanceof CampfireSmokeParticle)
 				|| (isParticleToggled(1) && event.getParticle() instanceof ExplodeParticle && Math.abs(event.getParticle().getBoundingBox().hashCode()) % 101 >= getParticleChild(1).getChild(0).asSlider().getValueInt())
-				|| (isParticleToggled(2) && event.getParticle() instanceof FireworkParticle)) {
+				|| (isParticleToggled(2) && event.getParticle() instanceof Starter)) {
 			event.setCancelled(true);
 		}
 	}
@@ -187,7 +187,7 @@ public class NoRender extends Module {
 
 	@BleachSubscribe
 	public void onSoundPlay(EventSoundPlay.Normal event) {
-		String path = event.getInstance().getId().getPath();
+		String path = event.getInstance().getIdentifier().getPath();
 		if (isWorldToggled(1) && getWorldChild(1).getChild(1).asToggle().getState() && path.equals("item.totem.use")) {
 			event.setCancelled(true);
 		} else if (isWorldToggled(2) && path.equals("entity.elder_guardian.curse")) {

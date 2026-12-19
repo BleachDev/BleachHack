@@ -62,3 +62,7 @@ publishing {
 tasks.withType(JavaCompile).configureEach {
         options.compilerArgs += ["-Xmaxerrs", "10000"]
 }
+// Porting to 26.3: only the files listed in porting/ported.txt are compiled; the rest is parked.
+// See porting/README.md for how to bring a feature back.
+def ported = file('porting/ported.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set
+sourceSets.main.java.exclude { el -> !el.directory && el.path.endsWith('.java') && !ported.contains(el.path) }

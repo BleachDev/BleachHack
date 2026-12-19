@@ -42,7 +42,7 @@ public abstract class MixinPlayerEntity extends LivingEntity {
 		Module speedMine = ModuleManager.getModule(SpeedMine.class);
 
 		if (speedMine.isEnabled()) {
-			float breakingSpeed = inventory.getBlockBreakingSpeed(block);
+			float breakingSpeed = inventory.getDestroySpeed(block);
 			if (breakingSpeed > 1.0F) {
 				int eff = EnchantmentHelper.getBlockEfficiency(this);
 				ItemStack itemStack_1 = this.getMainHandStack();
@@ -56,7 +56,7 @@ public abstract class MixinPlayerEntity extends LivingEntity {
 			}
 
 			if (!speedMine.getSetting(4).asToggle().getState()) {
-				if (this.hasStatusEffect(MobEffects.MINING_FATIGUE)) {
+				if (this.hasEffect(MobEffects.MINING_FATIGUE)) {
 					float fatigueMult;
 					switch (this.getStatusEffect(MobEffects.MINING_FATIGUE).getAmplifier()) {
 						case 0:

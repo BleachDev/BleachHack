@@ -54,7 +54,7 @@ public class BlockHighlight extends Module {
 
 		try {
 			shader = new ShaderEffectWrapper(
-					ShaderLoader.loadEffect(mc.getFramebuffer(), new Identifier("bleachhack", "shaders/post/entity_outline.json")));
+					ShaderLoader.loadEffect(mc.getMainRenderTarget(), new Identifier("bleachhack", "shaders/post/entity_outline.json")));
 
 			colorVertexer = new ColorVertexConsumerProvider(shader.getFramebuffer("main"), BleachCoreShaders::getColorOverlayShader);
 		} catch (JsonSyntaxException | IOException e) {
@@ -77,7 +77,7 @@ public class BlockHighlight extends Module {
 
 		BlockPos pos = ((BlockHitResult) mc.hitResult).getBlockPos();
 		BlockState state = mc.level.getBlockState(pos);
-		if (!state.isRedstoneConductor(mc.level, pos) || !mc.level.getWorldBorder().contains(pos)) {
+		if (!state.isRedstoneConductor(mc.level, pos) || !mc.level.getWorldBorder().isWithinBounds(pos)) {
 			return;
 		}
 
@@ -90,10 +90,10 @@ public class BlockHighlight extends Module {
 			PoseStack matrices = Renderer.matrixFrom(pos.getX() + offset.x, pos.getY() + offset.y, pos.getZ() + offset.z);
 
 			BlockEntity be = mc.level.getBlockEntity(pos);
-			BlockEntityRenderer<BlockEntity> renderer = be != null ? mc.getBlockEntityRenderDispatcher().get(be) : null;
+			BlockEntityRenderer<BlockEntity> renderer = be != null ? mc.getBlockEntityRenderDispatcher().getRenderer(be) : null;
 			try {
 				if (renderer != null) {
-					renderer.render(be, mc.getTickDelta(), matrices,
+					renderer.render(be, mc.getFrameTime(), matrices,
 							colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
 							0xF000F0, OverlayTexture.NO_OVERLAY);
 				} else {
@@ -113,7 +113,7 @@ public class BlockHighlight extends Module {
 			shader.render();
 			shader.drawFramebufferToMain("main");
 		} else {
-			AABB box = state.getShape(mc.level, pos).getBoundingBox().offset(pos);
+			AABB box = state.getShape(mc.level, pos).bounds().move(pos);
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 

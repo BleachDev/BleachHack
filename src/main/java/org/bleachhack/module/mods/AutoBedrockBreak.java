@@ -51,7 +51,7 @@ public class AutoBedrockBreak extends Module {
 		if (pos != null) {
 			switch (step) {
 				case 0:
-					if (!mc.level.noCollision(new AABB(pos.above().getCenter(), pos.add(1, 8, 1).toCenterPos()))) {
+					if (!mc.level.noCollision(new AABB(pos.above().getCenter(), pos.offset(1, 8, 1).getCenter()))) {
 						reset();
 						BleachLogger.info("Not enough empty space to break this block!");
 					} else if (InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.PISTON) == -1) {
@@ -72,7 +72,7 @@ public class AutoBedrockBreak extends Module {
 
 					break;
 				case 1:
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), 90, mc.player.onGround()));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), 90, mc.player.onGround()));
 					// mc.player.setPitch(90) "its jank either way"
 					step++;
 
@@ -100,7 +100,7 @@ public class AutoBedrockBreak extends Module {
 				case 6:
 					Vec3 leverCenter = Vec3.atCenterOf(pos.above(6));
 					if (mc.player.getEyePosition().distanceTo(leverCenter) <= 4.75) {
-						mc.gameMode.interactBlock(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(leverCenter, Direction.DOWN, pos.above(6), false));
+						mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(leverCenter, Direction.DOWN, pos.above(6), false));
 						step++;
 					}
 
@@ -109,20 +109,20 @@ public class AutoBedrockBreak extends Module {
 					if (mc.level.getBlockState(pos).isAir()
 							|| mc.level.getBlockState(pos).getBlock() instanceof PistonBaseBlock
 							|| (mc.level.getBlockState(pos.above()).getBlock() instanceof PistonBaseBlock
-									&&  mc.level.getBlockState(pos.above()).get(PistonBaseBlock.FACING) != Direction.UP)) {
+									&&  mc.level.getBlockState(pos.above()).getValue(PistonBaseBlock.FACING) != Direction.UP)) {
 						setEnabled(false);
 						return;
 					}
 
 					if (step >= 82) {
-						mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Full(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), -90, mc.player.onGround()));
+						mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), -90, mc.player.onGround()));
 						// mc.player.setPitch(-90) "its jank either way"
 					}
 
 					if (step > 84) {
 						InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.PISTON);
 						if (hand != null) {
-							mc.player.connection.sendPacket(new ServerboundUseItemOnPacket(hand,
+							mc.player.connection.send(new ServerboundUseItemOnPacket(hand,
 									new BlockHitResult(Vec3.atBottomCenterOf(pos.above()), Direction.DOWN, pos.above(), false), 0));
 						}
 					}
@@ -161,7 +161,7 @@ public class AutoBedrockBreak extends Module {
 
 		InteractionHand hand = InventoryUtils.selectSlot(slot);
 		if (hand != null) {
-			mc.gameMode.interactBlock(mc.player, hand, new BlockHitResult(hitPos, dir, pos, false));
+			mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(hitPos, dir, pos, false));
 			return true;
 		}
 

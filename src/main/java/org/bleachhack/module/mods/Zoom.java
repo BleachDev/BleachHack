@@ -27,17 +27,17 @@ public class Zoom extends Module {
 	public void onEnable(boolean inWorld) {
 		super.onEnable(inWorld);
 
-		prevFov = mc.options.fov().getValue();
-		prevSens = mc.options.sensitivity().getValue();
+		prevFov = mc.options.fov().get();
+		prevSens = mc.options.sensitivity().get();
 
-		mc.options.fov().setValue((int) (prevFov / getSetting(0).asSlider().getValue()));
-		mc.options.sensitivity().setValue(prevSens / getSetting(0).asSlider().getValue());
+		mc.options.fov().set((int) (prevFov / getSetting(0).asSlider().getValue()));
+		mc.options.sensitivity().set(prevSens / getSetting(0).asSlider().getValue());
 	}
 
 	@Override
 	public void onDisable(boolean inWorld) {
-		mc.options.fov().setValue(prevFov);
-		mc.options.sensitivity().setValue(prevSens);
+		mc.options.fov().set(prevFov);
+		mc.options.sensitivity().set(prevSens);
 
 		super.onDisable(inWorld);
 	}

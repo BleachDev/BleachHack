@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.client.renderer.RenderTickCounter;
+import net.minecraft.client.renderer.TimerQueue;
 
-@Mixin(RenderTickCounter.class)
+@Mixin(Timer.class)
 public class MixinRenderTickCounter {
 
 	@Shadow private float lastFrameDuration;

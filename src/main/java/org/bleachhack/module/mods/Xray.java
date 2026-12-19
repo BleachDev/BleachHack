@@ -67,12 +67,12 @@ public class Xray extends Module {
 		mc.smartCull = false;
 		mc.levelRenderer.allChanged();
 
-		gamma = mc.options.getGamma().getValue();
+		gamma = mc.options.gamma().get();
 	}
 
 	@Override
 	public void onDisable(boolean inWorld) {
-		mc.options.getGamma().setValue(gamma);
+		mc.options.gamma().set(gamma);
 
 		mc.smartCull = true;
 		mc.levelRenderer.allChanged();

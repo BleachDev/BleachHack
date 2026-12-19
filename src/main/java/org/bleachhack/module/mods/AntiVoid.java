@@ -31,7 +31,7 @@ public class AntiVoid extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (mc.player.getY() < mc.level.getMinBuildHeight()) {
+		if (mc.player.getY() < mc.level.getMinY()) {
 			switch (getSetting(0).asMode().getMode()) {
 				case 0:
 					mc.player.jumpFromGround();
@@ -40,9 +40,9 @@ public class AntiVoid extends Module {
 					mc.player.setOnGround(true);
 					break;
 				case 2:
-					for (int i = mc.level.getMinBuildHeight() + 3; i < mc.level.getHeight() + 1; i++) {
+					for (int i = mc.level.getMinY() + 3; i < mc.level.getHeight() + 1; i++) {
 						if (!WorldUtils.doesBoxCollide(mc.player.getBoundingBox().move(0, -mc.player.getY() + i, 0))) {
-							mc.player.absMoveTo(mc.player.getX(), i, mc.player.getZ());
+							mc.player.absSnapTo(mc.player.getX(), i, mc.player.getZ());
 							break;
 						}
 					}
@@ -58,12 +58,12 @@ public class AntiVoid extends Module {
 			ServerboundMovePlayerPacket packet = (ServerboundMovePlayerPacket) event.getPacket();
 
 			if (getSetting(1).asToggle().getState()
-					&& mc.player.getY() >= mc.level.getMinBuildHeight() && packet.getY(mc.player.getY()) < mc.level.getMinBuildHeight()) {
+					&& mc.player.getY() >= mc.level.getMinY() && packet.getY(mc.player.getY()) < mc.level.getMinY()) {
 				event.setCancelled(true);
 				return;
 			}
 			
-			if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getMinBuildHeight() && packet.getY(mc.player.getY()) < mc.player.getY()) {
+			if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getMinY() && packet.getY(mc.player.getY()) < mc.player.getY()) {
 				packet.y = mc.player.getY();
 			}
 		}
@@ -71,12 +71,12 @@ public class AntiVoid extends Module {
 
 	@BleachSubscribe
 	public void onClientMove(EventClientMove event) {
-		if (getSetting(1).asToggle().getState() && mc.player.getY() >= mc.level.getMinBuildHeight() && mc.player.getY() - event.getVec().y < mc.level.getMinBuildHeight()) {
+		if (getSetting(1).asToggle().getState() && mc.player.getY() >= mc.level.getMinY() && mc.player.getY() - event.getVec().y < mc.level.getMinY()) {
 			event.setCancelled(true);
 			return;
 		}
 		
-		if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getMinBuildHeight() && event.getVec().y < 0) {
+		if (getSetting(0).asMode().getMode() == 1 && mc.player.getY() < mc.level.getMinY() && event.getVec().y < 0) {
 			event.setVec(new Vec3(event.getVec().x, 0, event.getVec().z));
 			mc.player.push(0, -mc.player.getDeltaMovement().y, 0);
 		}

@@ -72,9 +72,9 @@ public class ArrowJuke extends Module {
 							if (mode == 0 && vel.y == 0) {
 								mc.player.setDeltaMovement(vel);
 							} else {
-								mc.player.absMoveTo(mc.player.getX() + vel.x, mc.player.getY() + vel.y, mc.player.getZ() + vel.z);
+								mc.player.absSnapTo(mc.player.getX() + vel.x, mc.player.getY() + vel.y, mc.player.getZ() + vel.z);
 								mc.player.connection.sendPacket(
-										new ServerboundMovePlayerPacket.PositionAndOnGround(mc.player.getX(), mc.player.getY(), mc.player.getZ(), false));
+										new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY(), mc.player.getZ(), false));
 							}
 
 							return;

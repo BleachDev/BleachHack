@@ -30,13 +30,13 @@ public class ClickGui extends Module {
 	public void onEnable(boolean inWorld) {
 		super.onEnable(inWorld);
 
-		mc.setScreen(ModuleClickGuiScreen.INSTANCE);
+		mc.closeAndSetScreen(ModuleClickGuiScreen.INSTANCE);
 	}
 
 	@Override
 	public void onDisable(boolean inWorld) {
 		if (mc.this$0 instanceof ModuleClickGuiScreen)
-			mc.setScreen(null);
+			mc.closeAndSetScreen(null);
 
 		super.onDisable(inWorld);
 	}

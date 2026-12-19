@@ -148,7 +148,7 @@ public class Notebot extends Module {
 								return;
 						}
 
-						mc.gameMode.interactBlock(mc.player, InteractionHand.MAIN_HAND,
+						mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
 								new BlockHitResult(Vec3.atCenterOf(e.getKey(), 1), Direction.UP, e.getKey(), true));
 					} else if (tuneMode >= 3) {
 						if (tuneDelay < (tuneMode == 3 ? 3 : 5)) {
@@ -159,7 +159,7 @@ public class Notebot extends Module {
 						int neededNote = e.getValue() < note ? e.getValue() + 25 : e.getValue();
 						int reqTunes = Math.min(tuneMode == 3 ? 5 : 25, neededNote - note);
 						for (int i = 0; i < reqTunes; i++)
-							mc.gameMode.interactBlock(mc.player,
+							mc.gameMode.useItemOn(mc.player,
 									InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(e.getKey(), 1), Direction.UP, e.getKey(), true));
 
 						tuneDelay = 0;
@@ -207,14 +207,14 @@ public class Notebot extends Module {
 		if (!isNoteblock(pos))
 			return NoteBlockInstrument.HARP;
 
-		return mc.level.getBlockState(pos).get(NoteBlock.INSTRUMENT);
+		return mc.level.getBlockState(pos).getValue(NoteBlock.INSTRUMENT);
 	}
 
 	public int getNote(BlockPos pos) {
 		if (!isNoteblock(pos))
 			return -1;
 
-		return mc.level.getBlockState(pos).get(NoteBlock.NOTE);
+		return mc.level.getBlockState(pos).getValue(NoteBlock.NOTE);
 	}
 
 	public boolean isNoteblock(BlockPos pos) {
@@ -227,8 +227,8 @@ public class Notebot extends Module {
 		if (!isNoteblock(pos))
 			return;
 
-		mc.gameMode.attackBlock(pos, Direction.UP);
-		mc.player.swingHand(InteractionHand.MAIN_HAND);
+		mc.gameMode.startDestroyBlock(pos, Direction.UP);
+		mc.player.swing(InteractionHand.MAIN_HAND);
 	}
 
 	public static class Song {

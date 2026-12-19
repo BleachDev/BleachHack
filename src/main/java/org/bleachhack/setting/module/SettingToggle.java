@@ -62,20 +62,20 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 			}
 
 			if (expanded) {
-				drawContext.drawString(Minecraft.getInstance().font, color2 + "∨",
+				drawContext.text(Minecraft.getInstance().font, color2 + "∨",
 						x + len - 8, y + 3, -1);
 			} else {
-				drawContext.pose().push();
+				drawContext.pose().pushMatrix();
 
 				drawContext.pose().scale(0.75f, 0.75f, 1f);
-				drawContext.drawString(Minecraft.getInstance().font, color2 + "§l>",
+				drawContext.text(Minecraft.getInstance().font, color2 + "§l>",
 						(int) ((x + len - 7) * 1 / 0.75), (int) ((y + 4) * 1 / 0.75), -1);
 
-				drawContext.pose().popPose();
+				drawContext.pose().popMatrix();
 			}
 		}
 
-		drawContext.drawString(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, 0xffffff);
+		drawContext.text(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, 0xffffff);
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			setValue(!getValue());

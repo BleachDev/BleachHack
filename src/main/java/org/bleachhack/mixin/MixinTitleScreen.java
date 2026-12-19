@@ -47,7 +47,7 @@ public class MixinTitleScreen extends Screen {
 			if (Option.GENERAL_SHOW_UPDATE_SCREEN.getValue()) {
 				JsonObject updateJson = BleachHack.getUpdateJson();
 				if (updateJson != null && updateJson.has("version") && updateJson.get("version").getAsInt() > BleachHack.INTVERSION)
-					minecraft.setScreen(new UpdateScreen(null, updateJson));
+					minecraft.closeAndSetScreen(new UpdateScreen(null, updateJson));
 			}
 
 			firstLoad = false;
@@ -55,7 +55,7 @@ public class MixinTitleScreen extends Screen {
 		}
 
 		if (BleachTitleScreen.customTitleScreen) {
-			Minecraft.getInstance().setScreen(
+			Minecraft.getInstance().closeAndSetScreen(
 					new WindowManagerScreen(
 							Triple.of(new BleachTitleScreen(), "BleachHack", new ItemStack(Items.MUSIC_DISC_CAT)),
 							Triple.of(new AccountManagerScreen(), "Accounts", new ItemStack(Items.PAPER)),
@@ -75,7 +75,7 @@ public class MixinTitleScreen extends Screen {
 			addRenderableWidget(Button.builder(Component.literal("BH"), button -> {
 				BleachTitleScreen.customTitleScreen = !BleachTitleScreen.customTitleScreen;
 				BleachFileHelper.saveMiscSetting("customTitleScreen", new JsonPrimitive(true));
-				minecraft.setScreen(new TitleScreen(false));
+				minecraft.closeAndSetScreen(new TitleScreen(false));
 			}).pos(width / 2 - 124, height / 4 + 96).size(20, 20).build());
 		}
 	}

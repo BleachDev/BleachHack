@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -57,11 +57,11 @@ public class AutoTotem extends Module {
 			for (int i = 9; i < 45; i++) {
 				if (mc.player.getInventory().getItem(i >= 36 ? i - 36 : i).getItem() == Items.TOTEM_OF_UNDYING) {
 					boolean itemInOffhand = !mc.player.getOffhandItem().isEmpty();
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
-					mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 45, 0, ClickAction.PICKUP, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, i, 0, ContainerInput.PICKUP, mc.player);
+					mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 45, 0, ContainerInput.PICKUP, mc.player);
 
 					if (itemInOffhand)
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, i, 0, ContainerInput.PICKUP, mc.player);
 
 					delay = getSetting(1).asSlider().getValueInt();
 					return;
@@ -71,12 +71,12 @@ public class AutoTotem extends Module {
 			// If the player is in another inventory, atleast check the hotbar for anything to swap
 			for (int i = 0; i < 9; i++) {
 				if (mc.player.getInventory().getItem(i).getItem() == Items.TOTEM_OF_UNDYING) {
-					if (i != mc.player.getInventory().selected) {
-						mc.player.getInventory().selected = i;
-						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(i));
+					if (i != mc.player.getInventory().getSelectedSlot()) {
+						mc.player.getInventory().setSelectedSlot(i);
+						mc.player.connection.send(new ServerboundSetCarriedItemPacket(i));
 					}
 
-					mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+					mc.player.connection.send(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 					delay = getSetting(1).asSlider().getValueInt();
 					return;
 				}

@@ -33,7 +33,7 @@ public class PlaceDirOperation extends PlaceOperation {
 
 	public static OperationBlueprint blueprint(int localX, int localY, int localZ, Direction localDir, Item... items) {
 		int horizontal = (localDir.get2DDataValue() + 1) % 4;
-		return (origin, dir) -> new PlaceDirOperation(origin.add(rotate(localX, localY, localZ, dir)),
+		return (origin, dir) -> new PlaceDirOperation(origin.offset(rotate(localX, localY, localZ, dir)),
 				localDir.getAxis() == Axis.Y ? localDir : Direction.from2DDataValue(Math.floorMod(dir.get2DDataValue() - horizontal, 4)), items);
 	}
 
@@ -46,7 +46,7 @@ public class PlaceDirOperation extends PlaceOperation {
 			return slot != -1 && WorldUtils.placeBlock(pos, slot, 0, false, false, true);
 		} else {
 			Vec3 lookPos = mc.player.getEyePosition().add(dir.getStepX(), dir.getStepY(), dir.getStepZ());
-			WorldUtils.facePosPacket(lookPos.getX(), lookPos.getY(), lookPos.getZ());
+			WorldUtils.facePosPacket(lookPos.x(), lookPos.getYSpawn(), lookPos.z());
 
 			faced = true;
 			return false;

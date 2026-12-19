@@ -94,7 +94,7 @@ public class CmdServer extends Command {
 			BleachHack.eventBus.unsubscribe(this);
 
 			ClientboundCommandSuggestionsPacket packet = (ClientboundCommandSuggestionsPacket) event.getPacket();
-			List<String> plugins = packet.getSuggestions().getList().stream()
+			List<String> plugins = packet.toSuggestions().getList().stream()
 					.map(s -> {
 						String[] split = s.getText().split(":");
 						return split.length != 1 ? split[0].replace("/", "") : null;
@@ -115,13 +115,13 @@ public class CmdServer extends Command {
 	public Component createText(String name, String value) {
 		boolean newlines = value.contains("\n");
 		return Component.literal("§7" + name + "§f:" + (newlines ? "\n" : " " ) + "§a" + value).withStyle(style -> style
-				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy to clipboard")))
 				.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, ChatFormatting.strip(value))));
 	}
 
 	public void checkForPlugins() {
 		BleachHack.eventBus.subscribe(this); // Plugins
-		mc.player.connection.sendPacket(new ServerboundCommandSuggestionPacket(0, "/"));
+		mc.player.connection.send(new ServerboundCommandSuggestionPacket(0, "/"));
 
 		Thread timeoutThread = new Thread(() -> {
 			try {
@@ -146,7 +146,7 @@ public class CmdServer extends Command {
 		if (singleplayer)
 			return "Integrated Server";
 
-		return mc.getConnection().getBrand() != null ? mc.getConnection().getBrand() : "unknown";
+		return mc.getConnection().serverBrand() != null ? mc.getConnection().serverBrand() : "unknown";
 	}
 
 	public String getDay(boolean singleplayer) {
@@ -154,7 +154,7 @@ public class CmdServer extends Command {
 	}
 
 	public String getDifficulty(boolean singleplayer) {
-		return StringUtils.capitalize(mc.level.getDifficulty().getName()) + " (Local: " + mc.level.getCurrentDifficultyAt(mc.player.blockPosition()).getLocalDifficulty() + ")";
+		return StringUtils.capitalize(mc.level.getDifficulty().getKey()) + " (Local: " + mc.level.getCurrentDifficultyAt(mc.player.blockPosition()).getLocalDifficulty() + ")";
 	}
 
 	public String getIP(boolean singleplayer) {
@@ -176,7 +176,7 @@ public class CmdServer extends Command {
 	}
 
 	public String getPing(boolean singleplayer) {
-		PlayerInfo playerEntry = mc.player.connection.getPlayerListEntry(mc.player.getGameProfile().getId());
+		PlayerInfo playerEntry = mc.player.connection.getPlayerInfo(mc.player.getGameProfile().id());
 		return playerEntry == null ? "0" : Integer.toString(playerEntry.getLatency());
 	}
 

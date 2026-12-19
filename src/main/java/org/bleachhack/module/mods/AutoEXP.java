@@ -29,7 +29,7 @@ import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,8 +83,8 @@ public class AutoEXP extends Module {
 					if (!stack.isEmpty()) {
 						for (int j = 5; j <= 8; j++) {
 							if (mc.player.containerMenu.getSlot(j).mayPlace(stack)) {
-								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
-								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 0, ClickAction.PICKUP, mc.player);
+								mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, i, 0, ContainerInput.PICKUP, mc.player);
+								mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, j, 0, ContainerInput.PICKUP, mc.player);
 								return;
 							}
 						}
@@ -92,12 +92,12 @@ public class AutoEXP extends Module {
 				}
 
 				if (slot >= 46) {
-					if (slot - 46 != mc.player.getInventory().selected) {
-						mc.player.getInventory().selected = slot - 46;
-						mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot - 46));
+					if (slot - 46 != mc.player.getInventory().getSelectedSlot()) {
+						mc.player.getInventory().setSelectedSlot(slot - 46);
+						mc.player.connection.send(new ServerboundSetCarriedItemPacket(slot - 46));
 					}
 
-					mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+					mc.player.connection.send(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 				}
 
 				delay = 0;
@@ -110,10 +110,10 @@ public class AutoEXP extends Module {
 					for (int j = 1; j <= 4; j++) {
 						ItemStack craftingStack = mc.player.containerMenu.getSlot(j).getItem();
 						if (!craftingStack.isDamageableItem()) {
-							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, i, 0, ClickAction.PICKUP, mc.player);
-							mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 0, ClickAction.PICKUP, mc.player);
+							mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, i, 0, ContainerInput.PICKUP, mc.player);
+							mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, j, 0, ContainerInput.PICKUP, mc.player);
 							if (!craftingStack.isEmpty())
-								mc.gameMode.clickSlot(mc.player.containerMenu.containerId, j, 1, ClickAction.THROW, mc.player);
+								mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, j, 1, ContainerInput.THROW, mc.player);
 
 							return;
 						}
@@ -122,12 +122,12 @@ public class AutoEXP extends Module {
 			}
 
 			if (slot > 8 && slot < 45) {
-				if (slot - 36 != mc.player.getInventory().selected) {
-					mc.player.getInventory().selected = slot - 36;
-					mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot - 36));
+				if (slot - 36 != mc.player.getInventory().getSelectedSlot()) {
+					mc.player.getInventory().setSelectedSlot(slot - 36);
+					mc.player.connection.send(new ServerboundSetCarriedItemPacket(slot - 36));
 				}
 
-				mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+				mc.player.connection.send(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 				slot += 10; // hack
 				return;
 			}
@@ -138,7 +138,7 @@ public class AutoEXP extends Module {
 				int toThrow = Math.min(getSetting(5).asSlider().getValueInt(), xpNeeded);
 
 				if (toThrow != 0) {
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.LookAndOnGround(mc.player.getYRot(), 90, mc.player.onGround()));
+					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Rot(mc.player.getYRot(), 90, mc.player.onGround()));
 					for (int t = 0; t < toThrow; t++) {
 						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getItem(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
@@ -166,7 +166,7 @@ public class AutoEXP extends Module {
 		}
 
 		if (getSetting(1).asToggle().getState())
-			slots.add(36 + mc.player.getInventory().selected);
+			slots.add(36 + mc.player.getInventory().getSelectedSlot());
 
 		if (getSetting(2).asToggle().getState())
 			slots.add(45);

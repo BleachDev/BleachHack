@@ -99,13 +99,13 @@ public class NotebotUtils {
 
 	public static void playNote(Multimap<Integer, Note> song, int tick) {
 		for (Note note: song.get(tick)) {
-			play(NoteBlockInstrument.values()[note.instrument].getSound().value(), (float) Math.pow(2.0D, (note.pitch - 12) / 12.0D));
+			play(NoteBlockInstrument.values()[note.instrument].getSoundEvent().value(), (float) Math.pow(2.0D, (note.pitch - 12) / 12.0D));
 		}
 	}
 
 	private static void play(SoundEvent sound, float pitch) {
 		Minecraft mc = Minecraft.getInstance();
-		Vec3 vec = mc.player == null ? Vec3.ZERO : mc.player.getPos();
+		Vec3 vec = mc.player == null ? Vec3.ZERO : mc.player.position();
 		mc.getSoundManager().play(new SimpleSoundInstance(sound, SoundSource.RECORDS, 3.0F, pitch, Random.create(0L), vec.x, vec.y, vec.z));
 	}
 

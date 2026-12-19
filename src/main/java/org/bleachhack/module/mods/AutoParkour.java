@@ -69,19 +69,19 @@ public class AutoParkour extends Module {
 			if (!blockCollisions.iterator().hasNext()) {
 				if (getSetting(0).asToggle().getState() && !mc.player.isSprinting()) {
 					mc.player.setSprinting(true);
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
 				}
 
 				if (getSetting(1).asToggle().getState()) {
-					Vec3 lookVec = mc.player.getPos().add(new Vec3(0, 0, 3.5).yRot(-(float) Math.toRadians(mc.player.getYRot())));
+					Vec3 lookVec = mc.player.position().add(new Vec3(0, 0, 3.5).yRot(-(float) Math.toRadians(mc.player.getYRot())));
 
 					BlockPos nearestPos = BlockPos.withinManhattanStream(mc.player.blockPosition().below(), 4, 1, 4)
 							.map(BlockPos::toImmutable)
 							.filter(pos -> (mc.level.isTopSolid(pos, mc.player) && !mc.level.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
 									|| mc.level.getBlockState(pos).getBlock() instanceof LadderBlock
 									|| mc.level.getBlockState(pos.up()).getBlock() instanceof LadderBlock)
-							.filter(pos -> mc.player.getPos().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) >= 1)
-							.filter(pos -> mc.player.getPos().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) <= 4.5 /* ? */)
+							.filter(pos -> mc.player.position().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) >= 1)
+							.filter(pos -> mc.player.position().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) <= 4.5 /* ? */)
 							.sorted(Comparator.comparing(pos -> pos.getSquaredDistance(lookVec)))
 							.findFirst().orElse(null);
 

@@ -45,10 +45,10 @@ public class DeathExplorer extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (mc.player.isDead()) {
+		if (mc.player.isDeadOrDying()) {
 			dead = true;
 			mc.player.setHealth(20f);
-			mc.setScreen(null);
+			mc.closeAndSetScreen(null);
 		}
 	}
 
@@ -57,7 +57,7 @@ public class DeathExplorer extends Module {
 	public void onRenderInGameHud(EventRenderInGameHud event) {
 		if (getSetting(0).asToggle().getState()) {
 			int length = mc.font.width("You are in dead");
-			drawContext.drawString(mc.font,"You are dead", mc.getWindow().getGuiScaledWidth() / 2 - length / 2, 10, 0xcc4040);
+			drawContext.text(mc.font,"You are dead", mc.getWindow().getGuiScaledWidth() / 2 - length / 2, 10, 0xcc4040);
 		}
 	}
 

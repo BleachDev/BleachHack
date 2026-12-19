@@ -38,8 +38,8 @@ public class ProjectileSimulator {
 	private static Minecraft mc = Minecraft.getInstance();
 
 	public static Entity summonProjectile(Player thrower, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
-		ItemStack hand = (isThrowable(thrower.getInventory().getSelected().getItem(), allowThrowables, allowXp, allowPotions)
-				? thrower.getInventory().getSelected()
+		ItemStack hand = (isThrowable(thrower.getInventory().getSelectedItem().getItem(), allowThrowables, allowXp, allowPotions)
+				? thrower.getInventory().getSelectedItem()
 				: isThrowable(thrower.getInventory().offhand.get(0).getItem(), allowThrowables, allowXp, allowPotions)
 				? thrower.getInventory().offhand.get(0)
 				: null);
@@ -57,7 +57,7 @@ public class ProjectileSimulator {
 				initProjectile(e, thrower, 0f, charged * 3);
 				return e;
 			}
-		} else if (hand.getItem() instanceof SnowballItem || hand.getItem() instanceof EggItem || hand.getItem() instanceof EnderPearlItem) {
+		} else if (hand.getItem() instanceof SnowballItem || hand.getItem() instanceof EggItem || hand.getItem() instanceof EnderpearlItem) {
 			Entity e = new Snowball(mc.level, mc.player);
 			initProjectile(e, thrower, 0f, 1.5f);
 			return e;
@@ -84,7 +84,7 @@ public class ProjectileSimulator {
 
 	public static boolean isThrowable(Item item, boolean allowThrowables, boolean allowXp, boolean allowPotions) {
 		return item instanceof ProjectileWeaponItem
-				|| (allowThrowables && (item instanceof EggItem || item instanceof SnowballItem || item instanceof EnderPearlItem))
+				|| (allowThrowables && (item instanceof EggItem || item instanceof SnowballItem || item instanceof EnderpearlItem))
 				|| (allowXp && item instanceof ExperienceBottleItem)
 				|| (allowPotions && item instanceof ThrowablePotionItem) || item instanceof TridentItem;
 	}
@@ -124,7 +124,7 @@ public class ProjectileSimulator {
 			BlockHitResult blockHit = mc.level.traverseBlocks(
 					new ClipContext(spoofE.getPos(), newVec, ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, e));
 			if (blockHit.getType() != HitResult.Type.MISS) {
-				vecs.add(blockHit.getPos());
+				vecs.add(blockHit.getLocation());
 				return Triple.of(vecs, null, blockHit.getBlockPos());
 			}
 
@@ -170,8 +170,8 @@ public class ProjectileSimulator {
 
 			velocity = realProjectile.getDeltaMovement();
 
-			width = realProjectile.getWidth();
-			height = realProjectile.getHeight();
+			width = realProjectile.getBbWidth();
+			height = realProjectile.getBbHeight();
 		}
 
 		public Vec3 getPos() {

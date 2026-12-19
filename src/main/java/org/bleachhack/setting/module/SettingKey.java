@@ -44,7 +44,7 @@ public class SettingKey extends ModuleSetting<Integer> {
 		else if (name.isEmpty())
 			name = "NONE";
 
-		drawContext.drawString(Minecraft.getInstance().font, "Bind: " + name + (window.mouseOver(x, y, x + len, y + 12) ? "..." : ""), x + 3, y + 2, 0xcfe0cf);
+		drawContext.text(Minecraft.getInstance().font, "Bind: " + name + (window.mouseOver(x, y, x + len, y + 12) ? "..." : ""), x + 3, y + 2, 0xcfe0cf);
 	}
 
 	public SettingKey withDesc(String desc) {

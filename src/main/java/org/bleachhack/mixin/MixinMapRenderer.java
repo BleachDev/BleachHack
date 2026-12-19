@@ -9,7 +9,7 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.renderer.MapRenderer;
-import com.mojang.blaze3d.vertex.VertexConsumerProvider;
+import com.mojang.blaze3d.vertex.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.bleachhack.module.ModuleManager;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinMapRenderer {
 
 	@Inject(method = "draw", at = @At("HEAD"), cancellable = true)
-	private void draw(PoseStack matrices, VertexConsumerProvider vertexConsumers, int id, MapItemSavedData state, boolean hidePlayerIcons, int light, CallbackInfo ci) {
+	private void draw(PoseStack matrices, MultiBufferSource vertexConsumers, int id, MapItemSavedData state, boolean hidePlayerIcons, int light, CallbackInfo ci) {
 		if (ModuleManager.getModule(NoRender.class).isWorldToggled(3)) {
 			ci.cancel();
 		}

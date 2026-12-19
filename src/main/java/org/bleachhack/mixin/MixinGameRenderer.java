@@ -64,7 +64,7 @@ public class MixinGameRenderer {
 			RenderSystem.disableBlend();
 			RenderSystem.disableDepthTest();
 			RenderSystem.resetTextureMatrix();
-			event.getEffect().render(tickDelta);
+			event.getEffect().process(tickDelta);
 		}
 
 		return null;

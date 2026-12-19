@@ -2,7 +2,7 @@ package org.bleachhack.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.BufferVertexConsumer;
-import net.minecraft.client.renderer.FixedColorVertexConsumer;
+import net.minecraft.client.renderer.DefaultedVertexConsumer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * BufferBuilder patch that allows the color to be temporarily fixed even when the VertexFormatElement isn't COLOR
  */
 @Mixin(value = BufferBuilder.class, priority = 1010 /* TODO: iris compatibility */)
-public abstract class MixinBufferBuilder extends FixedColorVertexConsumer implements BufferVertexConsumer {
+public abstract class MixinBufferBuilder extends DefaultedVertexConsumer implements BufferVertexConsumer {
 
 	@Redirect(method = { "color", "vertex" }, at = @At(value = "FIELD", target = "*:Z", ordinal = 0, remap = false))
 	private boolean redirect_colorFixed(BufferBuilder self) {

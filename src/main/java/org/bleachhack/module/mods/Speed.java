@@ -44,14 +44,14 @@ public class Speed extends Module {
 		if (getSetting(0).asMode().getMode() <= 1) {
 			if ((mc.player.zza != 0 || mc.player.xxa != 0) /*&& mc.player.isOnGround()*/) {
 				if (!mc.player.isSprinting()) {
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
 				}
 
 				mc.player.setDeltaMovement(new Vec3(0, mc.player.getDeltaMovement().y, 0));
 				mc.player.moveRelative(getSetting(1).asSlider().getValueFloat(),
 						new Vec3(mc.player.xxa, 0, mc.player.zza));
 				
-				double vel = Math.abs(mc.player.getDeltaMovement().getX()) + Math.abs(mc.player.getDeltaMovement().getZ());
+				double vel = Math.abs(mc.player.getDeltaMovement().x()) + Math.abs(mc.player.getDeltaMovement().z());
 				
 				if (getSetting(0).asMode().getMode() == 0 && vel >= 0.12 && mc.player.onGround()) {
 					mc.player.moveRelative(vel >= 0.3 ? 0.0f : 0.15f, new Vec3(mc.player.xxa, 0, mc.player.zza));

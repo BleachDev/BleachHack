@@ -54,11 +54,11 @@ public class AirPlace extends Module {
 
 		if (getSetting(1).asMode().getMode() == 0) {
 			if (((AccessorMinecraftClient) mc).getItemUseCooldown() == 4 && isKeyUsePressed) {
-				mc.getConnection().sendPacket(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult, 0));
+				mc.getConnection().send(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult, 0));
 			}
 		} else if (getSetting(1).asMode().getMode() == 1) {
 			if (!pressed && isKeyUsePressed) {
-				mc.getConnection().sendPacket(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult, 0));
+				mc.getConnection().send(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult, 0));
 				pressed = true;
 			} else if (!isKeyUsePressed) {
 				pressed = false;

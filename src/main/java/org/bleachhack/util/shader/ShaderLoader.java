@@ -14,10 +14,10 @@ import java.io.IOException;
 
 public class ShaderLoader {
 
-	public static ShaderProgram load(VertexFormat format, Identifier id) throws IOException {
+	public static GlProgram load(VertexFormat format, Identifier id) throws IOException {
 		ResourceManager resMang = Minecraft.getInstance().getResourceManager();
 		
-		return new ShaderProgram(new OpenResourceManager(resMang), id.toString(), format);
+		return new GlProgram(new OpenResourceManager(resMang), id.toString(), format);
 	}
 
 	public static PostChain loadEffect(RenderTarget framebuffer, Identifier id) throws JsonSyntaxException, IOException {

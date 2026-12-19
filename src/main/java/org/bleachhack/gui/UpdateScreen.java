@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.network.chat.StringVisitable;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
@@ -74,7 +74,7 @@ public class UpdateScreen extends WindowScreen {
 					if (string.charAt(0) == '-')
 						string = "§7-§r" + string.substring(1);
 
-					List<StringVisitable> wrapped = client.font.getTextHandler().wrapLines(string, w - 32, Style.EMPTY);
+					List<FormattedText> wrapped = client.font.getTextHandler().wrapLines(string, w - 32, Style.EMPTY);
 					for (int i = 0; i < wrapped.size(); i++)
 						changelog.add(wrapped.get(i).getString(), i == 0);
 				}
@@ -185,6 +185,6 @@ public class UpdateScreen extends WindowScreen {
 
 	@Override
 	public void close() {
-		minecraft.setScreen(parent);
+		minecraft.closeAndSetScreen(parent);
 	}
 }

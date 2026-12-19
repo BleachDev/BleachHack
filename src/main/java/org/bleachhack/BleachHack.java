@@ -18,11 +18,11 @@ import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.SharedConstants;
 import org.apache.logging.log4j.Level;
-import org.bleachhack.command.CommandManager;
-import org.bleachhack.command.CommandSuggestor;
+// PARKED(26.3): import org.bleachhack.command.CommandManager;
+// PARKED(26.3): import org.bleachhack.command.CommandSuggestor;
 import org.bleachhack.eventbus.BleachEventBus;
 import org.bleachhack.eventbus.handler.InexactEventHandler;
-import org.bleachhack.gui.BleachTitleScreen;
+// PARKED(26.3): import org.bleachhack.gui.BleachTitleScreen;
 import org.bleachhack.gui.clickgui.ModuleClickGuiScreen;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.setting.option.Option;
@@ -85,10 +85,11 @@ public class BleachHack implements ModInitializer {
 					.thenApply(s -> BleachJsonHelper.parseOrNull(s, JsonObject.class));
 		}
 
-		JsonElement mainMenu = BleachFileHelper.readMiscSetting("customTitleScreen");
-		if (mainMenu != null && !mainMenu.getAsBoolean()) {
-			BleachTitleScreen.customTitleScreen = false;
-		}
+		// PARKED(26.3): custom title screen. Bring back with gui/BleachTitleScreen.java.
+		// JsonElement mainMenu = BleachFileHelper.readMiscSetting("customTitleScreen");
+		// if (mainMenu != null && !mainMenu.getAsBoolean()) {
+		// 	BleachTitleScreen.customTitleScreen = false;
+		// }
 
 		BleachLogger.logger.log(Level.INFO, "Loaded BleachHack (Phase 1) in %d ms.", System.currentTimeMillis() - initStartTime);
 	}
@@ -106,8 +107,9 @@ public class BleachHack implements ModInitializer {
 		BleachFileHelper.readClickGui();
 		BleachFileHelper.readUI();
 
-		CommandManager.loadCommands(this.getClass().getClassLoader().getResourceAsStream("bleachhack.commands.json"));
-		CommandSuggestor.start();
+		// PARKED(26.3): chat commands. Bring back with the command/ folder.
+		// CommandManager.loadCommands(this.getClass().getClassLoader().getResourceAsStream("bleachhack.commands.json"));
+		// CommandSuggestor.start();
 
 		BleachFileHelper.startSavingExecutor();
 

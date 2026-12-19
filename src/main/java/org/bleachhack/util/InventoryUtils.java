@@ -10,7 +10,7 @@ package org.bleachhack.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.InteractionHand;
 
 import java.util.Comparator;
@@ -48,29 +48,29 @@ public class InventoryUtils {
 	public static InteractionHand selectSlot(int slot) {
 		if (slot >= 0 && slot <= 36) {
 			if (slot < 9) {
-				if (slot != mc.player.getInventory().selected) {
-					mc.player.getInventory().selected = slot;
-					mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(slot));
+				if (slot != mc.player.getInventory().getSelectedSlot()) {
+					mc.player.getInventory().setSelectedSlot(slot);
+					mc.player.connection.send(new ServerboundSetCarriedItemPacket(slot));
 				}
 
 				return InteractionHand.MAIN_HAND;
 			} else if (mc.player.inventoryMenu == mc.player.containerMenu) {
 				for (int i = 0; i <= 8; i++) {
 					if (mc.player.getInventory().getItem(i).isEmpty()) {
-						mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.QUICK_MOVE, mc.player);
+						mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.QUICK_MOVE, mc.player);
 
-						if (i != mc.player.getInventory().selected) {
-							mc.player.getInventory().selected = i;
-							mc.player.connection.sendPacket(new ServerboundSetCarriedItemPacket(i));
+						if (i != mc.player.getInventory().getSelectedSlot()) {
+							mc.player.getInventory().setSelectedSlot(i);
+							mc.player.connection.send(new ServerboundSetCarriedItemPacket(i));
 						}
 
 						return InteractionHand.MAIN_HAND;
 					}
 				}
 
-				mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
-				mc.gameMode.clickSlot(mc.player.containerMenu.containerId, 36 + mc.player.getInventory().selected, 0, ClickAction.PICKUP, mc.player);
-				mc.gameMode.clickSlot(mc.player.containerMenu.containerId, slot, 0, ClickAction.PICKUP, mc.player);
+				mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
+				mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 36 + mc.player.getInventory().getSelectedSlot(), 0, ContainerInput.PICKUP, mc.player);
+				mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
 				return InteractionHand.MAIN_HAND;
 			}
 		} else if (slot == 40) {
@@ -84,11 +84,11 @@ public class InventoryUtils {
 		int[] i = new int[offhand ? 38 : 37];
 		
 		// Add hand slots first
-		i[0] = mc.player.getInventory().selected;
+		i[0] = mc.player.getInventory().getSelectedSlot();
 		i[1] = 40;
 
 		for (int j = 0; j < 36; j++) {
-			if (j != mc.player.getInventory().selected) {
+			if (j != mc.player.getInventory().getSelectedSlot()) {
 				i[offhand ? j + 2 : j + 1] = j;
 			}
 		}

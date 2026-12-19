@@ -72,7 +72,7 @@ public class Killaura extends Module {
 		int reqDelay = (int) Math.rint(20 / getSetting(12).asSlider().getValue());
 
 		boolean cooldownDone = getSetting(10).asToggle().getState()
-				? mc.player.getAttackCooldownProgress(mc.getTickDelta()) == 1.0f
+				? mc.player.getAttackCooldownProgress(mc.getFrameTime()) == 1.0f
 				: (delay > reqDelay || reqDelay == 0);
 
 		if (cooldownDone) {
@@ -80,19 +80,19 @@ public class Killaura extends Module {
 				boolean shouldRotate = getSetting(8).asRotate().getState() && DebugRenderer.getTargetedEntity(mc.player, 7).orElse(null) != e;
 
 				if (shouldRotate) {
-					WorldUtils.facePosAuto(e.getX(), e.getY() + e.getHeight() / 2, e.getZ(), getSetting(8).asRotate());
+					WorldUtils.facePosAuto(e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), getSetting(8).asRotate());
 				}
 
 				boolean wasSprinting = mc.player.isSprinting();
 
 				if (wasSprinting)
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 
 				mc.gameMode.attack(mc.player, e);
-				mc.player.swingHand(InteractionHand.MAIN_HAND);
+				mc.player.swing(InteractionHand.MAIN_HAND);
 
 				if (wasSprinting)
-					mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
 
 				delay = 0;
 			}

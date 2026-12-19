@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import java.util.zip.Inflater;
 
-@Mixin(PacketInflater.class)
+@Mixin(CompressionDecoder.class)
 public class MixinPacketInflater {
 
 	@Shadow private Inflater inflater;

@@ -77,10 +77,10 @@ public class SettingColor extends ModuleSetting<float[]> {
 		drawContext.fill(cursorX, cursorY - 2, cursorX + 1, cursorY, 0xffd0d0d0);
 		drawContext.fill(cursorX, cursorY + 1, cursorX + 1, cursorY + 3, 0xffd0d0d0);
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().scale(0.75f, 0.75f, 1f);
-		drawContext.drawString(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
-		drawContext.pose().popPose();
+		drawContext.text(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
+		drawContext.pose().popMatrix();
 
 		// Hue bar
 		sx = ex + 5;

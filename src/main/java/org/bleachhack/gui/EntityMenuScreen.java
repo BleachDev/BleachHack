@@ -66,7 +66,7 @@ public class EntityMenuScreen extends Screen {
 	}
 
 	public void tick() {
-		if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(),
+		if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(),
 				GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_RELEASE) {
 			close();
 		}
@@ -97,13 +97,13 @@ public class EntityMenuScreen extends Screen {
 					BleachLogger.error("Invalid url \"" + message.substring(5) + "\"");
 				}
 
-				minecraft.setScreen(null);
+				minecraft.closeAndSetScreen(null);
 			} else {
 				client.player.networkHandler.sendChatMessage(message);
-				minecraft.setScreen(null);
+				minecraft.closeAndSetScreen(null);
 			}
 		} else {
-			minecraft.setScreen(null);
+			minecraft.closeAndSetScreen(null);
 		}
 	}
 
@@ -139,10 +139,10 @@ public class EntityMenuScreen extends Screen {
 
 		drawDots(drawContext, (int) (Math.min(height, width) / 2 * 0.75), mouseX, mouseY);
 
-		drawContext.pose().push();
+		drawContext.pose().pushMatrix();
 		drawContext.pose().scale(2.5f, 2.5f, 1f);
 		drawContext.drawCenteredString(font, entity.getDisplayName().getString(), width / 5, 5, 0xFFFFFFFF);
-		drawContext.pose().popPose();
+		drawContext.pose().popMatrix();
 
 		Vector2 center = new Vector2(width / 2, height / 2);
 		Vector2 mouse = new Vector2(mouseX, mouseY).subtract(center).normalize();
@@ -208,10 +208,10 @@ public class EntityMenuScreen extends Screen {
 	private void drawTextField(GuiGraphicsExtractor drawContext, int x, int y, String text) {
 		if (x >= width / 2) {
 			drawRect(drawContext, x + 10, y - 8, textRenderer.getWidth(text) + 3, 15, 0x80808080, 0xFF000000);
-			drawContext.drawString(font, text, x + 12, y - 4, 0xFFFFFFFF);
+			drawContext.text(font, text, x + 12, y - 4, 0xFFFFFFFF);
 		} else {
-			drawRect(drawContext, x - 14 - font.getWidth(text), y - 8, font.getWidth(text) + 3, 15, 0x80808080, 0xFF000000);
-			drawContext.drawTextWithShadow(font, text, x - 12 - font.getWidth(text), y - 4, 0xFFFFFFFF);
+			drawRect(drawContext, x - 14 - font.width(text), y - 8, font.width(text) + 3, 15, 0x80808080, 0xFF000000);
+			drawContext.text(font, text, x - 12 - font.width(text), y - 4, 0xFFFFFFFF);
 		}
 	}
 

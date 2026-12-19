@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.world.chunk.light.ChunkSkyLightProvider;
 
-@Mixin(ChunkSkyLightProvider.class)
+@Mixin(SkyLightEngine.class)
 public class MixinChunkSkylightProvider {
 
 	@Inject(at = @At("HEAD"), method = "method_51531", cancellable = true)

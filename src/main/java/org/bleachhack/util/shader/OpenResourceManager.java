@@ -56,22 +56,22 @@ public class OpenResourceManager implements ResourceManager {
 
 	@Override
 	public Set<String> getAllNamespaces() {
-		return parent.getAllNamespaces();
+		return parent.getNamespaces();
 	}
 
 	@Override
 	public List<Resource> getAllResources(Identifier id) {
-		return parent.getAllResources(id);
+		return parent.getResourceStack(id);
 	}
 
 	@Override
 	public Map<Identifier, Resource> findResources(String startingPath, Predicate<Identifier> allowedPathPredicate) {
-		return parent.findResources(startingPath, allowedPathPredicate);
+		return parent.listResources(startingPath, allowedPathPredicate);
 	}
 
 	@Override
 	public Stream<PackResources> streamResourcePacks() {
-		return parent.streamResourcePacks();
+		return parent.listPacks();
 	}
 
 	private InputStream parseURL(String path) throws IOException {

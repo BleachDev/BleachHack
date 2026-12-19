@@ -127,9 +127,9 @@ public class DiscordRPC extends Module {
 			});
 
 			// Bottom text
-			ItemStack currentItem = mc.player.getInventory().getSelected();
+			ItemStack currentItem = mc.player.getInventory().getSelectedItem();
 
-			String customName = StringUtils.strip(currentItem.getName().getString());
+			String customName = StringUtils.strip(currentItem.getHoverName().getString());
 			if (customName.length() > 25) {
 				customName = customName.substring(0, 23) + "..";
 			}

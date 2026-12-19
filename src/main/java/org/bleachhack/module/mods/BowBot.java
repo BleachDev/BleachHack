@@ -55,12 +55,12 @@ public class BowBot extends Module {
 			if (mc.player.getMainHandItem().getItem() == Items.CROSSBOW
 					&& (float) mc.player.getTicksUsingItem() / (float) CrossbowItem.getChargeDuration(mc.player.getMainHandItem()) >= 1f) {
 				mc.player.stopUsingItem();
-				mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.UP));
-				mc.gameMode.interactItem(mc.player, InteractionHand.MAIN_HAND);
+				mc.player.connection.send(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.UP));
+				mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
 			} else if (mc.player.getMainHandItem().getItem() == Items.BOW
 					&& BowItem.getPowerForTime(mc.player.getTicksUsingItem()) >= getSetting(0).asToggle().getChild(0).asSlider().getValueFloat()) {
 				mc.player.stopUsingItem();
-				mc.player.connection.sendPacket(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.UP));
+				mc.player.connection.send(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.UP));
 			}
 		}
 
@@ -85,10 +85,10 @@ public class BowBot extends Module {
 			velocity = Math.min(1f, (velocity * velocity + velocity * 2) / 3);
 
 			// set position to aim at
-			Vec3 newTargetVec = target.getPos().add(target.getDeltaMovement());
+			Vec3 newTargetVec = target.position().add(target.getDeltaMovement());
 			double d = mc.player.getEyePosition().distanceTo(target.getBoundingBox().move(target.getDeltaMovement()).getCenter());
 			double x = newTargetVec.x + (newTargetVec.x - target.getX()) * d - mc.player.getX();
-			double y = newTargetVec.y + (newTargetVec.y - target.getY()) * d + target.getHeight() * 0.5 - mc.player.getY() - mc.player.getEyeHeight(mc.player.getPose());
+			double y = newTargetVec.y + (newTargetVec.y - target.getY()) * d + target.getBbHeight() * 0.5 - mc.player.getY() - mc.player.getEyeHeight(mc.player.getPose());
 			double z = newTargetVec.z + (newTargetVec.z - target.getZ()) * d - mc.player.getZ();
 
 			// set yaw
@@ -106,7 +106,7 @@ public class BowBot extends Module {
 
 			// set pitch
 			if (Float.isNaN(neededPitch)) {
-				WorldUtils.facePos(target.getX(), target.getY() + target.getHeight() / 2, target.getZ());
+				WorldUtils.facePos(target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ());
 			} else {
 				mc.player.setXRot(neededPitch);
 			}

@@ -64,33 +64,33 @@ public class ChunkProcessor {
 		if (Minecraft.getInstance().level == null)
 			return;
 		
-		if (updateBlockConsumer != null && event.getPacket() instanceof BlockUpdateS2CPacket) {
-			BlockUpdateS2CPacket packet = (BlockUpdateS2CPacket) event.getPacket();
+		if (updateBlockConsumer != null && event.getPacket() instanceof ClientboundBlockUpdatePacket) {
+			ClientboundBlockUpdatePacket packet = (ClientboundBlockUpdatePacket) event.getPacket();
 
-			executor.execute(() -> updateBlockConsumer.accept(packet.getPos(), packet.getState()));
+			executor.execute(() -> updateBlockConsumer.accept(packet.getPos(), packet.getBlockState()));
 		} else if (updateBlockConsumer != null && event.getPacket() instanceof ClientboundExplodePacket) {
 			ClientboundExplodePacket packet = (ClientboundExplodePacket) event.getPacket();
 
 			for (BlockPos pos: packet.getToBlow()) {
 				executor.execute(() -> updateBlockConsumer.accept(pos, Blocks.AIR.defaultBlockState()));
 			}
-		} else if (updateBlockConsumer != null && event.getPacket() instanceof ChunkDeltaUpdateS2CPacket) {
-			ChunkDeltaUpdateS2CPacket packet = (ChunkDeltaUpdateS2CPacket) event.getPacket();
+		} else if (updateBlockConsumer != null && event.getPacket() instanceof ClientboundSectionBlocksUpdatePacket) {
+			ClientboundSectionBlocksUpdatePacket packet = (ClientboundSectionBlocksUpdatePacket) event.getPacket();
 
-			packet.visitUpdates((pos, state) -> {
-				BlockPos impos/*ter*/ = pos.toImmutable();
+			packet.runUpdates((pos, state) -> {
+				BlockPos impos/*ter*/ = pos.immutable();
 				executor.execute(() -> updateBlockConsumer.accept(impos, state));
 			});
-		} else if (loadChunkConsumer != null && event.getPacket() instanceof ChunkDataS2CPacket) {
-			ChunkDataS2CPacket packet = (ChunkDataS2CPacket) event.getPacket();
+		} else if (loadChunkConsumer != null && event.getPacket() instanceof ClientboundLevelChunkWithLightPacket) {
+			ClientboundLevelChunkWithLightPacket packet = (ClientboundLevelChunkWithLightPacket) event.getPacket();
 
-			ChunkPos cp = new ChunkPos(packet.getChunkX(), packet.getChunkZ());
+			ChunkPos cp = new ChunkPos(packet.getX(), packet.getZ());
 			LevelChunk chunk = new LevelChunk(Minecraft.getInstance().level, cp);
-			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new CompoundTag(), packet.getChunkData().getBlockEntities(packet.getChunkX(), packet.getChunkZ()));
+			chunk.loadFromPacket(packet.getChunkData().getSectionsDataBuf(), new CompoundTag(), packet.getChunkData().getBlockEntities(packet.getX(), packet.getZ()));
 
 			executor.execute(() -> loadChunkConsumer.accept(cp, chunk));
-		} else if (unloadChunkConsumer != null && event.getPacket() instanceof UnloadChunkS2CPacket) {
-			UnloadChunkS2CPacket packet = (UnloadChunkS2CPacket) event.getPacket();
+		} else if (unloadChunkConsumer != null && event.getPacket() instanceof ClientboundForgetLevelChunkPacket) {
+			ClientboundForgetLevelChunkPacket packet = (ClientboundForgetLevelChunkPacket) event.getPacket();
 
 			ChunkPos cp = new ChunkPos(packet.pos().x, packet.pos().z);
 			LevelChunk chunk = Minecraft.getInstance().level.getChunk(cp.x, cp.z);

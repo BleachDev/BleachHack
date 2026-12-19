@@ -20,7 +20,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
@@ -118,7 +118,7 @@ public class AutoSteal extends Module {
 										&& currentItems.get(fi).equals(mc.player.getInventory().getItem(j)))) != 1;
 
 						if (openSlot) {
-							mc.gameMode.clickSlot(currentSyncId, i, 0, ClickAction.QUICK_MOVE, mc.player);
+							mc.gameMode.handleContainerInput(currentSyncId, i, 0, ContainerInput.QUICK_MOVE, mc.player);
 							currentItems.set(i, ItemStack.EMPTY);
 
 							lastSteal = currentTime + RandomUtils.nextInt(0, getSetting(2).asSlider().getValueInt() + 1);
@@ -129,24 +129,24 @@ public class AutoSteal extends Module {
 				}
 
 				if (getSetting(0).asMode().getMode() >= 1 || getSetting(3).asToggle().getState()) {
-					mc.setScreen(null);
-					mc.player.connection.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
+					mc.closeAndSetScreen(null);
+					mc.player.connection.send(new ServerboundContainerClosePacket(currentSyncId));
 				}
 			}
 		} else if (currentItems == null && currentSyncId == -1 && getSetting(3).asToggle().getState()) {
 			for (BlockEntity be: WorldUtils.getBlockEntities()) {
-				if (!opened.containsKey(be.getPos())
+				if (!opened.containsKey(be.getBlockPos())
 						&& be instanceof ChestBlockEntity
-						&& mc.player.getEyePosition().distanceTo(Vec3.ofCenter(be.getPos())) <= getSetting(3).asToggle().getChild(0).asSlider().getValue() + 0.25) {
+						&& mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(be.getBlockPos())) <= getSetting(3).asToggle().getChild(0).asSlider().getValue() + 0.25) {
 
-					Vec3 lookVec = Vec3.ofCenter(be.getPos(), 1);
+					Vec3 lookVec = Vec3.atCenterOf(be.getBlockPos(), 1);
 					if (getSetting(3).asToggle().getChild(2).asRotate().getState()) {
 						WorldUtils.facePosAuto(lookVec.x, lookVec.y, lookVec.z, getSetting(3).asToggle().getChild(2).asRotate());
 					}
 
-					mc.gameMode.interactBlock(mc.player, InteractionHand.MAIN_HAND,
-							new BlockHitResult(lookVec, Direction.UP, be.getPos(), false));
-					opened.put(be.getPos(), getSetting(3).asToggle().getChild(1).asSlider().getValueInt() * 20);
+					mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+							new BlockHitResult(lookVec, Direction.UP, be.getBlockPos(), false));
+					opened.put(be.getBlockPos(), getSetting(3).asToggle().getChild(1).asSlider().getValueInt() * 20);
 					return;
 				}
 			}
@@ -204,11 +204,11 @@ public class AutoSteal extends Module {
 					}
 				} else {
 					currentItems = null;
-					mc.player.connection.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
+					mc.player.connection.send(new ServerboundContainerClosePacket(currentSyncId));
 				}
 			} else {
 				currentItems = null;
-				mc.player.connection.sendPacket(new ServerboundContainerClosePacket(currentSyncId));
+				mc.player.connection.send(new ServerboundContainerClosePacket(currentSyncId));
 			}
 		}
 	}
@@ -221,7 +221,7 @@ public class AutoSteal extends Module {
 		}
 
 		if (event.getPacket() instanceof ServerboundUseItemOnPacket) {
-			BlockPos pos = ((ServerboundUseItemOnPacket) event.getPacket()).getHitResult().getBlockPos();
+			BlockPos pos = ((ServerboundUseItemOnPacket) event.getPacket()).calculateHitResult().getBlockPos();
 
 			if (mc.level.getBlockState(pos).getBlock() instanceof ChestBlock) {
 				currentPos = pos;

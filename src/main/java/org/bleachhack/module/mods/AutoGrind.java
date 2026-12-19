@@ -12,7 +12,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.GrindstoneMenu;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 
 public class AutoGrind extends Module {
 
@@ -49,7 +49,7 @@ public class AutoGrind extends Module {
 				// if item has grindable enchants
 				if (canGrind(stack)) {
 					// shift-click item into gridstone slot
-					mc.gameMode.clickSlot(handler.containerId, slot, 0, ClickAction.QUICK_MOVE, mc.player);
+					mc.gameMode.handleContainerInput(handler.containerId, slot, 0, ContainerInput.QUICK_MOVE, mc.player);
 					// grind
 					doGrind(handler, slot);
 					// wait til next tick before grinding another one
@@ -72,24 +72,24 @@ public class AutoGrind extends Module {
 
 	private void doGrind(GrindstoneMenu handler, int destinationSlot) {
 		// pick up from grindstone output slot (2)
-		mc.gameMode.clickSlot(handler.containerId, 2, 0, ClickAction.PICKUP, mc.player);
+		mc.gameMode.handleContainerInput(handler.containerId, 2, 0, ContainerInput.PICKUP, mc.player);
 		// click the original slot to put the de-enchanted item back
-		mc.gameMode.clickSlot(handler.containerId, destinationSlot, 0, ClickAction.PICKUP, mc.player);
+		mc.gameMode.handleContainerInput(handler.containerId, destinationSlot, 0, ContainerInput.PICKUP, mc.player);
 	}
 
 	private int getEnchantCount(ItemStack stack) {
 		// get the number of entries from EnchantmentHelper.get(stack)
-		return EnchantmentHelper.get(stack).size();
+		return EnchantmentHelper.getEnchantmentTags(stack).size();
 	}
 
 	private int getCurseCount(ItemStack stack) {
 		// needed as EnchantmentHelper's curse checks are bugged for Enchanted Books
 		int curses = 0;
-		if (EnchantmentHelper.get(stack).containsKey(Enchantments.BINDING_CURSE)) {
-			curses += EnchantmentHelper.get(stack).get(Enchantments.BINDING_CURSE);
+		if (EnchantmentHelper.getEnchantmentTags(stack).containsKey(Enchantments.BINDING_CURSE)) {
+			curses += EnchantmentHelper.getEnchantmentTags(stack).get(Enchantments.BINDING_CURSE);
 		}
-		if (EnchantmentHelper.get(stack).containsKey(Enchantments.VANISHING_CURSE)) {
-			curses += EnchantmentHelper.get(stack).get(Enchantments.VANISHING_CURSE);
+		if (EnchantmentHelper.getEnchantmentTags(stack).containsKey(Enchantments.VANISHING_CURSE)) {
+			curses += EnchantmentHelper.getEnchantmentTags(stack).get(Enchantments.VANISHING_CURSE);
 		}
 		return curses;
 	}

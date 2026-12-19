@@ -78,8 +78,8 @@ public class Ambience extends Module {
 	public void onTick(EventTick event) {
 		if (getSetting(0).asToggle().getState()) {
 			if (!weatherManager.isActive()) {
-				weatherManager.setRain(mc.level.getRainGradient(mc.getTickDelta()));
-				weatherManager.setThunder(mc.level.getThunderGradient(mc.getTickDelta()));
+				weatherManager.setRain(mc.level.getRainGradient(mc.getFrameTime()));
+				weatherManager.setThunder(mc.level.getThunderGradient(mc.getFrameTime()));
 			}
 
 			if (getSetting(0).asToggle().getChild(0).asMode().getMode() == 0) {
@@ -108,9 +108,9 @@ public class Ambience extends Module {
 			} else if (packet.getEvent() == ClientboundGameEventPacket.STOP_RAINING) {
 				weatherManager.setRain(0f);
 			} else if (packet.getEvent() == ClientboundGameEventPacket.RAIN_LEVEL_CHANGE) {
-				weatherManager.setRain(packet.getValue());
+				weatherManager.setRain(packet.getParam());
 			} else if (packet.getEvent() == ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE) {
-				weatherManager.setThunder(packet.getValue());
+				weatherManager.setThunder(packet.getParam());
 			} else {
 				return;
 			}

@@ -45,31 +45,31 @@ public class RotationSnap extends Module {
 			int yAngle = yMode == 0 ? 45 : yMode == 1 ? 30 : yMode == 2 ? 15 : 90;
 			int pAngle = pMode == 0 ? 45 : pMode == 1 ? 30 : pMode == 2 ? 15 : 90;
 
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT) && !lDown) {
-				mc.player.setYaw(mc.player.getYRot() - yAngle);
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT) && !lDown) {
+				mc.player.setYRot(mc.player.getYRot() - yAngle);
 				lDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT)) {
+			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT)) {
 				lDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT) && !rDown) {
-				mc.player.setYaw(mc.player.getYRot() + yAngle);
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT) && !rDown) {
+				mc.player.setYRot(mc.player.getYRot() + yAngle);
 				rDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT)) {
+			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT)) {
 				rDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_UP) && !uDown) {
-				mc.player.setPitch(Mth.clamp(mc.player.getXRot() - pAngle, -90, 90));
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_UP) && !uDown) {
+				mc.player.setXRot(Mth.clamp(mc.player.getXRot() - pAngle, -90, 90));
 				uDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_UP)) {
+			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_UP)) {
 				uDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_DOWN) && !dDown) {
-				mc.player.setPitch(Mth.clamp(mc.player.getXRot() + pAngle, -90, 90));
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_DOWN) && !dDown) {
+				mc.player.setXRot(Mth.clamp(mc.player.getXRot() + pAngle, -90, 90));
 				dDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_DOWN)) {
+			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_DOWN)) {
 				dDown = false;
 			}
 		}

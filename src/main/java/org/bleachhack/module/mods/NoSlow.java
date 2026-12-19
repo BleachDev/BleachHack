@@ -83,7 +83,7 @@ public class NoSlow extends Module {
 
 		/* Slime Block */
 		if (getSetting(2).asToggle().getState()
-				&& mc.level.getBlockState(BlockPos.ofFloored(mc.player.getPos().add(0, -0.01, 0))).getBlock() == Blocks.SLIME_BLOCK && mc.player.onGround()) {
+				&& mc.level.getBlockState(BlockPos.containing(mc.player.position().add(0, -0.01, 0))).getBlock() == Blocks.SLIME_BLOCK && mc.player.onGround()) {
 			double d = Math.abs(mc.player.getDeltaMovement().y);
 			if (d < 0.1D && !mc.player.isSteppingCarefully()) {
 				double e = 1 / (0.4D + d * 0.2D);
@@ -113,12 +113,12 @@ public class NoSlow extends Module {
 
 			for (KeyMapping k : new KeyMapping[] { mc.options.keyUp, mc.options.keyDown,
 					mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keySprint }) {
-				k.setPressed(InputConstants.isKeyPressed(mc.getWindow().getWindow(),
+				k.setPressed(InputConstants.isKeyDown(mc.getWindow().handle(),
 						InputConstants.getKey(k.saveString()).getValue()));
 			}
 
 			if (getSetting(6).asToggle().asToggle().getChild(0).asToggle().getState()) {
-				mc.options.keyShift.setPressed(InputConstants.isKeyPressed(mc.getWindow().getWindow(),
+				mc.options.keyShift.setPressed(InputConstants.isKeyDown(mc.getWindow().handle(),
 						InputConstants.getKey(mc.options.keyShift.saveString()).getValue()));
 			}
 
@@ -142,13 +142,13 @@ public class NoSlow extends Module {
 			float amount = (System.currentTimeMillis() - lastTime) / 10f;
 			lastTime = System.currentTimeMillis();
 
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT))
 				yaw -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT))
 				yaw += amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_UP))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_UP))
 				pitch -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().getWindow(), GLFW.GLFW_KEY_DOWN))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_DOWN))
 				pitch += amount;
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(1).asToggle().getState()) {
@@ -166,12 +166,12 @@ public class NoSlow extends Module {
 			}
 
 
-			mc.player.setYaw(mc.player.getYRot() + yaw);
+			mc.player.setYRot(mc.player.getYRot() + yaw);
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(0).asToggle().getState()) {
-				mc.player.setPitch(Mth.clamp(mc.player.getXRot() + pitch, -90f, 90f));
+				mc.player.setXRot(Mth.clamp(mc.player.getXRot() + pitch, -90f, 90f));
 			} else {
-				mc.player.setPitch(mc.player.getXRot() + pitch);
+				mc.player.setXRot(mc.player.getXRot() + pitch);
 			}
 		}
 	}
@@ -179,7 +179,7 @@ public class NoSlow extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ServerboundContainerClickPacket && getSetting(6).asToggle().asToggle().getChild(1).asToggle().getState()) {
-			mc.player.connection.sendPacket(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 		}
 	}
 
