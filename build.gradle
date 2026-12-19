@@ -58,3 +58,7 @@ publishing {
                 }
         }
 }
+
+tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs += ["-Xmaxerrs", "10000"]
+}
