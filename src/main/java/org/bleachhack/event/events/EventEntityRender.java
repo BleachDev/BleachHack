@@ -82,10 +82,6 @@ public class EventEntityRender extends Event {
 			public void setMatrix(PoseStack matrices) {
 				this.matrices = matrices;
 			}
-
-			public void setMatrix(PoseStack matrices) {
-				this.matrices = matrices;
-			}
 		}
 	}
 
