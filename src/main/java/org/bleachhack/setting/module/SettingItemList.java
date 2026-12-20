@@ -50,9 +50,9 @@ public class SettingItemList extends SettingList<Item> {
 			float scale = (h - 2) / 16f;
 			float offset = 1f / scale;
 
-			RenderSystem.getModelViewStack().scale(scale, scale, 1f);
+			RenderSystem.getModelViewStack().scale(scale, scale);
 
-			drawContext.drawItem(new ItemStack(item), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
+			drawContext.item(new ItemStack(item), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
 
 			RenderSystem.getModelViewStack().popPose();
 			RenderSystem.applyModelViewMatrix();

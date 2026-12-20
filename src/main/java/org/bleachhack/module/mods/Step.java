@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -39,14 +40,14 @@ public class Step extends Module {
 	@Override
 	public void onDisable(boolean inWorld) {
 		if (inWorld)
-			mc.player.setMaxUpStep(0.5F);
+			mc.player.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6);
 
 		super.onDisable(inWorld);
 	}
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		mc.player.setMaxUpStep(getSetting(0).asMode().getMode() == 1 ? getSetting(1).asSlider().getValueFloat() : 0.5f);
+		mc.player.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(getSetting(0).asMode().getMode() == 1 ? getSetting(1).asSlider().getValue() : 0.6);
 
 		if (!mc.player.horizontalCollision) {
 			queue.clear();
@@ -59,8 +60,8 @@ public class Step extends Module {
 		}
 
 		if (!mc.level.getBlockState(mc.player.blockPosition().offset(0, (int) (mc.player.getBbHeight() + 1), 0)).canBeReplaced()
-				|| mc.player.input.jumping
-				|| !(mc.player.input.pressingForward || mc.player.input.pressingBack || mc.player.input.pressingLeft || mc.player.input.pressingRight)) {
+				|| mc.player.input.keyPresses.jump()
+				|| !(mc.player.input.keyPresses.forward() || mc.player.input.keyPresses.backward() || mc.player.input.keyPresses.left() || mc.player.input.keyPresses.right())) {
 			return;
 		}
 
@@ -71,20 +72,20 @@ public class Step extends Module {
 
 		if (getSetting(0).asMode().getMode() == 0 && mc.player.horizontalCollision && mc.player.onGround()) {
 			if (!isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) || !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false));
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.42, mc.player.getZ(), false, mc.player.horizontalCollision));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 0.75, mc.player.getZ(), false, mc.player.horizontalCollision));
 
 				if (isTouchingWall(mc.player.getBoundingBox().move(0, 1, 0)) && !isTouchingWall(mc.player.getBoundingBox().move(0, 1.5, 0))) {
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false));
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ(), false, mc.player.horizontalCollision));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), false, mc.player.horizontalCollision));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.24, mc.player.getZ(), false, mc.player.horizontalCollision));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + 1.15, mc.player.getZ(), true, mc.player.horizontalCollision));
 					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ());
 				} else {
 					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() + 1, mc.player.getZ());
 				}
 
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.StatusOnly(true));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, mc.player.horizontalCollision));
 				lastStep = mc.player.tickCount;
 			}
 		} else if (getSetting(0).asMode().getMode() == 2) {

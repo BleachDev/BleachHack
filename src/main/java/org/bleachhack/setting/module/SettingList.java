@@ -44,12 +44,14 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 	}
 
 	public void render(ModuleWindow window, GuiGraphicsExtractor drawContext, int x, int y, int len) {
+		/* PARKED(26.3): original body, port it back
+
 		if (window.mouseOver(x, y, x + len, y + 12)) {
 			drawContext.fill(x + 1, y, x + len, y + 12, 0x70303070);
 		}
 
-		drawContext.text(Minecraft.getInstance().font, getName(), x + 3, y + 2, 0xcfe0cf);
-		drawContext.text(Minecraft.getInstance().font, "...", x + len - 7, y + 2, 0xcfd0cf);
+		drawContext.text(Minecraft.getInstance().font, getName(), x + 3, y + 2, WindowScreen.argb(0xcfe0cf));
+		drawContext.text(Minecraft.getInstance().font, "...", x + len - 7, y + 2, WindowScreen.argb(0xcfd0cf));
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);
@@ -57,6 +59,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
 			Minecraft.getInstance().closeAndSetScreen(new ListWidowScreen(Minecraft.getInstance().this$0));
 		}
+		*/
 	}
 
 	public boolean contains(T item) {
@@ -64,16 +67,19 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 	}
 
 	public void renderItem(Minecraft mc, GuiGraphicsExtractor drawContext, T item, int x, int y, int w, int h) {
+		/* PARKED(26.3): original body, port it back
+
 		drawContext.pose().pushMatrix();
 
 		float scale = (h - 2) / 10f;
 		float offset = 1f / scale;
 
-		drawContext.pose().scale(scale, scale, 1f);
+		drawContext.pose().scale(scale, scale);
 
 		drawContext.text(mc.font, "?", (int) ((x + 5) * offset), (int) ((y + 4) * offset), -1);
 
 		drawContext.pose().popMatrix();
+		*/
 	}
 
 	/**
@@ -142,11 +148,16 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 		}
 
 		public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
+			/* PARKED(26.3): original body, port it back
+
 			renderBackground(drawContext, mouseX, mouseY, delta);
 			super.render(drawContext, mouseX, mouseY, delta);
+			*/
 		}
 
 		public void onRenderWindow(GuiGraphicsExtractor drawContext, int window, int mouseX, int mouseY) {
+			/* PARKED(26.3): original body, port it back
+
 			super.onRenderWindow(drawContext, window, mouseX, mouseY);
 
 			toAddItem = null;
@@ -193,10 +204,10 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 					int longest = toDraw.stream().mapToInt(e -> font.width(getName(e))).max().orElse(0);
 
 					RenderSystem.getModelViewStack().push();
-					RenderSystem.getModelViewStack().translate(0, 0, 150);
+					RenderSystem.getModelViewStack().translate(0, 0);
 
 					drawContext.pose().pushMatrix();
-					drawContext.pose().translate(0, 0, 150);
+					drawContext.pose().translate(0, 0);
 
 					for (T e: toDraw) {
 						drawSearchEntry(drawContext, e, x1 + inputField.x1, curY, longest + 23, 16, mouseX, mouseY);
@@ -208,9 +219,12 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 					RenderSystem.applyModelViewMatrix();
 				}
 			}
+			*/
 		}
 
 		private void drawEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
+			/* PARKED(26.3): original body, port it back
+
 			boolean mouseOverDelete = mouseX >= x + width - 14 && mouseX <= x + width - 1 && mouseY >= y + 2 && mouseY <= y + height - 2;
 			Window.fill(drawContext, x + width - 14, y + 2, x + width - 1, y + height - 2, mouseOverDelete ? 0x4fb070f0 : 0x60606090);
 
@@ -222,9 +236,12 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 			drawContext.text(font, getName(item), x + height + 4, y + 4, -1);
 			drawContext.text(font, "§cx", x + width - 10, y + 5, -1);
+			*/
 		}
 
 		private void drawSearchEntry(GuiGraphicsExtractor drawContext, T item, int x, int y, int width, int height, int mouseX, int mouseY) {
+			/* PARKED(26.3): original body, port it back
+
 			boolean mouseOver = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
 			drawContext.fill(x, y - 1, x + width, y + height, mouseOver ? 0xdf8070d0 : 0xb0606090);
 
@@ -234,19 +251,25 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 			renderItem(client, drawContext, item, x, y, height, height);
 			drawContext.text(font, getName(item), x + height + 4, y + 4, -1);
+			*/
 		}
 
-		@Override
+		/* PARKED(26.3) @Override */
 		public void close() {
+			/* PARKED(26.3): original body, port it back
+
 			this.client.setScreen(parent);
+			*/
 		}
 
-		@Override
+		/* PARKED(26.3) @Override */
 		public boolean shouldPause() {
 			return false;
 		}
 
 		public boolean mouseClicked(double mouseX, double mouseY, int button) {
+			/* PARKED(26.3): original body, port it back
+
 			if (toAddItem != null) {
 				getValue().add(toAddItem);
 				inputField.textField.setFocused(true);
@@ -260,6 +283,8 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 			}
 
 			return super.mouseClicked(mouseX, mouseY, button);
+			*/
+			return false;
 		}
 
 		public boolean mouseScrolled(double mouseX, double mouseY, double amountH, double amountV) {

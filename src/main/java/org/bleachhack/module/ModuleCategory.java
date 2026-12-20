@@ -8,25 +8,30 @@
  */
 package org.bleachhack.module;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public enum ModuleCategory {
-	PLAYER(new ItemStack(Items.ARMOR_STAND)),
-	RENDER(new ItemStack(Items.STAINED_GLASS.yellow())),
-	COMBAT(new ItemStack(Items.TOTEM_OF_UNDYING)),
-	MOVEMENT(new ItemStack(Items.POTION)),
-	EXPLOITS(new ItemStack(Items.REPEATING_COMMAND_BLOCK)),
-	MISC(new ItemStack(Items.NAUTILUS_SHELL)),
-	WORLD(new ItemStack(Items.GRASS_BLOCK));
+	PLAYER(Items.ARMOR_STAND),
+	RENDER(Items.STAINED_GLASS.yellow()),
+	COMBAT(Items.TOTEM_OF_UNDYING),
+	MOVEMENT(Items.POTION),
+	EXPLOITS(Items.REPEATING_COMMAND_BLOCK),
+	MISC(Items.NAUTILUS_SHELL),
+	WORLD(Items.GRASS_BLOCK);
 	
-	private final ItemStack item;
+	// 26.3: an ItemStack can't be made while the game is still starting up ("Components not bound yet"),
+	// so the icon is built the first time it's asked for.
+	private final Item icon;
+	private ItemStack item;
 	
-	ModuleCategory(ItemStack item) {
-		this.item = item;
+	ModuleCategory(Item icon) {
+		this.icon = icon;
 	}
 	
 	public ItemStack getItem() {
+		if (item == null) item = new ItemStack(icon);
 		return item;
 	}
 }

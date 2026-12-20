@@ -2,6 +2,13 @@
 	"package": "org.bleachhack.module.mods",
 	"modules": [
 		"ClickGui",
-		"UI"
+		"UI",
+		"Sprint",
+		"AutoWalk",
+		"Panic",
+		"AutoRespawn",
+		"Zoom",
+		"Step",
+		"ToggleNotify"
 	]
 }

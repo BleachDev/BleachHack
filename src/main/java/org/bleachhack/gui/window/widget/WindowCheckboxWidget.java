@@ -1,5 +1,7 @@
 package org.bleachhack.gui.window.widget;
 
+import org.bleachhack.gui.window.WindowScreen;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,10 +38,10 @@ public class WindowCheckboxWidget extends WindowWidget {
 		Window.fill(drawContext, x, y, x + 11, y + 11, color);
 
 		if (checked) {
-			drawContext.text(textRenderer, "\u2714", x + 2, y + 2, 0xffeeff);
+			drawContext.text(textRenderer, "\u2714", x + 2, y + 2, WindowScreen.argb(0xffeeff));
 			//fill(matrix, x + 3, y + 3, x + 7, y + 7, 0xffffffff);
 		}
-		drawContext.text(textRenderer, text, x + 15, y + 2, 0xc0c0c0);
+		drawContext.text(textRenderer, text, x + 15, y + 2, WindowScreen.argb(0xc0c0c0));
 	}
 
 	@Override

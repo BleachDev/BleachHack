@@ -9,7 +9,6 @@
 package org.bleachhack.mixin;
 
 import org.bleachhack.BleachHack;
-import org.bleachhack.command.Command;
 import org.bleachhack.event.events.EventKeyPress;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.setting.option.Option;
@@ -20,10 +19,41 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.input.KeyEvent;
 
 @Mixin(KeyboardHandler.class)
 public class MixinKeyboard {
+
+	// 26.3: KeyboardHandler.onKey(window, key, scancode, action, mods) became keyPress(window, action, KeyEvent).
+	// Actions: 1 = press, 0 = release, -1 = repeat (GLFW used 2 for repeat).
+	@Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
+	private void onKeyPress(long handle, int action, KeyEvent keyEvent, CallbackInfo callbackInfo) {
+		if (action == -1) action = 1;
+		int key = keyEvent.key();
+		int scanCode = keyEvent.keycode();
+		int modifiers = keyEvent.modifiers();
+		EventKeyPress.Status status = action == 1 ? EventKeyPress.Status.PRESSED : EventKeyPress.Status.RELEASED;
+
+		EventKeyPress.Global global = new EventKeyPress.Global(key, scanCode, status, action, modifiers);
+		BleachHack.eventBus.post(global);
+		if (global.isCancelled()) {
+			callbackInfo.cancel();
+			return;
+		}
+
+		// The old code only did this part with no screen open (in the world).
+		if (Minecraft.getInstance().gui.screen() == null) {
+			// PARKED(26.3): quick chat prefix (Option.CHAT_QUICK_PREFIX). ChatScreen's constructor changed.
+			if (action == 1) ModuleManager.handleKey(key);
+
+			EventKeyPress.InWorld inWorld = new EventKeyPress.InWorld(key, scanCode, status);
+			BleachHack.eventBus.post(inWorld);
+			if (inWorld.isCancelled()) callbackInfo.cancel();
+		}
+	}
+
+	/* PARKED(26.3): the 1.20.4 version, for reference
+
 
 	@Inject(method = "onKey", at = @At("HEAD"), cancellable = true)
 	private void onKeyEvent(long windowPointer, int key, int scanCode, int action, int modifiers, CallbackInfo callbackInfo) {
@@ -48,7 +78,8 @@ public class MixinKeyboard {
 		if (action == 2) action = 1;
 
 		if (Option.CHAT_QUICK_PREFIX.getValue() && Command.getPrefix().length() == 1 && key == Command.getPrefix().charAt(0)) {
-			Minecraft.getInstance().setScreen(new ChatScreen(Command.getPrefix()));
+			// PARKED(26.3): quick chat prefix. ChatScreen's constructor changed.
+			// Minecraft.getInstance().setScreen(new ChatScreen(Command.getPrefix()));
 		}
 
 		ModuleManager.handleKey(key);
@@ -67,4 +98,6 @@ public class MixinKeyboard {
 			}
 		}
 	}
+
+	*/
 }

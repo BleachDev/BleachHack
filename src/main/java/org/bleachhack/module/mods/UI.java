@@ -56,13 +56,14 @@ public class UI extends Module {
 	private Component durabilityText = Component.empty();
 	private Component serverText = Component.empty();
 	private Component timestampText = Component.empty();
-	GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.renderBuffers().getEffectVertexConsumers());
+	GuiGraphicsExtractor drawContext = null; // PARKED(26.3): was GuiGraphicsExtractor drawContext = new GuiGraphicsExtractor(mc, mc.renderBuffers().getEffectVertexConsumers());
 
 	private long prevTime = 0;
 	private double tps = 20;
 	private long lastPacket = 0;
 
 	public UI() {
+
 		super("UI", KEY_UNBOUND, ModuleCategory.RENDER, true, "Shows stuff onscreen.",
 				new SettingToggle("Modulelist", true).withDesc("Shows the module list.").withChildren(                                 // 0
 						new SettingToggle("InnerLine", true).withDesc("Adds an extra line to the front of the module list."),
@@ -186,6 +187,8 @@ public class UI extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
+		/* PARKED(26.3): original body, port it back
+
 		// ModuleList
 		moduleListText.clear();
 
@@ -260,10 +263,13 @@ public class UI extends Module {
 
 		timestampText = Component.literal("Time: ")
 				.append(Component.literal(timeString).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
+		*/
 	}
 
 	@BleachSubscribe
 	public void onDrawOverlay(EventRenderInGameHud event) {
+		/* PARKED(26.3): original body, port it back
+
 		if (mc.this$0 instanceof UIClickGuiScreen) {
 			return;
 		}
@@ -271,11 +277,14 @@ public class UI extends Module {
 		UIContainer container = UIClickGuiScreen.INSTANCE.getUIContainer();
 		container.updatePositions(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
 		container.render(event.getContext());
+		*/
 	}
 
 	// --- Module List
 
 	public int[] getModuleListSize() {
+		/* PARKED(26.3): original body, port it back
+
 		if (moduleListText.isEmpty()) {
 			return new int[] { 0, 0 };
 		}
@@ -283,9 +292,13 @@ public class UI extends Module {
 		int inner = getSetting(0).asToggle().getChild(0).asToggle().getState() ? 1 : 0;
 		int outer = getSetting(0).asToggle().getChild(1).asToggle().getState() ? 4 : 3;
 		return new int[] { mc.font.width(moduleListText.get(0)) + inner + outer, moduleListText.size() * 10 };
+		*/
+		return null;
 	}
 
 	public void drawModuleList(GuiGraphicsExtractor drawContext, int x, int y) {
+		/* PARKED(26.3): original body, port it back
+
 		if (moduleListText.isEmpty()) return;
 
 		int arrayCount = 0;
@@ -315,11 +328,14 @@ public class UI extends Module {
 			drawContext.text(mc.font, t, textStart, y + 1 + arrayCount * 10, color);
 			arrayCount++;
 		}
+		*/
 	}
 
 	// --- Players
 
 	public int[] getPlayerSize() {
+		/* PARKED(26.3): original body, port it back
+
 		List<Integer> nameLengths = mc.level.players().stream()
 				.filter(e -> e != mc.player)
 				.map(e -> mc.font.width(
@@ -333,9 +349,13 @@ public class UI extends Module {
 		nameLengths.sort(Comparator.reverseOrder());
 
 		return new int[] { nameLengths.get(0) + 2, nameLengths.size() * 10 + 1 };
+		*/
+		return null;
 	}
 
 	public void drawPlayerList(GuiGraphicsExtractor drawContext, int x, int y) {
+		/* PARKED(26.3): original body, port it back
+
 		drawContext.text(mc.font, "Players:", x + 1, y + 1, 0xff0000);
 
 		int count = 1;
@@ -359,6 +379,7 @@ public class UI extends Module {
 			drawContext.text(mc.font, text, x + 1, y + 1 + count * 10, playerColor);
 			count++;
 		}
+		*/
 	}
 
 	// --- Lag Meter
@@ -368,6 +389,8 @@ public class UI extends Module {
 	}
 
 	public void drawLagMeter(GuiGraphicsExtractor drawContext, int x, int y) {
+		/* PARKED(26.3): original body, port it back
+
 		long time = System.currentTimeMillis();
 		if (time - lastPacket > 500) {
 			String text = "Server Lagging For: " + String.format(Locale.ENGLISH, "%.2f", (time - lastPacket) / 1000d) + "s";
@@ -381,16 +404,23 @@ public class UI extends Module {
 				case 2 -> drawContext.text(mc.font, text, xd, y + 1, 0xd0d0d0);
 			}
 		}
+		*/
 	}
 
 	// --- Armor
 
 	public int[] getArmorSize() {
+		/* PARKED(26.3): original body, port it back
+
 		boolean vertical = getSetting(9).asToggle().getChild(0).asToggle().getState();
 		return new int[] { vertical ? 18 : 74, vertical ? 62 : 16 };
+		*/
+		return null;
 	}
 
 	public void drawArmor(GuiGraphicsExtractor drawContext, int x, int y) {
+		/* PARKED(26.3): original body, port it back
+
 		boolean vertical = getSetting(9).asToggle().getChild(0).asToggle().getState();
 
 		for (int count = 0; count < mc.player.getInventory().armor.size(); count++) {
@@ -407,7 +437,7 @@ public class UI extends Module {
 			int durcolor = is.isDamageableItem() ? 0xff000000 | Mth.hsvToRgb((float) (is.getMaxDamage() - is.getDamageValue()) / is.getMaxDamage() / 3.0F, 1.0F, 1.0F) : 0;
 
 			drawContext.pose().pushMatrix();
-			drawContext.pose().translate(0, 0, /*mc.getItemRenderer().zOffset +*/ 200);
+			drawContext.pose().translate(0, 0, /*mc.getItemRenderer().zOffset +* / 200);
 			
 			if (is.getCount() > 1) {
 				drawContext.pose().pushMatrix();
@@ -443,6 +473,7 @@ public class UI extends Module {
 
 			drawContext.pose().popMatrix();
 		}
+		*/
 	}
 
 	// --- Inventory
@@ -452,6 +483,8 @@ public class UI extends Module {
 	}
 
 	public void drawInventory(GuiGraphicsExtractor drawContext, int x, int y) {
+		/* PARKED(26.3): original body, port it back
+
 		if (getSetting(11).asToggle().getState()) {
 			drawContext.fill(x + 155, y, x, y + 53,
 					(getSetting(11).asToggle().getChild(0).asSlider().getValueInt() << 24) | 0x212120);
@@ -469,10 +502,13 @@ public class UI extends Module {
 			RenderSystem.enableDepthTest();
 			drawContext.pose().popMatrix();
 		}
+		*/
 	}
 
 	@BleachSubscribe
 	public void readPacket(EventPacket.Read event) {
+		/* PARKED(26.3): original body, port it back
+
 		lastPacket = System.currentTimeMillis();
 
 		if (event.getPacket() instanceof ClientboundSetTimePacket) {
@@ -481,6 +517,7 @@ public class UI extends Module {
 			tps = Math.round(Mth.clamp(20 / (timeOffset / 1000d), 0, 20) * 100d) / 100d;
 			prevTime = time;
 		}
+		*/
 	}
 
 	private static Component colorText(String text, float hue) {

@@ -8,17 +8,15 @@
  */
 package org.bleachhack.setting.module;
 
+import org.bleachhack.gui.window.WindowScreen;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.gui.clickgui.window.ModuleWindow;
 import org.bleachhack.gui.window.Window;
 import org.bleachhack.setting.SettingDataHandlers;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.renderer.GameRenderer;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
 public class SettingColor extends ModuleSetting<float[]> {
@@ -40,26 +38,10 @@ public class SettingColor extends ModuleSetting<float[]> {
 
 		drawContext.fill(sx, sy, ex, ey, -1);
 
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-
-		// Color square
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
-		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		bufferBuilder.makeCornerVertex(ex, sy, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
-		bufferBuilder.makeCornerVertex(sx, sy, 0).color(255, 255, 255, 255).next();
-		bufferBuilder.makeCornerVertex(sx, ey, 0).color(255, 255, 255, 255).next();
-		bufferBuilder.makeCornerVertex(ex, ey, 0).color(rgb[0], rgb[1], rgb[2], 255).next();
-
-		bufferBuilder.makeCornerVertex(ex, sy, 0).color(0, 0, 0, 0).next();
-		bufferBuilder.makeCornerVertex(sx, sy, 0).color(0, 0, 0, 0).next();
-		bufferBuilder.makeCornerVertex(sx, ey, 0).color(0, 0, 0, 255).next();
-		bufferBuilder.makeCornerVertex(ex, ey, 0).color(0, 0, 0, 255).next();
-		tessellator.draw();
-
-		RenderSystem.disableBlend();
+		// Color square. 26.3: Tesselator is gone from GUI code, so it's two gradient fills:
+		// white -> hue from left to right, then transparent -> black from top to bottom.
+		Window.horizontalGradient(drawContext, sx, sy, ex, ey, 0xffffffff, 0xff000000 | rgb[0] << 16 | rgb[1] << 8 | rgb[2]);
+		drawContext.fillGradient(sx, sy, ex, ey, 0x00000000, 0xff000000);
 
 		// Color square input handler
 		if (window.mouseOver(sx, sy, ex, ey) && window.lmHeld) {
@@ -78,8 +60,8 @@ public class SettingColor extends ModuleSetting<float[]> {
 		drawContext.fill(cursorX, cursorY + 1, cursorX + 1, cursorY + 3, 0xffd0d0d0);
 
 		drawContext.pose().pushMatrix();
-		drawContext.pose().scale(0.75f, 0.75f, 1f);
-		drawContext.text(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), 0x000000);
+		drawContext.pose().scale(0.75f, 0.75f);
+		drawContext.text(Minecraft.getInstance().font, getName(), (int) ((sx + 1) / 0.75), (int) ((sy + 1) / 0.75), WindowScreen.argb(0x000000));
 		drawContext.pose().popMatrix();
 
 		// Hue bar

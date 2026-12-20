@@ -15,7 +15,6 @@ import org.apache.commons.io.IOUtils;
 import org.bleachhack.util.BleachLogger;
 import org.bleachhack.util.collections.NameableStorage;
 import org.bleachhack.util.io.BleachJsonHelper;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -81,7 +80,7 @@ public class ModuleManager {
 	}
 
 	public static void handleKey(int key) {
-		if (!InputConstants.isKeyPressed(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_KEY_F3)) {
+		if (!InputConstants.isKeyDown(InputConstants.KEY_F3)) {
 			for (Module m: getModules()) {
 				if (m.getKey() == key) {
 					m.toggle();

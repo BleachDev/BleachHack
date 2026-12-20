@@ -8,6 +8,8 @@
  */
 package org.bleachhack.setting.module;
 
+import org.bleachhack.gui.window.WindowScreen;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,7 +69,7 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 			} else {
 				drawContext.pose().pushMatrix();
 
-				drawContext.pose().scale(0.75f, 0.75f, 1f);
+				drawContext.pose().scale(0.75f, 0.75f);
 				drawContext.text(Minecraft.getInstance().font, color2 + "§l>",
 						(int) ((x + len - 7) * 1 / 0.75), (int) ((y + 4) * 1 / 0.75), -1);
 
@@ -75,7 +77,7 @@ public class SettingToggle extends ModuleSetting<Boolean> {
 			}
 		}
 
-		drawContext.text(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, 0xffffff);
+		drawContext.text(Minecraft.getInstance().font, color2 + getName(), x + 3, y + 2, WindowScreen.argb(0xffffff));
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			setValue(!getValue());

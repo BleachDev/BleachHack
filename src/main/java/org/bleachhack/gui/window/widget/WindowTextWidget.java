@@ -57,8 +57,8 @@ public class WindowTextWidget extends WindowWidget {
 		float offset = mc.font.width(text) * align.offset * scale;
 
 		drawContext.pose().pushMatrix();
-		drawContext.pose().scale(scale, scale, 1f);
-		drawContext.pose().translate((windowX + x1 - offset) / scale, (windowY + y1) / scale, 0);
+		drawContext.pose().scale(scale, scale);
+		drawContext.pose().translate((windowX + x1 - offset) / scale, (windowY + y1) / scale);
 		drawContext.pose().multiply(Axis.ZP.rotationDegrees(rotation));
 
 		VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tesselator.getInstance().getBuffer());
@@ -68,7 +68,7 @@ public class WindowTextWidget extends WindowWidget {
 		if (text.getStyle() != null && mc.this$0 != null
 				&& mouseX >= windowX + x1 - offset && mouseX <= windowX + x2 - offset && mouseY >= windowY + y1 && mouseY <= windowY + y2) {
 			drawContext.pose().pushMatrix();
-			drawContext.pose().translate(0, 0, 250);
+			drawContext.pose().translate(0, 0);
 			//((AccessorScreen) mc.currentScreen).callRenderTextHoverEffect(drawContext, text.getStyle(), mouseX - (windowX + x1 - (int) offset), mouseY - (windowY + y1));
 			drawContext.pose().popMatrix();
 		}

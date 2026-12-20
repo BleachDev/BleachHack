@@ -8,6 +8,8 @@
  */
 package org.bleachhack.gui.clickgui.window;
 
+import org.bleachhack.gui.window.WindowScreen;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -71,8 +73,8 @@ public class ModuleWindow extends ClickGuiWindow {
 				drawContext.fill(x, y + curY, x + len, y + 12 + curY, 0x50ff0000);
 			}
 
-			drawContext.drawTextWithShadow(textRend, textRend.substrByWidth(m.getKey().getName(), len),
-					x + 2, y + 2 + curY, m.getKey().isEnabled() ? 0x70efe0 : 0xc0c0c0);
+			drawContext.text(textRend, textRend.plainSubstrByWidth(m.getKey().getName(), len),
+					x + 2, y + 2 + curY, WindowScreen.argb(m.getKey().isEnabled() ? 0x70efe0 : 0xc0c0c0), true);
 
 			// Set which module settings show on
 			if (mouseOver(x, y + curY, x + len, y + 12 + curY)) {

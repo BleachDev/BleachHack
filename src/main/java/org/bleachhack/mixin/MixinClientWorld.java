@@ -9,11 +9,9 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 import org.bleachhack.BleachHack;
-import org.bleachhack.event.events.EventSkyRender;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.util.BleachQueue;
 import org.spongepowered.asm.mixin.Final;
@@ -28,8 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientLevel.class)
 public class MixinClientWorld {
 
-	@Shadow @Final private DimensionSpecialEffects dimensionEffects;
-
 	@Inject(method = "tickEntities", at = @At("HEAD"), cancellable = true)
 	private void tickEntities(CallbackInfo info) {
 		BleachQueue.nextQueue();
@@ -39,6 +35,10 @@ public class MixinClientWorld {
 		if (event.isCancelled())
 			info.cancel();
 	}
+
+	/* PARKED(26.3): sky and cloud colour, port it back (EventSkyRender)
+
+	@Shadow @Final private DimensionSpecialEffects dimensionEffects;
 
 	@Inject(method = "getSkyColor", at = @At("HEAD"), cancellable = true)
 	public void getSkyColor(Vec3 cameraPos, float tickDelta, CallbackInfoReturnable<Vec3> ci) {
@@ -75,4 +75,5 @@ public class MixinClientWorld {
 
 		return event.getSky();
 	}
+	*/
 }

@@ -8,11 +8,9 @@
  */
 package org.bleachhack.gui.window;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.*;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -87,18 +85,18 @@ public class Window {
 		/* window icon */
 		if (icon != null) {
 			drawContext.pose().pushMatrix();
-			drawContext.pose().translate(x1 + (blockItem ? 3 : 2), y1 + 2, 0);
-			drawContext.pose().scale(0.6f, 0.6f, 1f);
+			drawContext.pose().translate(x1 + (blockItem ? 3 : 2), y1 + 2);
+			drawContext.pose().scale(0.6f, 0.6f);
 
 			//DiffuseLighting.enableGuiDepthLighting();
 
-			drawContext.drawItem(icon, 0, 0);
+			drawContext.item(icon, 0, 0);
 			drawContext.pose().popMatrix();
 		}
 
 		/* window title */
 		drawContext.text(textRend, title,
-				x1 + (icon == null || icon.getItem() == Items.AIR ? 4 : (blockItem ? 15 : 14)), y1 + 3, -1);
+				x1 + (icon == null || icon.getItem() == Items.AIR ? 4 : (blockItem ? 15 : 14)), y1 + 3, 0xffffffff);
 	}
 
 	protected void drawBackground(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, Font textRend) {
@@ -114,10 +112,10 @@ public class Window {
 		horizontalGradient(x1 + 1, y1 + 1, x2 - 1, y1 + 12, (selected ? 0xff6060b0 : 0xff606060), (selected ? 0xff8070b0 : 0xffa0a0a0));
 
 		/* buttons */
-		drawContext.text(textRend, "x", x2 - 10, y1 + 3, 0, false);
+		drawContext.text(textRend, "x", x2 - 10, y1 + 3, 0xff000000, false);
 		drawContext.text(textRend, "x", x2 -11, y1 + 2, -1, false);
 
-		drawContext.text(textRend, "_", x2 - 22, y1 + 2, 0, false);
+		drawContext.text(textRend, "_", x2 - 22, y1 + 2, 0xff000000, false);
 		drawContext.text(textRend, "_", x2 - 22, y1 + 1, -1, false);
 	}
 
@@ -193,49 +191,32 @@ public class Window {
 		drawContext.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, colFill);
 	}
 
+	/** The graphics of the frame being drawn. WindowScreen sets it, so the static helpers below can draw. */
+	public static GuiGraphicsExtractor frame;
+
+	// 26.3: the old code drew these quads with Tesselator, which GUI code can't use anymore.
+	// A left-to-right gradient is drawn as 1-pixel columns, each in the blended colour.
 	public static void horizontalGradient(int x1, int y1, int x2, int y2, int color1, int color2) {
-		float alpha1 = (color1 >> 24 & 255) / 255.0F;
-		float red1   = (color1 >> 16 & 255) / 255.0F;
-		float green1 = (color1 >> 8 & 255) / 255.0F;
-		float blue1  = (color1 & 255) / 255.0F;
-		float alpha2 = (color2 >> 24 & 255) / 255.0F;
-		float red2   = (color2 >> 16 & 255) / 255.0F;
-		float green2 = (color2 >> 8 & 255) / 255.0F;
-		float blue2  = (color2 & 255) / 255.0F;
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder bufferBuilder = tessellator.getBuffer();
-		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		bufferBuilder.vertex(x1, y1, 0).color(red1, green1, blue1, alpha1).next();
-		bufferBuilder.vertex(x1, y2, 0).color(red1, green1, blue1, alpha1).next();
-		bufferBuilder.vertex(x2, y2, 0).color(red2, green2, blue2, alpha2).next();
-		bufferBuilder.vertex(x2, y1, 0).color(red2, green2, blue2, alpha2).next();
-		tessellator.draw();
-		RenderSystem.disableBlend();
+		if (frame != null) horizontalGradient(frame, x1, y1, x2, y2, color1, color2);
+	}
+
+	public static void horizontalGradient(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2, int color1, int color2) {
+		int w = x2 - x1;
+		if (w <= 0) return;
+		for (int i = 0; i < w; i++) {
+			context.fill(x1 + i, y1, x1 + i + 1, y2, lerpColor(color1, color2, w == 1 ? 0f : i / (float) (w - 1)));
+		}
+	}
+
+	private static int lerpColor(int c1, int c2, float t) {
+		int a = (int) ((c1 >>> 24) + ((c2 >>> 24) - (c1 >>> 24)) * t);
+		int r = (int) ((c1 >> 16 & 255) + ((c2 >> 16 & 255) - (c1 >> 16 & 255)) * t);
+		int g = (int) ((c1 >> 8 & 255) + ((c2 >> 8 & 255) - (c1 >> 8 & 255)) * t);
+		int b = (int) ((c1 & 255) + ((c2 & 255) - (c1 & 255)) * t);
+		return a << 24 | r << 16 | g << 8 | b;
 	}
 
 	public static void verticalGradient(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2, int color1, int color2) {
-		float alpha1 = (color1 >> 24 & 255) / 255.0F;
-		float red1   = (color1 >> 16 & 255) / 255.0F;
-		float green1 = (color1 >> 8 & 255) / 255.0F;
-		float blue1  = (color1 & 255) / 255.0F;
-		float alpha2 = (color2 >> 24 & 255) / 255.0F;
-		float red2   = (color2 >> 16 & 255) / 255.0F;
-		float green2 = (color2 >> 8 & 255) / 255.0F;
-		float blue2  = (color2 & 255) / 255.0F;
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder bufferBuilder = tessellator.getBuffer();
-		bufferBuilder.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		bufferBuilder.vertex(x2, y1, 0).color(red1, green1, blue1, alpha1).next();
-		bufferBuilder.vertex(x1, y1, 0).color(red1, green1, blue1, alpha1).next();
-		bufferBuilder.vertex(x1, y2, 0).color(red2, green2, blue2, alpha2).next();
-		bufferBuilder.vertex(x2, y2, 0).color(red2, green2, blue2, alpha2).next();
-		tessellator.draw();
-		RenderSystem.disableBlend();
+		context.fillGradient(x1, y1, x2, y2, color1, color2);
 	}
 }

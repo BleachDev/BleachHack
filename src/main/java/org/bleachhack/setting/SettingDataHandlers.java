@@ -88,23 +88,39 @@ public class SettingDataHandlers {
 	
 	public static final SettingDataHandler<Block> BLOCK = new SettingDataHandler<>() {
 		public JsonElement write(Block value) {
+			/* PARKED(26.3): original body, port it back
+
 			return new JsonPrimitive(BuiltInRegistries.BLOCK.getId(value).toString());
+			*/
+			return null;
 		}
 
 		public Block read(JsonElement json) {
+			/* PARKED(26.3): original body, port it back
+
 			Block bl = BuiltInRegistries.BLOCK.get(Identifier.parse(json.getAsString()));
 			return bl != Blocks.AIR ? bl : null;
+			*/
+			return null;
 		}
 	};
 	
 	public static final SettingDataHandler<Item> ITEM = new SettingDataHandler<>() {
 		public JsonElement write(Item value) {
+			/* PARKED(26.3): original body, port it back
+
 			return new JsonPrimitive(BuiltInRegistries.ITEM.getId(value).toString());
+			*/
+			return null;
 		}
 
 		public Item read(JsonElement json) {
+			/* PARKED(26.3): original body, port it back
+
 			Item item = BuiltInRegistries.ITEM.get(Identifier.parse(json.getAsString()));
 			return item != Items.AIR ? item : null;
+			*/
+			return null;
 		}
 	};
 	

@@ -8,6 +8,8 @@
  */
 package org.bleachhack.gui.clickgui;
 
+import org.bleachhack.gui.window.WindowScreen;
+
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -54,7 +56,7 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 		
 		int y = 50;
 		for (ModuleCategory c: ModuleCategory.values()) {
-			addWindow(new ModuleWindow(ModuleManager.getModulesInCat(c), 30, y, len, StringUtils.capitalize(c.name().toLowerCase()), c.getItem()));
+			addWindow(new ModuleWindow(ModuleManager.getModulesInCat(c), 30, y, len, StringUtils.capitalize(c.name().toLowerCase()), null)); // PARKED(26.3): icon was c.getItem(). An ItemStack can't exist before you're in a world in 26.3; fetch the icon when drawing instead.
 			y += 16;
 		}
 
@@ -99,12 +101,12 @@ public class ModuleClickGuiScreen extends ClickGuiScreen {
 
 		super.render(drawContext, mouseX, mouseY, delta);
 
-		drawContext.drawTextWithShadow(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().getName(), 3, 3, 0x305090);
-		drawContext.drawTextWithShadow(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().getName(), 2, 2, 0x6090d0);
+		drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().name(), 3, 3, WindowScreen.argb(0x305090), true);
+		drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "-" + SharedConstants.getCurrentVersion().name(), 2, 2, WindowScreen.argb(0x6090d0), true);
 
 		if (clickGui.getSetting(2).asToggle().getState()) {
-			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, 0x99ff99);
-			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, 0x9999ff);
+			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Current prefix is: \"" + Command.getPrefix() + "\" (" + Command.getPrefix() + "help)", 2, height - 20, WindowScreen.argb(0x99ff99));
+			drawContext.text(font, "BleachHack-" + BleachHack.VERSION + "Use " + Command.getPrefix() + "clickgui to reset the clickgui", 2, height - 10, WindowScreen.argb(0x9999ff));
 		}
 	}
 }

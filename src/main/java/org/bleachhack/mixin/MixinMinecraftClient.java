@@ -9,32 +9,21 @@
 package org.bleachhack.mixin;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.GameConfig;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.main.GameConfig;
 import org.bleachhack.BleachHack;
-import org.bleachhack.event.events.EventOpenScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public class MixinMinecraftClient {
 	
-	@Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setOverlay(Lnet/minecraft/client/gui/screen/Overlay;)V", shift = Shift.BEFORE))
+	// 26.3: Minecraft no longer calls setOverlay itself (it's on gui now), so this runs at the end of the constructor.
+	@Inject(method = "<init>", at = @At("TAIL"))
 	private void init(GameConfig args, CallbackInfo callback) {
 		BleachHack.getInstance().postInit();
 	}
-	
 
-	@Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-	private void setScreen(Screen screen, CallbackInfo info) {
-		EventOpenScreen event = new EventOpenScreen(screen);
-		BleachHack.eventBus.post(event);
-
-		if (event.isCancelled()) {
-			info.cancel();
-		}
-	}
+	// setScreen moved to MixinGui (26.3: Gui.setScreen).
 }

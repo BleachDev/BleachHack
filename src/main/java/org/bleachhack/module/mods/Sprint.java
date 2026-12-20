@@ -27,8 +27,8 @@ public class Sprint extends Module {
 			return;
 
 		mc.player.setSprinting(
-				mc.player.input.forwardImpulse > 0 && 
-				(mc.player.input.leftImpulse != 0 ||mc.player.input.forwardImpulse > 0) &&
+				mc.player.input.getMoveVector().y > 0 && 
+				(mc.player.input.getMoveVector().x != 0 || mc.player.input.getMoveVector().y > 0) &&
 				!mc.player.isShiftKeyDown());
 	}
 }

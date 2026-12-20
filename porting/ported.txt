@@ -58,3 +58,13 @@ org/bleachhack/util/io/BleachFileHelper.java
 org/bleachhack/util/io/BleachFileMang.java
 org/bleachhack/util/io/BleachJsonHelper.java
 org/bleachhack/util/io/BleachOnlineMang.java
+org/bleachhack/mixin/MixinGui.java
+org/bleachhack/mixin/MixinClientWorld.java
+org/bleachhack/util/BleachQueue.java
+org/bleachhack/module/mods/Sprint.java
+org/bleachhack/module/mods/AutoWalk.java
+org/bleachhack/module/mods/Panic.java
+org/bleachhack/module/mods/AutoRespawn.java
+org/bleachhack/module/mods/Zoom.java
+org/bleachhack/module/mods/Step.java
+org/bleachhack/module/mods/ToggleNotify.java

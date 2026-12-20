@@ -27,6 +27,13 @@ For example, `EventTick` is fired from `MixinMinecraftClient`, and in-game HUD d
 
 ## Parked in code
 
-Search for `PARKED(26.3)`. Lines commented out in `BleachHack.java`:
+Search for `PARKED(26.3)`. There are two kinds:
+- `/* PARKED(26.3): original body, port it back ... */`: a method that didn't compile. Its body was moved into the comment and
+  replaced by a do-nothing stub, so the method exists but does nothing. Porting it = bring the body back and fix it for 26.3.
+- `// PARKED(26.3): ...` on a line: one line or value parked, with what it used to be.
+
+Also parked: every access widener entry (`src/main/resources/bleachhack.accesswidener`; originals in `porting/all-accesswidener.txt`).
+
+Lines commented out in `BleachHack.java`:
 - the custom title screen (`gui/BleachTitleScreen.java` plus `gui/effect/`)
 - chat commands (`command/`)

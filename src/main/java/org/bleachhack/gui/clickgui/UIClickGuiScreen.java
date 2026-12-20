@@ -38,6 +38,8 @@ public class UIClickGuiScreen extends ClickGuiScreen {
 	}
 
 	public void init() {
+		/* PARKED(26.3): original body, port it back
+
 		super.init();
 
 		clearWindows();
@@ -45,6 +47,7 @@ public class UIClickGuiScreen extends ClickGuiScreen {
 
 		addWindow(new ModuleWindow(List.of(ModuleManager.getModule(UI.class)),
 				200, 200, 75, "Render", new ItemStack(Items.YELLOW_STAINED_GLASS)));
+		*/
 	}
 
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
