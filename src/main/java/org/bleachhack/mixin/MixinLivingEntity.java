@@ -8,6 +8,10 @@
  */
 package org.bleachhack.mixin;
 
+import org.bleachhack.event.events.EventSwingHand;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,24 +32,27 @@ public abstract class MixinLivingEntity extends Entity {
 		super(type, world);
 	}
 
-	@Redirect(method = "takeKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;setVelocity(DDD)V"))
+	@Redirect(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(DDD)V"))
 	private void takeKnockback_setVelocity(LivingEntity entity, double x, double y, double z) {
-		EventDamage.Knockback event = new EventDamage.Knockback(x - getDeltaMovement().x(), y - getDeltaMovement().getYSpawn(), z - getDeltaMovement().z());
+		EventDamage.Knockback event = new EventDamage.Knockback(x - getDeltaMovement().x(), y - getDeltaMovement().y(), z - getDeltaMovement().z());
 		BleachHack.eventBus.post(event);
 		
 		if (!event.isCancelled()) {
-			setVelocity(event.getVelX() + getDeltaMovement().x(), event.getVelY() + getDeltaMovement().getYSpawn(), event.getVelZ() + getDeltaMovement().z());
+			entity.setDeltaMovement(event.getVelX() + getDeltaMovement().x(), event.getVelY() + getDeltaMovement().y(), event.getVelZ() + getDeltaMovement().z());
 		}
 	}
 	
-	@Inject(method = "damage", at = @At("HEAD"), cancellable = true)
-	private void damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> callbackInfo) {
-		EventDamage.Normal event = new EventDamage.Normal(source, amount);
+	// 26.3: the local swing is LivingEntity.swing(hand, animation, send); the punch packet is sent separately.
+	@Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z", at = @At("HEAD"), cancellable = true)
+	private void swing(InteractionHand hand, SwingAnimation animation, boolean send, CallbackInfoReturnable<Boolean> callback) {
+		if ((Object) this != Minecraft.getInstance().player)
+			return;
+
+		EventSwingHand event = new EventSwingHand(hand);
 		BleachHack.eventBus.post(event);
-		
+
 		if (event.isCancelled()) {
-			callbackInfo.setReturnValue(false);
-			callbackInfo.cancel();
+			callback.setReturnValue(false);
 		}
 	}
 }

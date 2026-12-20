@@ -8,14 +8,18 @@
  */
 package org.bleachhack.mixin;
 
+import com.mojang.authlib.GameProfile;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.ClientboundPacketListener;
-
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventClientMove;
 import org.bleachhack.event.events.EventSendMovementPackets;
-import org.bleachhack.event.events.EventSwingHand;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.BetterPortal;
 import org.bleachhack.module.mods.EntityControl;
@@ -31,34 +35,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.mojang.authlib.GameProfile;
+@Mixin(LocalPlayer.class)
+public abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.network.protocol.game.ServerboundPunchPacket;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.Vec3;
-
-@Mixin(ClientPlayerEntity.class)
-public class MixinClientPlayerEntity extends AbstractClientPlayer {
-
-	@Shadow private float mountJumpStrength;
-
-	@Shadow private ClientboundPacketListener networkHandler;
-	@Shadow private Minecraft client;
+	@Shadow private float jumpRidingScale;
 
 	private MixinClientPlayerEntity(ClientLevel world, GameProfile profile) {
 		super(world, profile);
 	}
 
-	@Shadow private void autoJump(float dx, float dz) {}
+	@Shadow protected abstract void updateAutoJump(float dx, float dz);
 
-	@Inject(method = "sendMovementPackets", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "sendPosition", at = @At("HEAD"), cancellable = true)
 	private void sendMovementPackets(CallbackInfo info) {
 		EventSendMovementPackets event = new EventSendMovementPackets();
 		BleachHack.eventBus.post(event);
@@ -68,11 +56,11 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 		}
 	}
 
-	@Redirect(method = "tickMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"),
-			require = 0 /* TODO: meteor compatibility */)
+	// 26.3: the item-use slowdown is applied in modifyInput.
+	@Redirect(method = "modifyInput", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"), require = 0)
 	private boolean tickMovement_isUsingItem(LocalPlayer player) {
 		NoSlow noSlow = ModuleManager.getModule(NoSlow.class);
-		if (noSlow.isEnabled() && noSlow.getSetting(5).asToggle().getState())
+		if (noSlow != null && noSlow.isEnabled() && noSlow.getSetting(5).asToggle().getState())
 			return false;
 
 		return player.isUsingItem();
@@ -85,62 +73,53 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 		if (event.isCancelled()) {
 			info.cancel();
 		} else if (!type.equals(event.getType()) || !movement.equals(event.getVec())) {
-			double double_1 = this.getX();
-			double double_2 = this.getZ();
+			double prevX = this.getX();
+			double prevZ = this.getZ();
 			super.move(event.getType(), event.getVec());
-			this.autoJump((float) (this.getX() - double_1), (float) (this.getZ() - double_2));
+			this.updateAutoJump((float) (this.getX() - prevX), (float) (this.getZ() - prevZ));
 			info.cancel();
 		}
 	}
 
-	@Inject(method = "pushOutOfBlocks", at = @At("HEAD"), cancellable = true)
-	private void pushOutOfBlocks(double x, double d, CallbackInfo ci) {
-		if (ModuleManager.getModule(Freecam.class).isEnabled()) {
+	@Inject(method = "moveTowardsClosestSpace", at = @At("HEAD"), cancellable = true)
+	private void pushOutOfBlocks(double x, double z, CallbackInfo ci) {
+		Freecam freecam = ModuleManager.getModule(Freecam.class);
+		if (freecam != null && freecam.isEnabled()) {
 			ci.cancel();
 		}
 	}
 
-	@Redirect(method = "updateNausea", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;closeHandledScreen()V", ordinal = 0),
-			require = 0 /* TODO: inertia compatibility */)
+	private static boolean keepScreensInPortal() {
+		BetterPortal portal = ModuleManager.getModule(BetterPortal.class);
+		return portal != null && portal.isEnabled() && portal.getSetting(0).asToggle().getState();
+	}
+
+	@Redirect(method = "handlePortalTransitionEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;closeContainer()V", ordinal = 0), require = 0)
 	private void updateNausea_closeHandledScreen(LocalPlayer player) {
-		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
-				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
-			closeContainer();
+		if (!keepScreensInPortal()) {
+			player.closeContainer();
 		}
 	}
 
-	@Redirect(method = "updateNausea", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screen/Screen;)V", ordinal = 0),
-			require = 0 /* TODO: inertia compatibility */)
-	private void updateNausea_setScreen(Minecraft client, Screen screen) {
-		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
-				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
-			client.gui.setScreen(screen);
+	@Redirect(method = "handlePortalTransitionEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", ordinal = 0), require = 0)
+	private void updateNausea_setScreen(Gui gui, Screen screen) {
+		if (!keepScreensInPortal()) {
+			gui.setScreen(screen);
 		}
-	}
-
-	@Overwrite
-	public void swingHand(InteractionHand hand) {
-		EventSwingHand event = new EventSwingHand(hand);
-		BleachHack.eventBus.post(event);
-
-		if (!event.isCancelled()) {
-			super.swing(event.getHand());
-		}
-
-		networkHandler.send(ServerboundPunchPacket.INSTANCE);
 	}
 
 	@Override
-	protected boolean clipAtLedge() {
+	protected boolean isStayingOnGroundSurface() {
+		SafeWalk safeWalk = ModuleManager.getModule(SafeWalk.class);
+		Scaffold scaffold = ModuleManager.getModule(Scaffold.class);
 		return super.isStayingOnGroundSurface()
-				|| ModuleManager.getModule(SafeWalk.class).isEnabled()
-				|| (ModuleManager.getModule(Scaffold.class).isEnabled()
-						&& ModuleManager.getModule(Scaffold.class).getSetting(8).asToggle().getState());
+				|| (safeWalk != null && safeWalk.isEnabled())
+				|| (scaffold != null && scaffold.isEnabled() && scaffold.getSetting(8).asToggle().getState());
 	}
 
 	@Overwrite
-	public float getMountJumpStrength() {
-		return ModuleManager.getModule(EntityControl.class).isEnabled()
-				&& ModuleManager.getModule(EntityControl.class).getSetting(2).asToggle().getState() ? 1F : mountJumpStrength;
+	public float getJumpRidingScale() {
+		EntityControl control = ModuleManager.getModule(EntityControl.class);
+		return control != null && control.isEnabled() && control.getSetting(2).asToggle().getState() ? 1F : jumpRidingScale;
 	}
 }

@@ -3,10 +3,20 @@
   "package": "org.bleachhack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "MixinCamera",
+    "MixinClientConnection",
+    "MixinClientPlayerInteractionManager",
     "MixinClientWorld",
+    "MixinEntity",
     "MixinGui",
     "MixinKeyboard",
-    "MixinMinecraftClient"
+    "MixinLightmapExtractor",
+    "MixinLightmapTextureManager",
+    "MixinLivingEntity",
+    "MixinMinecraftClient",
+    "MixinPlayerEntity",
+    "MixinRenderTickCounter",
+    "MixinSharedConstants"
   ],
   "mixinPriority": 899,
   "injectors": {

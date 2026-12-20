@@ -8,22 +8,19 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.network.PacketSendListener;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import org.bleachhack.BleachHack;
-import org.bleachhack.command.Command;
-import org.bleachhack.command.CommandManager;
 import org.bleachhack.event.events.EventPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelHandlerContext;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundChatPacket;
 
 @Mixin(Connection.class)
 public class MixinClientConnection {
@@ -42,8 +39,10 @@ public class MixinClientConnection {
 		}
 	}
 
-	@Inject(method = "send(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/PacketCallbacks;)V", at = @At("HEAD"), cancellable = true)
-	private void send(Packet<?> packet, PacketSendListener packetCallback, CallbackInfo callback) {
+	// 26.3: every send overload ends up in send(Packet, ChannelFutureListener, boolean).
+	@Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;Z)V", at = @At("HEAD"), cancellable = true)
+	private void send(Packet<?> packet, ChannelFutureListener listener, boolean flush, CallbackInfo callback) {
+		/* PARKED(26.3): chat commands, bring back with command/
 		if (packet instanceof ServerboundChatPacket) {
 			if (!CommandManager.allowNextMsg) {
 				ServerboundChatPacket pack = (ServerboundChatPacket) packet;
@@ -55,6 +54,7 @@ public class MixinClientConnection {
 
 			CommandManager.allowNextMsg = false;
 		}
+		*/
 
 		EventPacket.Send event = new EventPacket.Send(packet);
 		BleachHack.eventBus.post(event);

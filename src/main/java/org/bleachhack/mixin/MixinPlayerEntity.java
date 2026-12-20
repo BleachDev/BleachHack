@@ -8,17 +8,19 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.effect.MobEffectUtil;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.effect.StatusEffectUtil;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.bleachhack.BleachHack;
+import org.bleachhack.event.events.EventReach;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.SpeedMine;
@@ -37,60 +39,53 @@ public abstract class MixinPlayerEntity extends LivingEntity {
 		super(entityType, world);
 	}
 
-	@Inject(method = "getBlockBreakingSpeed", at = @At("HEAD"), cancellable = true)
+	// Same steps as 26.3's Player.getDestroySpeed, with SpeedMine's skips and multiplier.
+	@Inject(method = "getDestroySpeed", at = @At("HEAD"), cancellable = true)
 	private void getBlockBreakingSpeed(BlockState block, CallbackInfoReturnable<Float> ci) {
 		Module speedMine = ModuleManager.getModule(SpeedMine.class);
+		if (speedMine == null || !speedMine.isEnabled() || (Object) this != Minecraft.getInstance().player)
+			return;
 
-		if (speedMine.isEnabled()) {
-			float breakingSpeed = inventory.getDestroySpeed(block);
-			if (breakingSpeed > 1.0F) {
-				int eff = EnchantmentHelper.getBlockEfficiency(this);
-				ItemStack itemStack_1 = this.getMainHandStack();
-				if (eff > 0 && !itemStack_1.isEmpty()) {
-					breakingSpeed += eff * eff + 1;
-				}
-			}
-
-			if (StatusEffectUtil.hasHaste(this)) {
-				breakingSpeed *= 1.0F + (StatusEffectUtil.getHasteAmplifier(this) + 1) * 0.2F;
-			}
-
-			if (!speedMine.getSetting(4).asToggle().getState()) {
-				if (this.hasEffect(MobEffects.MINING_FATIGUE)) {
-					float fatigueMult;
-					switch (this.getStatusEffect(MobEffects.MINING_FATIGUE).getAmplifier()) {
-						case 0:
-							fatigueMult = 0.3F;
-							break;
-						case 1:
-							fatigueMult = 0.09F;
-							break;
-						case 2:
-							fatigueMult = 0.0027F;
-							break;
-						case 3:
-						default:
-							fatigueMult = 8.1E-4F;
-					}
-
-					breakingSpeed *= fatigueMult;
-				}
-			}
-
-			if (!speedMine.getSetting(5).asToggle().getState()) {
-				if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
-					breakingSpeed /= 5.0F;
-				}
-
-				if (!this.onGround()) {
-					breakingSpeed /= 5.0F;
-				}
-			}
-
-			if (speedMine.getSetting(0).asMode().getMode() == 1)
-				breakingSpeed *= speedMine.getSetting(3).asSlider().getValueFloat();
-
-			ci.setReturnValue(breakingSpeed);
+		float speed = inventory.getSelectedItem().getDestroySpeed(block);
+		if (speed > 1.0F) {
+			speed += (float) this.getAttributeValue(Attributes.MINING_EFFICIENCY);
 		}
+
+		if (MobEffectUtil.hasDigSpeed(this)) {
+			speed *= 1.0F + (MobEffectUtil.getDigSpeedAmplification(this) + 1) * 0.2F;
+		}
+
+		if (!speedMine.getSetting(4).asToggle().getState() && this.hasEffect(MobEffects.MINING_FATIGUE)) {
+			speed *= (float) Math.pow(0.3, this.getEffect(MobEffects.MINING_FATIGUE).getAmplifier() + 1);
+		}
+
+		speed *= (float) this.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
+
+		if (!speedMine.getSetting(5).asToggle().getState()) {
+			if (this.isEyeInFluid(FluidTags.WATER)) {
+				speed *= (float) this.getAttribute(Attributes.SUBMERGED_MINING_SPEED).getValue();
+			}
+
+			if (!this.onGround()) {
+				speed /= 5.0F;
+			}
+		}
+
+		if (speedMine.getSetting(0).asMode().getMode() == 1)
+			speed *= speedMine.getSetting(3).asSlider().getValueFloat();
+
+		ci.setReturnValue(speed);
+	}
+
+	// 26.3: reach is these two attribute getters (it was MultiPlayerGameMode.getReachDistance).
+	@Inject(method = { "blockInteractionRange", "entityInteractionRange" }, at = @At("RETURN"), cancellable = true)
+	private void interactionRange(CallbackInfoReturnable<Double> callback) {
+		if ((Object) this != Minecraft.getInstance().player)
+			return;
+
+		EventReach event = new EventReach(callback.getReturnValue().floatValue());
+		BleachHack.eventBus.post(event);
+
+		callback.setReturnValue((double) event.getReach());
 	}
 }

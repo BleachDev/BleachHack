@@ -8,21 +8,22 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.SharedConstants;
+import net.minecraft.util.StringUtil;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.NoKeyBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
-@Mixin(SharedConstants.class)
+// 26.3: the allowed-character check moved from SharedConstants.isValidChar to StringUtil.isAllowedChatCharacter.
+@Mixin(StringUtil.class)
 public class MixinSharedConstants {
 
 	@Overwrite
-	public static boolean isValidChar(char chr) {
+	public static boolean isAllowedChatCharacter(int chr) {
 		Module noKeyBlock = ModuleManager.getModule(NoKeyBlock.class);
 
-		if (!noKeyBlock.isEnabled()) {
+		if (noKeyBlock == null || !noKeyBlock.isEnabled()) {
 			return chr != 167 && chr >= ' ' && chr != 127;
 		}
 

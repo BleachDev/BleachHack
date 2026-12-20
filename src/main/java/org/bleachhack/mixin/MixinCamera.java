@@ -8,8 +8,8 @@
  */
 package org.bleachhack.mixin;
 
-import net.minecraft.client.renderer.Camera;
-import net.minecraft.client.renderer.FogMode;
+import net.minecraft.client.Camera;
+import net.minecraft.world.level.material.FogType;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;
 import org.bleachhack.module.mods.BetterCamera;
@@ -26,29 +26,31 @@ public class MixinCamera {
 
 	@Unique private boolean bypassCameraClip;
 
-	@Shadow private double clipToSpace(double desiredCameraDistance) { return 0; }
+	@Shadow private float getMaxZoom(float cameraDist) { return 0; }
 
-	@Inject(method = "getSubmersionType", at = @At("HEAD"), cancellable = true)
-	private void getSubmergedFluidState(CallbackInfoReturnable<FogMode> ci) {
-		if (ModuleManager.getModule(NoRender.class).isOverlayToggled(3)) {
-			ci.setReturnValue(CameraSubmersionType.NONE);
+	@Inject(method = "getFluidInCamera", at = @At("HEAD"), cancellable = true)
+	private void getSubmergedFluidState(CallbackInfoReturnable<FogType> ci) {
+		NoRender noRender = ModuleManager.getModule(NoRender.class);
+		if (noRender != null && noRender.isOverlayToggled(3)) {
+			ci.setReturnValue(FogType.NONE);
 		}
 	}
 
-	@Inject(method = "clipToSpace", at = @At("HEAD"), cancellable = true)
-	private void onClipToSpace(double desiredCameraDistance, CallbackInfoReturnable<Double> info) {
+	// 26.3: the third-person camera distance is clipped in getMaxZoom (it was clipToSpace).
+	@Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
+	private void onClipToSpace(float desiredCameraDistance, CallbackInfoReturnable<Float> info) {
 		if (bypassCameraClip) {
 			bypassCameraClip = false;
 		} else {
 			Module betterCamera = ModuleManager.getModule(BetterCamera.class);
 
-			if (betterCamera.isEnabled()) {
+			if (betterCamera != null && betterCamera.isEnabled()) {
 				if (betterCamera.getSetting(0).asToggle().getState()) {
 					info.setReturnValue(betterCamera.getSetting(1).asToggle().getState()
-							? betterCamera.getSetting(1).asToggle().getChild(0).asSlider().getValue() : desiredCameraDistance);
+							? betterCamera.getSetting(1).asToggle().getChild(0).asSlider().getValueFloat() : desiredCameraDistance);
 				} else if (betterCamera.getSetting(1).asToggle().getState()) {
 					bypassCameraClip = true;
-					info.setReturnValue(clipToSpace(betterCamera.getSetting(1).asToggle().getChild(0).asSlider().getValue()));
+					info.setReturnValue(getMaxZoom(betterCamera.getSetting(1).asToggle().getChild(0).asSlider().getValueFloat()));
 				}
 			}
 		}

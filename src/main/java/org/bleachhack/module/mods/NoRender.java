@@ -8,7 +8,10 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.DyeColor;
+import java.util.List;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import org.bleachhack.command.Command;
 import org.bleachhack.event.events.EventBlockEntityRender;
 import org.bleachhack.event.events.EventEntityRender;
@@ -158,8 +161,11 @@ public class NoRender extends Module {
 				sign.setLevel(mc.level);
 
 				if (signSetting.getChild(0).asMode().getMode() == 2) {
-					for (int i = 0; i < 4; i++) {
-						sign.setText((SignText) signText[i], true);
+					List<Component> lines = List.of(signText);
+					SignText text = new SignText(lines, lines, DyeColor.BLACK, false);
+
+					for (SignTextSlot slot : SignTextSlot.values()) {
+						sign.setText(text, slot);
 					}
 				}
 

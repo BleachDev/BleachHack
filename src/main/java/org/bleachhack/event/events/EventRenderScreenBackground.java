@@ -9,7 +9,7 @@
 package org.bleachhack.event.events;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import org.bleachhack.event.Event;
 
 public class EventRenderScreenBackground extends Event {
@@ -20,7 +20,7 @@ public class EventRenderScreenBackground extends Event {
 		this.context = context;
 	}
 
-	public PoseStack getMatrices() {
+	public Matrix3x2fStack getMatrices() {
 		return context.pose();
 	}
 }

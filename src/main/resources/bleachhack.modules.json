@@ -9,6 +9,22 @@
 		"AutoRespawn",
 		"Zoom",
 		"Step",
-		"ToggleNotify"
+		"ToggleNotify",
+		"AntiChunkBan",
+		"AutoTotem",
+		"BetterCamera",
+		"FakeLag",
+		"Fullbright",
+		"NoKeyBlock",
+		"NoSwing",
+		"Nofall",
+		"OffhandCrash",
+		"PlayerCrash",
+		"Reach",
+		"SecretClose",
+		"Spammer",
+		"SpeedMine",
+		"Timer",
+		"NoRender"
 	]
 }
