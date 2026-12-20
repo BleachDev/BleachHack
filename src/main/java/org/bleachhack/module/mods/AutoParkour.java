@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import java.util.stream.StreamSupport;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
@@ -69,13 +70,13 @@ public class AutoParkour extends Module {
 			if (!blockCollisions.iterator().hasNext()) {
 				if (getSetting(0).asToggle().getState() && !mc.player.isSprinting()) {
 					mc.player.setSprinting(true);
-					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
 				}
 
 				if (getSetting(1).asToggle().getState()) {
 					Vec3 lookVec = mc.player.position().add(new Vec3(0, 0, 3.5).yRot(-(float) Math.toRadians(mc.player.getYRot())));
 
-					BlockPos nearestPos = BlockPos.withinManhattanStream(mc.player.blockPosition().below(), 4, 1, 4)
+					BlockPos nearestPos = StreamSupport.stream(BlockPos.withinClippedManhattan(mc.player.blockPosition().below(), 4, 1, 4).spliterator(), false)
 							.map(BlockPos::toImmutable)
 							.filter(pos -> (mc.level.isTopSolid(pos, mc.player) && !mc.level.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
 									|| mc.level.getBlockState(pos).getBlock() instanceof LadderBlock

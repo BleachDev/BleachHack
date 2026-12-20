@@ -8,11 +8,12 @@
  */
 package org.bleachhack.module.mods;
 
+import java.util.stream.StreamSupport;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.item.HoeItem;
+import org.bleachhack.util.world.ItemTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EntitySelector;
@@ -89,9 +90,9 @@ public class AutoFarm extends Module {
 		if (bonemealSetting.getState() && bonemealSetting.getChild(6).asToggle().getState()) {
 			int slot = InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.BONE_MEAL);
 			if (slot != -1) {
-				BlockPos bestBlock = BlockPos.withinManhattanStream(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange)
-						.filter(b -> mc.player.getEyePosition().distanceTo(Vec3.ofCenter(b)) <= range && !mossMap.containsKey(b))
-						.map(b -> Pair.of(b.toImmutable(), getMossSpots(b)))
+				BlockPos bestBlock = StreamSupport.stream(BlockPos.withinClippedManhattan(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange).spliterator(), false)
+						.filter(b -> mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(b)) <= range && !mossMap.containsKey(b))
+						.map(b -> Pair.of(b.immutable(), getMossSpots(b)))
 						.filter(p -> p.getRight() > 10)
 						.map(Pair::getLeft)
 						.min(Comparator.reverseOrder()).orElse(null);
@@ -103,14 +104,14 @@ public class AutoFarm extends Module {
 
 					InteractionHand hand = InventoryUtils.selectSlot(slot);
 					mc.gameMode.useItemOn(mc.player, hand,
-							new BlockHitResult(Vec3.atCenterOf(bestBlock, 1), Direction.UP, bestBlock, false));
+							new BlockHitResult(Vec3.upFromBottomCenterOf(bestBlock, 1), Direction.UP, bestBlock, false));
 					mossMap.put(bestBlock, 100);
 					return;
 				}
 			}
 		}
 
-		for (BlockPos pos: BlockPos.withinManhattan(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange)) {
+		for (BlockPos pos: BlockPos.withinClippedManhattan(BlockPos.containing(mc.player.getEyePosition()), ceilRange, ceilRange, ceilRange)) {
 			if (mc.player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > range)
 				continue;
 
@@ -120,11 +121,11 @@ public class AutoFarm extends Module {
 				if (!tillSetting.getChild(0).asToggle().getState()
 						|| BlockPos.betweenClosedStream(pos.getX() - 4, pos.getY(), pos.getZ() - 4, pos.getX() + 4, pos.getY(), pos.getZ() + 4).anyMatch(
 								b -> mc.level.getFluidState(b).is(FluidTags.WATER))) {
-					InteractionHand hand = InventoryUtils.selectSlot(true, i -> mc.player.getInventory().getItem(i).getItem() instanceof HoeItem);
+					InteractionHand hand = InventoryUtils.selectSlot(true, i -> ItemTypes.isHoe(mc.player.getInventory().getItem(i)));
 					
 					if (hand != null) {
 						mc.gameMode.useItemOn(mc.player, hand,
-								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
+								new BlockHitResult(Vec3.upFromBottomCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}
@@ -144,7 +145,7 @@ public class AutoFarm extends Module {
 				}
 			}
 
-			if (plantSetting.getState() && mc.level.getEntities(null, new AABB(pos.above()), EntitySelector.LIVING_ENTITY_STILL_ALIVE).isEmpty()) {
+			if (plantSetting.getState() && mc.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(pos.above()), EntitySelector.LIVING_ENTITY_STILL_ALIVE).isEmpty()) {
 				if (block instanceof FarmlandBlock && mc.level.isEmptyBlock(pos.above())) {
 					int slot = InventoryUtils.getSlot(true, i -> {
 						Item item = mc.player.getInventory().getItem(i).getItem();
@@ -184,7 +185,7 @@ public class AutoFarm extends Module {
 							|| (bonemealSetting.getChild(5).asToggle().getState() && (block instanceof SaplingBlock || block instanceof AzaleaBlock) && canPlaceSapling(pos))) {
 						InteractionHand hand = InventoryUtils.selectSlot(slot);
 						mc.gameMode.useItemOn(mc.player, hand,
-								new BlockHitResult(Vec3.atCenterOf(pos, 1), Direction.UP, pos, false));
+								new BlockHitResult(Vec3.upFromBottomCenterOf(pos, 1), Direction.UP, pos, false));
 						return;
 					}
 				}
@@ -204,8 +205,8 @@ public class AutoFarm extends Module {
 			return 0;
 		}
 
-		return (int) BlockPos.withinManhattanStream(pos, 3, 4, 3)
-				.filter(b -> isMossGrowableOn(mc.level.getBlockState(b).getBlock()) && mc.level.isAir(b.up()))
+		return (int) StreamSupport.stream(BlockPos.withinClippedManhattan(pos, 3, 4, 3).spliterator(), false)
+				.filter(b -> isMossGrowableOn(mc.level.getBlockState(b).getBlock()) && mc.level.getBlockState(b.above()).isAir())
 				.count();
 	}
 

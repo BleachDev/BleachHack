@@ -91,10 +91,10 @@ public class Flight extends Module {
 				return;
 			mc.player.setDeltaMovement(mc.player.getDeltaMovement().x, speed / 3, mc.player.getDeltaMovement().z);
 		} else if (getSetting(0).asMode().getMode() == 2) {
-			if (InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+			if (InputConstants.isKeyDown(InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
 				mc.player.jumpFromGround();
 			} else {
-				if (InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+				if (InputConstants.isKeyDown(InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
 					mc.player.absSnapTo(mc.player.getX(), mc.player.getY() - speed / 10f, mc.player.getZ());
 				}
 			}

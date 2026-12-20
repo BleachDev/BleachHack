@@ -69,7 +69,7 @@ public class LiquidFiller extends Module {
 	public void onTick(EventTick event) {
 		int cap = 0;
 		int ceilRange = (int) Math.ceil(getSetting(1).asSlider().getValue());
-		for (BlockPos pos: BlockPos.withinManhattan(mc.player.blockPosition().above(), ceilRange, ceilRange, ceilRange)) {
+		for (BlockPos pos: BlockPos.withinClippedManhattan(mc.player.blockPosition().above(), ceilRange, ceilRange, ceilRange)) {
 			FluidState fluid = mc.level.getFluidState(pos);
 
 			int slot = InventoryUtils.getSlot(true, i -> shouldUseItem(mc.player.getInventory().getItem(i).getItem()));
@@ -99,7 +99,7 @@ public class LiquidFiller extends Module {
 			QuadColor lavaColor = QuadColor.single((opacity << 24) | getSetting(7).asToggle().getChild(2).asColor().getRGB());
 			
 			int ceilRange = (int) Math.ceil(getSetting(1).asSlider().getValue());
-			for (BlockPos pos: BlockPos.withinManhattan(mc.player.blockPosition().above(), ceilRange, ceilRange, ceilRange)) {
+			for (BlockPos pos: BlockPos.withinClippedManhattan(mc.player.blockPosition().above(), ceilRange, ceilRange, ceilRange)) {
 				FluidState fluid = mc.level.getFluidState(pos);
 
 				if (fluid.getType() instanceof WaterFluid.Source && getSetting(0).asMode().getMode() != 0) {

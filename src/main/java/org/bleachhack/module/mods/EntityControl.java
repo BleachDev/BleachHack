@@ -8,6 +8,8 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.core.PositionAndRotation;
 import org.bleachhack.event.events.EventEntityControl;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventTick;
@@ -108,7 +110,7 @@ public class EntityControl extends Module {
 		}
 
 		if (getSetting(4).asToggle().getState()) {
-			Vec3 vel = e.getDeltaMovement().multiply(2);
+			Vec3 vel = e.getDeltaMovement().scale(2);
 			if (WorldUtils.doesBoxCollide(e.getBoundingBox().move(vel.x, 0, vel.z))) {
 				for (int i = 2; i < 10; i++) {
 					if (!WorldUtils.doesBoxCollide(e.getBoundingBox().move(vel.x / i, 0, vel.z / i))) {
@@ -125,8 +127,9 @@ public class EntityControl extends Module {
 		if (getSetting(6).asToggle().getState()) {
 			if (event.getPacket() instanceof ServerboundMoveVehiclePacket) {
 				ServerboundMoveVehiclePacket packet = (ServerboundMoveVehiclePacket) event.getPacket();
-				packet.yRot = getSetting(6).asToggle().getChild(0).asSlider().getValueFloat();
-				packet.xRot = getSetting(6).asToggle().getChild(1).asSlider().getValueFloat();
+				packet.movingTo = PositionAndRotation.of(packet.movingTo().position(),
+						getSetting(6).asToggle().getChild(0).asSlider().getValueFloat(),
+						getSetting(6).asToggle().getChild(1).asSlider().getValueFloat());
 			} else if (event.getPacket() instanceof ServerboundMovePlayerPacket
 					&& mc.player.isPassenger()
 					&& getSetting(6).asToggle().getChild(2).asToggle().getState()) {
@@ -137,13 +140,13 @@ public class EntityControl extends Module {
 		}
 
 		if (getSetting(7).asToggle().getState() && event.getPacket() instanceof ServerboundMoveVehiclePacket && mc.player.isPassenger()) {
-			mc.gameMode.interact(mc.player, mc.player.getVehicle(), InteractionHand.MAIN_HAND);
+			mc.gameMode.interact(mc.player, mc.player.getVehicle(), new EntityHitResult(mc.player.getVehicle()), InteractionHand.MAIN_HAND);
 		}
 	}
 
 	@BleachSubscribe
 	public void onReadPacket(EventPacket.Read event) {
-		if (getSetting(7).asToggle().getState() && mc.player != null && mc.player.isPassenger() && !mc.player.input.sneaking
+		if (getSetting(7).asToggle().getState() && mc.player != null && mc.player.isPassenger() && !mc.player.input.keyPresses.shift()
 				&& (event.getPacket() instanceof ClientboundPlayerPositionPacket || event.getPacket() instanceof ClientboundSetPassengersPacket)) {
 			event.setCancelled(true);
 		}

@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.EnchantUtils;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import org.bleachhack.util.world.ItemTypes;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -119,7 +120,7 @@ public class AutoTool extends Module {
 					|| (getSetting(2).asToggle().getState()
 							&& speed == bestSpeed && !stack.isDamageableItem()
 							&& mc.player.getInventory().getItem(bestSlot).isDamageableItem()
-							&& EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, mc.player.getInventory().getItem(bestSlot)) == 0)) {
+							&& EnchantUtils.level(Enchantments.SILK_TOUCH, mc.player.getInventory().getItem(bestSlot)) == 0)) {
 				bestSpeed = speed;
 				bestSlot = slot;
 			}
@@ -129,14 +130,14 @@ public class AutoTool extends Module {
 	}
 
 	private float getMiningSpeed(ItemStack stack, BlockState state) {
-		if ((state.getBlock() == Blocks.BAMBOO || state.getBlock() == Blocks.BAMBOO_SAPLING) && stack.getItem() instanceof SwordItem) {
+		if ((state.getBlock() == Blocks.BAMBOO || state.getBlock() == Blocks.BAMBOO_SAPLING) && ItemTypes.isSword(stack)) {
 			return Integer.MAX_VALUE;
 		}
 
 		float speed = stack.getDestroySpeed(state);
 
 		if (speed > 1) {
-			int efficiency = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.EFFICIENCY, stack);
+			int efficiency = EnchantUtils.level(Enchantments.EFFICIENCY, stack);
 			if (efficiency > 0 && !stack.isEmpty())
 				speed += efficiency * efficiency + 1;
 		}

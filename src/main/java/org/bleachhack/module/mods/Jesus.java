@@ -62,6 +62,6 @@ public class Jesus extends Module {
 		BlockPos bp = BlockPos.containing(pos);
 		FluidState state = mc.level.getFluidState(bp);
 
-		return !state.isEmpty() && pos.y - bp.getY() <= state.getHeight();
+		return !state.isEmpty() && pos.y - bp.getY() <= state.getHeight(mc.level, bp);
 	}
 }

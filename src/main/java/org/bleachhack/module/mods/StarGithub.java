@@ -8,6 +8,8 @@
  */
 package org.bleachhack.module.mods;
 
+import java.net.URI;
+import com.mojang.blaze3d.Blaze3D;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 
@@ -21,7 +23,7 @@ public class StarGithub extends Module {
 
 	public void onEnable(boolean inWorld) {
 		try {
-			Util.getPlatform().openUrl("https://github.com/BleachDev/BleachHack");
+			Blaze3D.openUri(URI.create("https://github.com/BleachDev/BleachHack"));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

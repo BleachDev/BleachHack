@@ -212,7 +212,7 @@ public class CrystalAura extends Module {
 
 				Vec3 eyeVec = mc.player.getEyePosition();
 
-				Vec3 vec = Vec3.atCenterOf(block, 1);
+				Vec3 vec = Vec3.upFromBottomCenterOf(block, 1);
 				Direction dir = null;
 				for (Direction d : Direction.values()) {
 					Vec3 vd = WorldUtils.getLegitLookPos(block, d, true, 5);

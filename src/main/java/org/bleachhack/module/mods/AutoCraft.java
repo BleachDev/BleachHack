@@ -1,5 +1,7 @@
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.Items;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -64,9 +66,11 @@ public class AutoCraft extends Module {
 
 		for (var recipeResultCollection : recipeResultCollectionList) {
 			for (var recipe : recipeResultCollection.getRecipes()) {
-				var output = recipe.provider().getResult(mc.getConnection().registryAccess()).getItem();
+				// 26.3: a recipe's result is read from its display with a level context; crafting uses its id.
+				var results = recipe.resultItems(SlotDisplayContext.fromLevel(mc.level));
+				var output = results.isEmpty() ? Items.AIR : results.get(0).getItem();
 				if (getSetting(0).asList(Item.class).contains(output)) {
-					mc.gameMode.handlePlaceRecipe(currentScreenHandler.containerId, recipe, craftAll);
+					mc.gameMode.handlePlaceRecipe(currentScreenHandler.containerId, recipe.id(), craftAll);
 					mc.gameMode.handleContainerInput(currentScreenHandler.containerId, 0, 0,
 							drop ? ContainerInput.THROW : ContainerInput.QUICK_MOVE, mc.player);
 

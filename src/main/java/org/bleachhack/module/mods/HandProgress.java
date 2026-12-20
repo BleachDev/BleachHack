@@ -28,22 +28,22 @@ public class HandProgress extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		AccessorHeldItemRenderer accessor = (AccessorHeldItemRenderer) mc.gameRenderer.itemInHandRenderer;
+		AccessorHeldItemRenderer accessor = (AccessorHeldItemRenderer) mc.player.firstPersonHandsAndItems();
 
 		// Refresh the item held in hand every tick
-		accessor.setMainHand(mc.player.getMainHandItem());
-		accessor.setOffHand(mc.player.getOffhandItem());
+		accessor.setMainHandItem(mc.player.getMainHandItem());
+		accessor.setOffHandItem(mc.player.getOffhandItem());
 
 		// Set the item render height
 		float mainHand = getSetting(2).asToggle().getState() 
 				? getSetting(0).asSlider().getValueFloat()
-						: Math.min(accessor.getEquipProgressMainHand(), getSetting(0).asSlider().getValueFloat());
+						: Math.min(accessor.getMainHandHeight(), getSetting(0).asSlider().getValueFloat());
 
 		float offHand = getSetting(2).asToggle().getState() 
 				? getSetting(1).asSlider().getValueFloat()
-						: Math.min(accessor.getEquipProgressOffHand(), getSetting(1).asSlider().getValueFloat());
+						: Math.min(accessor.getOffHandHeight(), getSetting(1).asSlider().getValueFloat());
 		
-		accessor.setEquipProgressMainHand(mainHand);
-		accessor.setEquipProgressOffHand(offHand);
+		accessor.setMainHandHeight(mainHand);
+		accessor.setOffHandHeight(offHand);
 	}
 }

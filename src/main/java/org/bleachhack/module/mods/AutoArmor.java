@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.ItemTypes;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -22,13 +23,9 @@ import org.bleachhack.util.BleachQueue;
 
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TieredItem;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.inventory.ContainerInput;
 
@@ -76,9 +73,9 @@ public class AutoArmor extends Module {
 						if (mc.player.getInventory().getItem(s).isEmpty()) {
 							mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, armorSlot, 1, ContainerInput.QUICK_MOVE, mc.player);
 							return;
-						} else if (!(mc.player.getInventory().getItem(s).getItem() instanceof TieredItem)
-								&& !(mc.player.getInventory().getItem(s).getItem() instanceof ArmorItem)
-								&& !(mc.player.getInventory().getItem(s).getItem() instanceof ElytraItem)
+						} else if (!ItemTypes.isTool(mc.player.getInventory().getItem(s))
+								&& !ItemTypes.isArmor(mc.player.getInventory().getItem(s))
+								&& !ItemTypes.isElytra(mc.player.getInventory().getItem(s))
 								&& mc.player.getInventory().getItem(s).getItem() != Items.TOTEM_OF_UNDYING && forceMoveSlot == -1) {
 							forceMoveSlot = s;
 						}
@@ -104,8 +101,8 @@ public class AutoArmor extends Module {
 			int prot = getProtection(mc.player.getInventory().getItem(s));
 
 			if (prot > 0) {
-				EquipmentSlot slot = (mc.player.getInventory().getItem(s).getItem() instanceof ElytraItem
-						? EquipmentSlot.CHEST : ((ArmorItem) mc.player.getInventory().getItem(s).getItem()).getSlotType());
+				EquipmentSlot slot = ItemTypes.isElytra(mc.player.getInventory().getItem(s))
+						? EquipmentSlot.CHEST : ItemTypes.getSlot(mc.player.getInventory().getItem(s));
 
 				for (Entry<EquipmentSlot, int[]> e: armorMap.entrySet()) {
 					if (e.getKey() == slot) {
@@ -145,11 +142,11 @@ public class AutoArmor extends Module {
 	}
 
 	private int getProtection(ItemStack is) {
-		if (is.getItem() instanceof ArmorItem || is.getItem() == Items.ELYTRA) {
+		if (ItemTypes.isArmor(is) || ItemTypes.isElytra(is)) {
 			int prot = 0;
 
-			if (is.getItem() instanceof ElytraItem) {
-				if (!ElytraItem.isUsable(is))
+			if (ItemTypes.isElytra(is)) {
+				if (!ItemTypes.isUsableElytra(is))
 					return 0;
 
 				if (getSetting(1).asToggle().getState()) {
@@ -162,13 +159,10 @@ public class AutoArmor extends Module {
 			}
 
 			if (is.isEnchanted()) {
-				for (Entry<Enchantment, Integer> e: EnchantmentHelper.getEnchantmentTags(is).entrySet()) {
-					if (e.getKey() instanceof ProtectionEnchantment)
-						prot += e.getValue();
-				}
+				prot += ItemTypes.getProtectionLevels(is);
 			}
 
-			return (is.getItem() instanceof ArmorItem ? ((ArmorItem) is.getItem()).getProtection() : 0) + prot;
+			return ItemTypes.getArmor(is) + prot;
 		} else if (!is.isEmpty()) {
 			return 0;
 		}

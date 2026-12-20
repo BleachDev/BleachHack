@@ -11,27 +11,28 @@ package org.bleachhack.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import net.minecraft.client.renderer.item.ItemInHandRenderer;
+import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.world.item.ItemStack;
 
-@Mixin(ItemInHandRenderer.class)
+// 26.3: the held items and their equip heights moved to LocalPlayer.firstPersonHandsAndItems().
+@Mixin(FirstPersonHandsAndItems.class)
 public interface AccessorHeldItemRenderer {
 
 	@Accessor
-	void setMainHand(ItemStack value);
+	void setMainHandItem(ItemStack value);
 
 	@Accessor
-	void setOffHand(ItemStack value);
+	void setOffHandItem(ItemStack value);
 
 	@Accessor
-	float getEquipProgressMainHand();
+	float getMainHandHeight();
 
 	@Accessor
-	void setEquipProgressMainHand(float value);
+	void setMainHandHeight(float value);
 
 	@Accessor
-	float getEquipProgressOffHand();
+	float getOffHandHeight();
 
 	@Accessor
-	void setEquipProgressOffHand(float value);
+	void setOffHandHeight(float value);
 }

@@ -44,31 +44,31 @@ public class RotationSnap extends Module {
 			int yAngle = yMode == 0 ? 45 : yMode == 1 ? 30 : yMode == 2 ? 15 : 90;
 			int pAngle = pMode == 0 ? 45 : pMode == 1 ? 30 : pMode == 2 ? 15 : 90;
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LEFT) && !lDown) {
+			if (InputConstants.isKeyDown(InputConstants.KEY_LEFT) && !lDown) {
 				mc.player.setYRot(mc.player.getYRot() - yAngle);
 				lDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LEFT)) {
+			} else if (!InputConstants.isKeyDown(InputConstants.KEY_LEFT)) {
 				lDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_RIGHT) && !rDown) {
+			if (InputConstants.isKeyDown(InputConstants.KEY_RIGHT) && !rDown) {
 				mc.player.setYRot(mc.player.getYRot() + yAngle);
 				rDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_RIGHT)) {
+			} else if (!InputConstants.isKeyDown(InputConstants.KEY_RIGHT)) {
 				rDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_UP) && !uDown) {
+			if (InputConstants.isKeyDown(InputConstants.KEY_UP) && !uDown) {
 				mc.player.setXRot(Mth.clamp(mc.player.getXRot() - pAngle, -90, 90));
 				uDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_UP)) {
+			} else if (!InputConstants.isKeyDown(InputConstants.KEY_UP)) {
 				uDown = false;
 			}
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_DOWN) && !dDown) {
+			if (InputConstants.isKeyDown(InputConstants.KEY_DOWN) && !dDown) {
 				mc.player.setXRot(Mth.clamp(mc.player.getXRot() + pAngle, -90, 90));
 				dDown = true;
-			} else if (!InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_DOWN)) {
+			} else if (!InputConstants.isKeyDown(InputConstants.KEY_DOWN)) {
 				dDown = false;
 			}
 		}

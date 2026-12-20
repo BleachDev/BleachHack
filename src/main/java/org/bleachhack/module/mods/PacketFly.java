@@ -65,8 +65,8 @@ public class PacketFly extends Module {
 		if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
 			ClientboundPlayerPositionPacket p = (ClientboundPlayerPositionPacket) event.getPacket();
 
-			p.yRot = mc.player.getYRot();
-			p.xRot = mc.player.getXRot();
+			p.change().yRot = mc.player.getYRot();
+			p.change().xRot = mc.player.getXRot();
 
 			if (getSetting(4).asToggle().getState()) {
 				event.setCancelled(true);
@@ -101,22 +101,22 @@ public class PacketFly extends Module {
 		Vec3 forward = new Vec3(0, 0, hspeed).yRot(-(float) Math.toRadians(mc.player.getYRot()));
 		Vec3 moveVec = Vec3.ZERO;
 
-		if (mc.player.input.pressingForward) {
+		if (mc.player.input.keyPresses.forward()) {
 			moveVec = moveVec.add(forward);
 		}
-		if (mc.player.input.pressingBack) {
+		if (mc.player.input.keyPresses.backward()) {
 			moveVec = moveVec.add(forward.reverse());
 		}
-		if (mc.player.input.jumping) {
+		if (mc.player.input.keyPresses.jump()) {
 			moveVec = moveVec.add(0, vspeed, 0);
 		}
-		if (mc.player.input.sneaking) {
+		if (mc.player.input.keyPresses.shift()) {
 			moveVec = moveVec.add(0, -vspeed, 0);
 		}
-		if (mc.player.input.pressingLeft) {
+		if (mc.player.input.keyPresses.left()) {
 			moveVec = moveVec.add(forward.yRot((float) Math.toRadians(90)));
 		}
-		if (mc.player.input.pressingRight) {
+		if (mc.player.input.keyPresses.right()) {
 			moveVec = moveVec.add(forward.yRot((float) -Math.toRadians(90)));
 		}
 
@@ -132,7 +132,7 @@ public class PacketFly extends Module {
 			//target.noClip = true;
 			target.absSnapTo(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYRot(), mc.player.getXRot());
 			if (target != mc.player) {
-				mc.player.connection.send(new ServerboundMoveVehiclePacket(target));
+				mc.player.connection.send(ServerboundMoveVehiclePacket.fromEntity(target));
 			} else {
 				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y, cachedPos.z, false, mc.player.horizontalCollision));
 				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true, mc.player.horizontalCollision));

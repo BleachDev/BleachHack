@@ -8,6 +8,8 @@
  */
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.ItemTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import org.apache.commons.lang3.RandomUtils;
 import org.bleachhack.event.events.EventClientMove;
 import org.bleachhack.event.events.EventPacket;
@@ -101,7 +103,7 @@ public class ElytraFly extends Module {
 			case 3:
 				if (shouldPacketFly()) {
 					mc.player.setDeltaMovement(vec3d);
-					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_FALL_FLYING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
 					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(
 							mc.player.getX() + vec3d.x, mc.player.getY() + vec3d.y, mc.player.getZ() + vec3d.z, true, mc.player.horizontalCollision));
 				}
@@ -151,8 +153,8 @@ public class ElytraFly extends Module {
 		if (getSetting(0).asMode().getMode() == 4 && shouldPacketFly() && event.getPacket() instanceof ClientboundPlayerPositionPacket) {
 			ClientboundPlayerPositionPacket p = (ClientboundPlayerPositionPacket) event.getPacket();
 
-			p.yRot = mc.player.getYRot();
-			p.xRot = mc.player.getXRot();
+			p.change().yRot = mc.player.getYRot();
+			p.change().xRot = mc.player.getXRot();
 		}
 	}
 
@@ -175,6 +177,6 @@ public class ElytraFly extends Module {
 	private boolean shouldPacketFly() {
 		return !mc.player.onGround()
 				&& !mc.options.keyShift.isDown()
-				&& mc.player.getInventory().getArmorValue(2).getItem() == Items.ELYTRA;
+				&& ItemTypes.isElytra(mc.player.getItemBySlot(EquipmentSlot.CHEST));
 	}
 }

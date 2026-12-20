@@ -72,7 +72,7 @@ public class HoleESP extends Module {
 
 			int dist = getSetting(0).asSlider().getValueInt();
 
-			for (BlockPos pos : BlockPos.withinManhattan(mc.player.blockPosition(), dist, dist, dist)) {
+			for (BlockPos pos : BlockPos.withinClippedManhattan(mc.player.blockPosition(), dist, dist, dist)) {
 				if (!mc.level.isInWorldBounds(pos.below())
 						|| (mc.level.getBlockState(pos.below()).getBlock() != Blocks.BEDROCK
 						&& mc.level.getBlockState(pos.below()).getBlock() != Blocks.OBSIDIAN)

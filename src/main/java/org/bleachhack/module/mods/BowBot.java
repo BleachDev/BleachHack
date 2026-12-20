@@ -53,7 +53,7 @@ public class BowBot extends Module {
 
 		if (getSetting(0).asToggle().getState()) {
 			if (mc.player.getMainHandItem().getItem() == Items.CROSSBOW
-					&& (float) mc.player.getTicksUsingItem() / (float) CrossbowItem.getChargeDuration(mc.player.getMainHandItem()) >= 1f) {
+					&& (float) mc.player.getTicksUsingItem() / (float) CrossbowItem.getChargeDuration(mc.player.getMainHandItem(), mc.player) >= 1f) {
 				mc.player.stopUsingItem();
 				mc.player.connection.send(new ServerboundPlayerActionPacket(Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.UP));
 				mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
@@ -69,7 +69,7 @@ public class BowBot extends Module {
 		if (aimToggle.getState()) {
 			LivingEntity target = Streams.stream(mc.level.entitiesForRendering())
 					.filter(e -> EntityUtils.isAttackable(e, true)
-							&& (!aimToggle.getChild(3).asToggle().getState() || mc.player.canSee(e)))
+							&& (!aimToggle.getChild(3).asToggle().getState() || mc.player.hasLineOfSight(e)))
 					.filter(e -> (aimToggle.getChild(0).asToggle().getState() && EntityUtils.isPlayer(e))
 							|| (aimToggle.getChild(1).asToggle().getState() && EntityUtils.isMob(e))
 							|| (aimToggle.getChild(2).asToggle().getState() && EntityUtils.isAnimal(e)))

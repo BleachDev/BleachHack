@@ -3,6 +3,7 @@
  */
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.EnchantUtils;
 import java.util.Comparator;
 
 import org.bleachhack.event.events.EventTick;
@@ -78,7 +79,7 @@ public class AutoFish extends Module {
 			if (is.getItem() != Items.FISHING_ROD)
 				return -1;
 
-			return EnchantmentHelper.getEnchantmentTags(is).values().stream().mapToInt(Integer::intValue).sum();
+			return EnchantUtils.totalLevels(is);
 		}));
 
 		if (mc.player.getInventory().getItem(slot).getItem() == Items.FISHING_ROD) {

@@ -66,7 +66,7 @@ public class Freecam extends Module {
 		}
 
 		if (mc.player.isSprinting()) {
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
 		}
 
 		prevFlying = mc.player.getAbilities().flying;
@@ -83,7 +83,7 @@ public class Freecam extends Module {
 			mc.player.getAbilities().flying = prevFlying;
 			mc.player.getAbilities().setFlyingSpeed(prevFlySpeed);
 	
-			mc.player.setWantedPosition(playerPos[0], playerPos[1], playerPos[2], playerRot[0], playerRot[1]);
+			mc.player.absSnapTo(playerPos[0], playerPos[1], playerPos[2], playerRot[0], playerRot[1]);
 			mc.player.setDeltaMovement(Vec3.ZERO);
 	
 			if (riding != null && mc.level.getEntity(riding.getId()) != null) {

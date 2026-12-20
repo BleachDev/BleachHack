@@ -8,6 +8,8 @@
  */
 package org.bleachhack.util.world;
 
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,7 +84,7 @@ public class WorldUtils {
 
 		for (int x = -viewDist; x <= viewDist; x++) {
 			for (int z = -viewDist; z <= viewDist; z++) {
-				LevelChunk chunk = mc.level.getChunkSource().getChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
+				LevelChunk chunk = mc.level.getChunk((int) mc.player.getX() / 16 + x, (int) mc.player.getZ() / 16 + z);
 
 				if (chunk != null) {
 					chunks.add(chunk);
@@ -140,22 +142,22 @@ public class WorldUtils {
 			return false;
 
 		for (Direction d : Direction.values()) {
-			if (!mc.level.isInBuildLimit(pos.offset(d)))
+			if (!mc.level.isInWorldBounds(pos.relative(d)))
 				continue;
 
-			Block neighborBlock = mc.level.getBlockState(pos.offset(d)).getBlock();
+			Block neighborBlock = mc.level.getBlockState(pos.relative(d)).getBlock();
 
 			if (!airPlace && neighborBlock.defaultBlockState().canBeReplaced())
 				continue;
 
-			Vec3 vec = getLegitLookPos(pos.offset(d), d.getOpposite(), true, 5);
+			Vec3 vec = getLegitLookPos(pos.relative(d), d.getOpposite(), true, 5);
 
 			if (vec == null) {
 				if (forceLegit) {
 					continue;
 				}
 
-				vec = getLegitLookPos(pos.offset(d), d.getOpposite(), false, 5);
+				vec = getLegitLookPos(pos.relative(d), d.getOpposite(), false, 5);
 
 				if (vec == null) {
 					continue;
@@ -176,20 +178,19 @@ public class WorldUtils {
 			}
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock)) {
-				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.PRESS_SHIFT_KEY));
+				sendShift(true);
 			}
 
+			// 26.3: the server plays the use swing itself, there's no swing packet to send.
 			if (swingHand) {
 				mc.player.swing(hand, SwingAnimation.DEFAULT, false);
-			} else {
-				mc.player.connection.send(ServerboundPunchPacket.INSTANCE);
 			}
 
 			mc.gameMode.useItemOn(mc.player, hand,
-					new BlockHitResult(Vec3.atCenterOf(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.offset(d), false));
+					new BlockHitResult(Vec3.atCenterOf(pos), airPlace ? d : d.getOpposite(), airPlace ? pos : pos.relative(d), false));
 
 			if (RIGHTCLICKABLE_BLOCKS.contains(neighborBlock))
-				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.RELEASE_SHIFT_KEY));
+				sendShift(false);
 
 			mc.player.getInventory().setSelectedSlot(prevSlot);
 
@@ -305,5 +306,12 @@ public class WorldUtils {
 		}
 
 		return top;
+	}
+
+	/** 26.3: sneaking is sent as part of the player's input (it was a PRESS/RELEASE_SHIFT_KEY command packet). */
+	public static void sendShift(boolean shift) {
+		Input last = mc.player.getLastSentInput();
+		mc.player.connection.send(new ServerboundPlayerInputPacket(
+				new Input(last.forward(), last.backward(), last.left(), last.right(), last.jump(), shift, last.sprint())));
 	}
 }

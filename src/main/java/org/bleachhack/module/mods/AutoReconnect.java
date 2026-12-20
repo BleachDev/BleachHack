@@ -8,7 +8,6 @@
  */
 package org.bleachhack.module.mods;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.bleachhack.event.events.EventOpenScreen;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -51,7 +50,7 @@ public class AutoReconnect extends Module {
 	public void sendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ClientIntentionPacket) {
 			ClientIntentionPacket packet = (ClientIntentionPacket) event.getPacket();
-			server = new ServerData("Server", packet.hostName() + ":" + packet.port(), ServerData.ServerType.LAN);
+			server = new ServerData("Server", packet.hostName() + ":" + packet.port(), ServerData.Type.LAN);
 		}
 	}
 
@@ -62,7 +61,7 @@ public class AutoReconnect extends Module {
 		private Button reconnectButton;
 
 		public NewDisconnectScreen(DisconnectedScreen screen) {
-			super(screen.parent, screen.getTitle(), screen.reason);
+			super(screen.parent, screen.getTitle(), screen.details);
 		}
 
 		public void init() {
@@ -73,7 +72,7 @@ public class AutoReconnect extends Module {
 
 			addRenderableWidget(Button.builder(Component.literal("Reconnect"), button -> {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parseString(server.ip), server, false);
+					ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parseString(server.ip), server, false, null);
 			}).pos(width / 2 - 100, buttonH + 22).size(200, 20).build());
 			reconnectButton = addRenderableWidget(Button.builder(Component.empty(), button -> {
 				getSetting(0).asToggle().setValue(!getSetting(0).asToggle().getState());
@@ -81,8 +80,9 @@ public class AutoReconnect extends Module {
 			}).pos(width / 2 - 100, buttonH + 44).size(200, 20).build());
 		}
 
-		public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
-			super.render(drawContext, mouseX, mouseY, delta);
+		@Override
+		public void tick() {
+			super.tick();
 
 			int startTime = (int) (getSetting(0).asToggle().getChild(0).asSlider().getValue() * 1000);
 			reconnectButton.setMessage(Component.literal(
@@ -92,7 +92,7 @@ public class AutoReconnect extends Module {
 
 			if (reconnectTime + startTime < System.currentTimeMillis() && getSetting(0).asToggle().getState()) {
 				if (server != null)
-					ConnectScreen.connect(new JoinMultiplayerScreen(new TitleScreen()), client, ServerAddress.parseString(server.ip), server, false);
+					ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), minecraft, ServerAddress.parseString(server.ip), server, false, null);
 			}
 		}
 

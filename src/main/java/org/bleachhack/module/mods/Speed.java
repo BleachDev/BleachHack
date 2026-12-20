@@ -98,7 +98,7 @@ public class Speed extends Module {
 				mc.player.jumpFromGround();
 			} else if (mc.player.getDeltaMovement().y > 0) {
 				mc.player.setDeltaMovement(mc.player.getDeltaMovement().x * speeds, -1, mc.player.getDeltaMovement().z * speeds);
-				mc.player.input.leftImpulse += 1.5F;
+				mc.player.xxa += 1.5F;
 			}
 
 			/* Bhop */

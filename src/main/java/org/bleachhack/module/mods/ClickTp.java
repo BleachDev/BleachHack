@@ -65,7 +65,7 @@ public class ClickTp extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LSHIFT)) {
+		if (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)) {
 			pos = null;
 			dir = null;
 			return;

@@ -13,7 +13,7 @@ import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 
-import net.minecraft.world.item.ElytraItem;
+import org.bleachhack.util.world.ItemTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.ContainerInput;
@@ -33,13 +33,13 @@ public class ElytraReplace extends Module {
 
 		int chestSlot = 38;
 		ItemStack chest = mc.player.getInventory().getItem(chestSlot);
-		if (chest.getItem() instanceof ElytraItem && chest.getDamageValue() == (Items.ELYTRA.getMaxDamage() - 1)) {
+		if (ItemTypes.isElytra(chest) && chest.getDamageValue() == chest.getMaxDamage() - 1) {
 			// search inventory for elytra
 
 			Integer elytraSlot = null;
 			for (int slot = 0; slot < 36; slot++) {
 				ItemStack stack = mc.player.getInventory().getItem(slot);
-				if (stack.getItem() instanceof ElytraItem && stack.getDamageValue() != (Items.ELYTRA.getMaxDamage() - 1)) {
+				if (ItemTypes.isElytra(stack) && stack.getDamageValue() != stack.getMaxDamage() - 1) {
 					elytraSlot = slot;
 					break;
 				}

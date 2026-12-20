@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.EnchantUtils;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -106,7 +107,7 @@ public class AutoEXP extends Module {
 			}
 
 			for (int i = 5; i <= 8; i++) {
-				if (i != slot && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, mc.player.containerMenu.getSlot(i).getItem()) != 0) {
+				if (i != slot && EnchantUtils.level(Enchantments.MENDING, mc.player.containerMenu.getSlot(i).getItem()) != 0) {
 					for (int j = 1; j <= 4; j++) {
 						ItemStack craftingStack = mc.player.containerMenu.getSlot(j).getItem();
 						if (!craftingStack.isDamageableItem()) {
@@ -142,11 +143,8 @@ public class AutoEXP extends Module {
 					for (int t = 0; t < toThrow; t++) {
 						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getItem(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
-							mc.player.connection.send(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
-							ItemStack itemStack2 = mc.player.getMainHandItem().use(mc.level, mc.player, InteractionHand.MAIN_HAND).getValue();
-							if (itemStack2 != mc.player.getMainHandItem()) {
-								mc.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
-							}
+							// 26.3: use goes through the game mode, which sends the use packet with a sequence id.
+							mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
 
 							xpNeeded--;
 						}

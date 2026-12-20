@@ -89,8 +89,8 @@ public class ArrowJuke extends Module {
 		double speed = getSetting(1).asSlider().getValue();
 
 		List<Vec3> list = new ArrayList<>(Arrays.asList(
-				arrowVec.subtract(0, arrowVec.y, 0).normalize().multiply(speed).rotateY((float) -Math.toRadians(90f)),
-				arrowVec.subtract(0, arrowVec.y, 0).normalize().multiply(speed).rotateY((float) Math.toRadians(90f))));
+				arrowVec.subtract(0, arrowVec.y, 0).normalize().scale(speed).yRot((float) -Math.toRadians(90f)),
+				arrowVec.subtract(0, arrowVec.y, 0).normalize().scale(speed).yRot((float) Math.toRadians(90f))));
 
 		Collections.shuffle(list);
 

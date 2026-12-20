@@ -7,7 +7,9 @@ import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
 
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.world.entity.player.Input;
+import org.bleachhack.util.world.WorldUtils;
 
 public class Sneak extends Module {
 
@@ -24,7 +26,7 @@ public class Sneak extends Module {
 		mc.options.keyShift.setDown(false);
 
 		if (inWorld)
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY));
+			WorldUtils.sendShift(false);
 	
 		super.onDisable(inWorld);
 	}
@@ -35,7 +37,7 @@ public class Sneak extends Module {
 
 		if (getSetting(0).asMode().getMode() == 1) {
 			if (inWorld)
-				mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
+				WorldUtils.sendShift(true);
 
 			packetSent = true;
 		}
@@ -46,17 +48,19 @@ public class Sneak extends Module {
 		if (getSetting(0).asMode().getMode() == 0) {
 			mc.options.keyShift.setDown(true);
 		} else if (getSetting(0).asMode().getMode() == 1 && !packetSent) {
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
+			WorldUtils.sendShift(true);
 			packetSent = true;
 		}
 	}
 
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof ServerboundPlayerCommandPacket) {
-			ServerboundPlayerCommandPacket p = (ServerboundPlayerCommandPacket) event.getPacket();
-			if (p.getAction() == ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY)
-				event.setCancelled(true);
+		// 26.3: sneaking rides on the input packet, so keep shift set on every one that goes out.
+		if (packetSent && event.getPacket() instanceof ServerboundPlayerInputPacket p && !p.input().shift()) {
+			Input i = p.input();
+			event.setCancelled(true);
+			mc.player.connection.send(new ServerboundPlayerInputPacket(
+					new Input(i.forward(), i.backward(), i.left(), i.right(), i.jump(), true, i.sprint())));
 		}
 	}
 }

@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.bleachhack.setting.SettingDataHandlers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
@@ -45,22 +44,21 @@ public class SettingItemList extends SettingList<Item> {
 		if (item == null || item == Items.AIR) {
 			super.renderItem(mc, drawContext, item, x, y, w, h);
 		} else {
-			RenderSystem.getModelViewStack().push();
+			drawContext.pose().pushMatrix();
 
 			float scale = (h - 2) / 16f;
 			float offset = 1f / scale;
 
-			RenderSystem.getModelViewStack().scale(scale, scale);
+			drawContext.pose().scale(scale, scale);
 
 			drawContext.item(new ItemStack(item), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
 
-			RenderSystem.getModelViewStack().popPose();
-			RenderSystem.applyModelViewMatrix();
+			drawContext.pose().popMatrix();
 		}
 	}
 
 	@Override
 	public Component getName(Item item) {
-		return item.getName();
+		return item.getName(new ItemStack(item));
 	}
 }

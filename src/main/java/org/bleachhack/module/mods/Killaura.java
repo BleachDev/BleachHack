@@ -73,7 +73,7 @@ public class Killaura extends Module {
 		int reqDelay = (int) Math.rint(20 / getSetting(12).asSlider().getValue());
 
 		boolean cooldownDone = getSetting(10).asToggle().getState()
-				? mc.player.getAttackCooldownProgress(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)) == 1.0f
+				? mc.player.getAttackStrengthScale(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)) == 1.0f
 				: (delay > reqDelay || reqDelay == 0);
 
 		if (cooldownDone) {
@@ -87,13 +87,13 @@ public class Killaura extends Module {
 				boolean wasSprinting = mc.player.isSprinting();
 
 				if (wasSprinting)
-					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
 
 				mc.gameMode.attack(mc.player, e);
 				mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
 				if (wasSprinting)
-					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
 
 				delay = 0;
 			}

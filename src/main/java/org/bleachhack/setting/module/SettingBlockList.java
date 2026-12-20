@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.bleachhack.setting.SettingDataHandlers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.client.Minecraft;
@@ -45,17 +44,16 @@ public class SettingBlockList extends SettingList<Block> {
 		if (item == null || item.asItem() == Items.AIR) {
 			super.renderItem(mc, drawContext, item, x, y, w, h);
 		} else {
-			RenderSystem.getModelViewStack().push();
+			drawContext.pose().pushMatrix();
 
 			float scale = (h - 2) / 16f;
 			float offset = 1f / scale;
 
-			RenderSystem.getModelViewStack().scale(scale, scale);
+			drawContext.pose().scale(scale, scale);
 
 			drawContext.item(new ItemStack(item.asItem()), (int) ((x + 1) * offset), (int) ((y + 1) * offset));
 
-			RenderSystem.getModelViewStack().popPose();
-			RenderSystem.applyModelViewMatrix();
+			drawContext.pose().popMatrix();
 		}
 	}
 

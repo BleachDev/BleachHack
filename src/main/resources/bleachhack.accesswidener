@@ -1,4 +1,119 @@
 accessWidener    v1    official
 
-# PARKED(26.3): every entry is parked. The originals are in porting/all-accesswidener.txt.
-# Bring an entry back when a feature you port needs it, after checking the name against 26.3.
+
+## =========== Misc ===========
+
+
+# ClientPlayerInteractionManager
+# - For Nuker to get the current breaking progress
+accessible    field    net/minecraft/client/multiplayer/MultiPlayerGameMode    destroyDelay    I
+
+# MinecraftVersion
+# - For ProtocolScreen to make the version constants accessible
+accessible    method    net/minecraft/WorldVersion    name    ()Ljava/lang/String;
+accessible    method    net/minecraft/WorldVersion    protocolVersion    ()I
+accessible    method    net/minecraft/WorldVersion    dataVersion    ()Lnet/minecraft/world/level/storage/DataVersion;
+
+# Minecraft
+# - For AccountManager to change the session
+accessible    field    net/minecraft/client/Minecraft    user    Lnet/minecraft/client/User;
+mutable       field    net/minecraft/client/Minecraft    user    Lnet/minecraft/client/User;
+# - For FastUse to change the item use cooldown and rightclick the mouse
+accessible    method    net/minecraft/client/Minecraft    startUseItem    ()V
+accessible    field    net/minecraft/client/Minecraft    rightClickDelay    I
+# - For UI to get the current FPS
+accessible    field    net/minecraft/client/Minecraft    fps    I
+
+# SoundManager
+# - For NotebotStealer to access soundsystem
+accessible    field    net/minecraft/client/sounds/SoundManager    soundEngine    Lnet/minecraft/client/sounds/SoundEngine;
+accessible    field    net/minecraft/client/sounds/SoundEngine    instanceBySource    Lcom/google/common/collect/Multimap;
+
+## =========== Render ===========
+
+
+# SectionRenderDispatcher
+# - For MixinChunkRebuildTask to overwrite the chunk building method
+accessible    class    net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$CompileTask
+accessible    class    net/minecraft/client/renderer/chunk/SectionCompiler$Results
+accessible    field    net/minecraft/client/renderer/chunk/CompiledSectionMesh    visibilitySet    Lnet/minecraft/client/renderer/chunk/VisibilitySet;
+
+
+
+
+# TextRenderer
+# - Making the font storage accessible so WindowPassTextFieldWidget can override the text renderer
+accessible    method    net/minecraft/client/gui/Font    getGlyphSource    (Lnet/minecraft/network/chat/FontDescription;)Lnet/minecraft/client/gui/GlyphSource;
+
+## =========== Screens ===========
+
+
+# DisconnectedScreen
+# - For AutoReconnect to read the various fields of DisconnectedScreen
+accessible    field    net/minecraft/client/gui/screens/DisconnectedScreen    parent    Lnet/minecraft/client/gui/screens/Screen;
+accessible    field    net/minecraft/client/gui/screens/DisconnectedScreen    details    Lnet/minecraft/network/DisconnectionDetails;
+
+# AbstractContainerScreen
+# - For Peek to get the focused slot
+accessible    field    net/minecraft/client/gui/screens/inventory/AbstractContainerScreen    hoveredSlot    Lnet/minecraft/world/inventory/Slot;
+
+# AbstractSignEditScreen
+# - For AutoSign to read the sign entity from the sign screen
+accessible    field    net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen    sign    Lnet/minecraft/world/level/block/entity/SignBlockEntity;
+
+## =========== Entities ===========
+
+
+# FishingHook
+# - For AutoFish to read if the player hook has caught a fish
+accessible    field    net/minecraft/world/entity/projectile/FishingHook    DATA_BITING    Lnet/minecraft/network/syncher/EntityDataAccessor;
+
+## =========== Packets ===========
+
+
+# ClientboundSetEntityMotionPacket
+# - For NoVelocity to cancel entity velocity
+accessible    field    net/minecraft/network/protocol/game/ClientboundSetEntityMotionPacket    movement    Lnet/minecraft/world/phys/Vec3;
+mutable       field    net/minecraft/network/protocol/game/ClientboundSetEntityMotionPacket    movement    Lnet/minecraft/world/phys/Vec3;
+
+# ClientboundExplodePacket
+# - For NoVelocity to cancel explosion velocity
+accessible    field    net/minecraft/network/protocol/game/ClientboundExplodePacket    playerKnockback    Ljava/util/Optional;
+mutable       field    net/minecraft/network/protocol/game/ClientboundExplodePacket    playerKnockback    Ljava/util/Optional;
+
+# GameMessageS2CPacket
+# - For BetterChat to be able to edit the inbound message
+# accessible    field    net/minecraft/network/packet/s2c/play/GameMessageS2CPacket    message    Lnet/minecraft/text/Text;
+# mutable       field    net/minecraft/network/packet/s2c/play/GameMessageS2CPacket    message    Lnet/minecraft/text/Text;
+
+
+# ServerboundMovePlayerPacket
+# - For AntiHunger, AntiVoid, EntityControl & Flight to change the values in playermove packets
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    y    D
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    y    D
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    yRot    F
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    yRot    F
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    xRot    F
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    xRot    F
+accessible    field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    onGround    Z
+mutable       field    net/minecraft/network/protocol/game/ServerboundMovePlayerPacket    onGround    Z
+
+# ClientboundPlayerPositionPacket
+# - For ElytraFly & PacketFly to change the yaw and pitch
+accessible    field    net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket    change    Lnet/minecraft/world/entity/PositionMoveRotation;
+mutable       field    net/minecraft/network/protocol/game/ClientboundPlayerPositionPacket    change    Lnet/minecraft/world/entity/PositionMoveRotation;
+accessible    field    net/minecraft/world/entity/PositionMoveRotation    yRot    F
+mutable       field    net/minecraft/world/entity/PositionMoveRotation    yRot    F
+accessible    field    net/minecraft/world/entity/PositionMoveRotation    xRot    F
+mutable       field    net/minecraft/world/entity/PositionMoveRotation    xRot    F
+
+# ServerboundMoveVehiclePacket
+# - For EntityControl to change the pitch and yaw of the vehicle
+accessible    field    net/minecraft/network/protocol/game/ServerboundMoveVehiclePacket    movingTo    Lnet/minecraft/core/PositionAndRotation;
+mutable       field    net/minecraft/network/protocol/game/ServerboundMoveVehiclePacket    movingTo    Lnet/minecraft/core/PositionAndRotation;
+
+
+# ServerboundSignUpdatePacket
+# - For ColorSigns to rewrite the outgoing sign lines
+accessible    field    net/minecraft/network/protocol/game/ServerboundSignUpdatePacket    lines    Ljava/util/List;
+mutable       field    net/minecraft/network/protocol/game/ServerboundSignUpdatePacket    lines    Ljava/util/List;

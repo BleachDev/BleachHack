@@ -17,7 +17,6 @@ import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
-import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.world.entity.Entity;
@@ -29,15 +28,16 @@ public class MouseFriend extends Module {
 
 	public MouseFriend() {
 		super("MouseFriend", KEY_UNBOUND, ModuleCategory.MISC, "Adds/Removes friends using a mouse button.",
-				new SettingMode("Button", "Middle", "Right", "MOUSE4", "MOUSE5", "MOUSE6").withDesc("What mouse button to use."));
+				new SettingMode("Button", "Middle", "Right").withDesc("What mouse button to use."));
 	}
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		int setting = getSetting(0).asMode().getMode();
-		int button = setting == 0 ? GLFW.GLFW_MOUSE_BUTTON_MIDDLE : setting == 1 ? GLFW.GLFW_MOUSE_BUTTON_RIGHT : setting + 2;
+		// 26.3: LWJGL's GLFW isn't on the mod classpath; the mouse handler reports the common buttons.
+		// PARKED(26.3): MOUSE4/5/6 support, which needed a raw GLFW poll.
+		boolean pressed = getSetting(0).asMode().getMode() == 0 ? mc.mouseHandler.isMiddlePressed() : mc.mouseHandler.isRightPressed();
 
-		if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), button) == InputConstants.PRESS && !buttonHeld) {
+		if (pressed && !buttonHeld) {
 			buttonHeld = true;
 
 			Optional<Entity> lookingAt = DebugRenderer.getTargetedEntity(mc.player, 200);
@@ -53,7 +53,7 @@ public class MouseFriend extends Module {
 					}
 				}
 			}
-		} else if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), button) == InputConstants.RELEASE) {
+		} else if (!pressed) {
 			buttonHeld = false;
 		}
 	}

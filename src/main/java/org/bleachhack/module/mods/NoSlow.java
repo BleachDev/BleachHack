@@ -112,13 +112,11 @@ public class NoSlow extends Module {
 
 			for (KeyMapping k : new KeyMapping[] { mc.options.keyUp, mc.options.keyDown,
 					mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keySprint }) {
-				k.setPressed(InputConstants.isKeyDown(mc.getWindow().handle(),
-						InputConstants.getKey(k.saveString()).getValue()));
+				k.setDown(InputConstants.isKeyDown(InputConstants.getKey(k.saveString()).getValue()));
 			}
 
 			if (getSetting(6).asToggle().asToggle().getChild(0).asToggle().getState()) {
-				mc.options.keyShift.setPressed(InputConstants.isKeyDown(mc.getWindow().handle(),
-						InputConstants.getKey(mc.options.keyShift.saveString()).getValue()));
+				mc.options.keyShift.setDown(InputConstants.isKeyDown(InputConstants.getKey(mc.options.keyShift.saveString()).getValue()));
 			}
 
 
@@ -141,13 +139,13 @@ public class NoSlow extends Module {
 			float amount = (System.currentTimeMillis() - lastTime) / 10f;
 			lastTime = System.currentTimeMillis();
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LEFT))
+			if (InputConstants.isKeyDown(InputConstants.KEY_LEFT))
 				yaw -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_RIGHT))
+			if (InputConstants.isKeyDown(InputConstants.KEY_RIGHT))
 				yaw += amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_UP))
+			if (InputConstants.isKeyDown(InputConstants.KEY_UP))
 				pitch -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_DOWN))
+			if (InputConstants.isKeyDown(InputConstants.KEY_DOWN))
 				pitch += amount;
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(1).asToggle().getState()) {
@@ -178,7 +176,7 @@ public class NoSlow extends Module {
 	@BleachSubscribe
 	public void onSendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ServerboundContainerClickPacket && getSetting(6).asToggle().asToggle().getChild(1).asToggle().getState()) {
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
 		}
 	}
 

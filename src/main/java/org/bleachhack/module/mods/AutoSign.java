@@ -8,6 +8,8 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import java.util.List;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
@@ -43,7 +45,7 @@ public class AutoSign extends Module {
 	@BleachSubscribe
 	public void sendPacket(EventPacket.Send event) {
 		if (event.getPacket() instanceof ServerboundSignUpdatePacket && text.length < 3) {
-			text = ((ServerboundSignUpdatePacket) event.getPacket()).getLines();
+			text = ((ServerboundSignUpdatePacket) event.getPacket()).lines().toArray(new String[0]);
 		}
 	}
 
@@ -67,7 +69,7 @@ public class AutoSign extends Module {
 			}
 
 			SignBlockEntity sign = ((SignEditScreen) event.getScreen()).sign;
-			mc.player.connection.send(new ServerboundSignUpdatePacket(sign.getBlockPos(), true, text[0], text[1], text[2], text[3]));
+			mc.player.connection.send(new ServerboundSignUpdatePacket(sign.getBlockPos(), List.of(text[0], text[1], text[2], text[3]), SignTextSlot.FRONT));
 		}
 	}
 }

@@ -101,7 +101,7 @@ public class Scaffold extends Module {
 						: getSpiral(mode, BlockPos.containing(placeVec));
 
 		if (getSetting(6).asToggle().getState()
-				&& InputConstants.isKeyDown(mc.getWindow().handle(), InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
+				&& InputConstants.isKeyDown(InputConstants.getKey(mc.options.keyJump.saveString()).getValue())) {
 
 			if (mc.level.getBlockState(mc.player.blockPosition().below()).canBeReplaced()
 					&& !mc.level.getBlockState(mc.player.blockPosition().below(2)).canBeReplaced()

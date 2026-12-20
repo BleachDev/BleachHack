@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import java.util.stream.StreamSupport;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -84,7 +85,7 @@ public class Notebot extends Module {
 
 		timer = -10;
 
-		List<BlockPos> noteblocks = BlockPos.withinManhattanStream(BlockPos.containing(mc.player.getEyePosition()), 4, 4, 4)
+		List<BlockPos> noteblocks = StreamSupport.stream(BlockPos.withinClippedManhattan(BlockPos.containing(mc.player.getEyePosition()), 4, 4, 4).spliterator(), false)
 				.filter(this::isNoteblock)
 				.map(BlockPos::toImmutable)
 				.toList();

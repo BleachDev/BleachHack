@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.event.events.EventPlayerPushed;
 import org.bleachhack.event.events.EventPacket;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -54,17 +55,17 @@ public class NoVelocity extends Module {
 
 		if (event.getPacket() instanceof ClientboundSetEntityMotionPacket && getSetting(0).asToggle().getState()) {
 			ClientboundSetEntityMotionPacket packet = (ClientboundSetEntityMotionPacket) event.getPacket();
-			if (packet.getId() == mc.player.getId()) {
+			if (packet.id() == mc.player.getId()) {
 				double velXZ = getSetting(0).asToggle().getChild(0).asSlider().getValue() / 100;
 				double velY = getSetting(0).asToggle().getChild(1).asSlider().getValue() / 100;
 				
-				double pvelX = (packet.getXa() / 8000d - mc.player.getDeltaMovement().x) * velXZ;
-				double pvelY = (packet.getYa() / 8000d - mc.player.getDeltaMovement().y) * velY;
-				double pvelZ = (packet.getZa() / 8000d - mc.player.getDeltaMovement().z) * velXZ;
+				// 26.3: the packet carries the motion as a Vec3 (it used to be ints scaled by 8000).
+				Vec3 vel = mc.player.getDeltaMovement();
+				double pvelX = (packet.movement().x - vel.x) * velXZ;
+				double pvelY = (packet.movement().y - vel.y) * velY;
+				double pvelZ = (packet.movement().z - vel.z) * velXZ;
 
-				packet.xa = (int) (pvelX * 8000 + mc.player.getDeltaMovement().x * 8000);
-				packet.ya = (int) (pvelY * 8000 + mc.player.getDeltaMovement().y * 8000);
-				packet.za = (int) (pvelZ * 8000 + mc.player.getDeltaMovement().z * 8000);
+				packet.movement = new Vec3(pvelX + vel.x, pvelY + vel.y, pvelZ + vel.z);
 			}
 		} else if (event.getPacket() instanceof ClientboundExplodePacket && getSetting(1).asToggle().getState()) {
 			ClientboundExplodePacket packet = (ClientboundExplodePacket) event.getPacket();
@@ -72,9 +73,7 @@ public class NoVelocity extends Module {
 			double velXZ = getSetting(1).asToggle().getChild(0).asSlider().getValue() / 100;
 			double velY = getSetting(1).asToggle().getChild(1).asSlider().getValue() / 100;
 			
-			packet.knockbackX = (float) (packet.getKnockbackX() * velXZ);
-			packet.knockbackY = (float) (packet.getKnockbackY() * velY);
-			packet.knockbackZ = (float) (packet.getKnockbackZ() * velXZ);
+			packet.playerKnockback = packet.playerKnockback().map(kb -> new Vec3(kb.x * velXZ, kb.y * velY, kb.z * velXZ));
 		}
 	}
 

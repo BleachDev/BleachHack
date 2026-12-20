@@ -1,5 +1,6 @@
 package org.bleachhack.module.mods;
 
+import org.bleachhack.util.world.EnchantUtils;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -79,18 +80,14 @@ public class AutoGrind extends Module {
 
 	private int getEnchantCount(ItemStack stack) {
 		// get the number of entries from EnchantmentHelper.get(stack)
-		return EnchantmentHelper.getEnchantmentTags(stack).size();
+		return stack.getEnchantments().size();
 	}
 
 	private int getCurseCount(ItemStack stack) {
 		// needed as EnchantmentHelper's curse checks are bugged for Enchanted Books
 		int curses = 0;
-		if (EnchantmentHelper.getEnchantmentTags(stack).containsKey(Enchantments.BINDING_CURSE)) {
-			curses += EnchantmentHelper.getEnchantmentTags(stack).get(Enchantments.BINDING_CURSE);
-		}
-		if (EnchantmentHelper.getEnchantmentTags(stack).containsKey(Enchantments.VANISHING_CURSE)) {
-			curses += EnchantmentHelper.getEnchantmentTags(stack).get(Enchantments.VANISHING_CURSE);
-		}
+		curses += EnchantUtils.level(Enchantments.BINDING_CURSE, stack);
+		curses += EnchantUtils.level(Enchantments.VANISHING_CURSE, stack);
 		return curses;
 	}
 }

@@ -20,13 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventClientMove;
 import org.bleachhack.event.events.EventSendMovementPackets;
+import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleManager;
-import org.bleachhack.module.mods.BetterPortal;
-import org.bleachhack.module.mods.EntityControl;
-import org.bleachhack.module.mods.Freecam;
-import org.bleachhack.module.mods.NoSlow;
-import org.bleachhack.module.mods.SafeWalk;
-import org.bleachhack.module.mods.Scaffold;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -59,7 +54,7 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
 	// 26.3: the item-use slowdown is applied in modifyInput.
 	@Redirect(method = "modifyInput", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"), require = 0)
 	private boolean tickMovement_isUsingItem(LocalPlayer player) {
-		NoSlow noSlow = ModuleManager.getModule(NoSlow.class);
+		Module noSlow = ModuleManager.getModule("NoSlow");
 		if (noSlow != null && noSlow.isEnabled() && noSlow.getSetting(5).asToggle().getState())
 			return false;
 
@@ -83,14 +78,14 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Inject(method = "moveTowardsClosestSpace", at = @At("HEAD"), cancellable = true)
 	private void pushOutOfBlocks(double x, double z, CallbackInfo ci) {
-		Freecam freecam = ModuleManager.getModule(Freecam.class);
+		Module freecam = ModuleManager.getModule("Freecam");
 		if (freecam != null && freecam.isEnabled()) {
 			ci.cancel();
 		}
 	}
 
 	private static boolean keepScreensInPortal() {
-		BetterPortal portal = ModuleManager.getModule(BetterPortal.class);
+		Module portal = ModuleManager.getModule("BetterPortal");
 		return portal != null && portal.isEnabled() && portal.getSetting(0).asToggle().getState();
 	}
 
@@ -110,8 +105,8 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Override
 	protected boolean isStayingOnGroundSurface() {
-		SafeWalk safeWalk = ModuleManager.getModule(SafeWalk.class);
-		Scaffold scaffold = ModuleManager.getModule(Scaffold.class);
+		Module safeWalk = ModuleManager.getModule("SafeWalk");
+		Module scaffold = ModuleManager.getModule("Scaffold");
 		return super.isStayingOnGroundSurface()
 				|| (safeWalk != null && safeWalk.isEnabled())
 				|| (scaffold != null && scaffold.isEnabled() && scaffold.getSetting(8).asToggle().getState());
@@ -119,7 +114,7 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
 
 	@Overwrite
 	public float getJumpRidingScale() {
-		EntityControl control = ModuleManager.getModule(EntityControl.class);
+		Module control = ModuleManager.getModule("EntityControl");
 		return control != null && control.isEnabled() && control.getSetting(2).asToggle().getState() ? 1F : jumpRidingScale;
 	}
 }

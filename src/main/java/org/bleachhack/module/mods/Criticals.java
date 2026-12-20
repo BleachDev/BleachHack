@@ -13,14 +13,12 @@ import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingMode;
-import org.bleachhack.util.PlayerInteractEntityC2SUtils;
-import org.bleachhack.util.PlayerInteractEntityC2SUtils.InteractType;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
-import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 /**
@@ -35,12 +33,10 @@ public class Criticals extends Module {
 
 	@BleachSubscribe
 	public void sendPacket(EventPacket.Send event) {
-		if (event.getPacket() instanceof ServerboundInteractPacket) {
-			ServerboundInteractPacket packet = (ServerboundInteractPacket) event.getPacket();
-			if (PlayerInteractEntityC2SUtils.getInteractType(packet) == InteractType.ATTACK
-					&& PlayerInteractEntityC2SUtils.getEntity(packet) instanceof LivingEntity) {
-				sendCritPackets();
-			}
+		// 26.3: attacks are their own packet (ServerboundAttackPacket) with the target's id.
+		if (event.getPacket() instanceof ServerboundAttackPacket packet
+				&& mc.level.getEntity(packet.entityId()) instanceof LivingEntity) {
+			sendCritPackets();
 		}
 	}
 
@@ -53,7 +49,7 @@ public class Criticals extends Module {
 		boolean sprinting = mc.player.isSprinting();
 		if (sprinting) {
 			mc.player.setSprinting(false);
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
 		}
 
 		if (mc.player.onGround()) {
@@ -74,7 +70,7 @@ public class Criticals extends Module {
 
 		if (sprinting) {
 			mc.player.setSprinting(true);
-			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
+			mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
 		}
 	}
 }

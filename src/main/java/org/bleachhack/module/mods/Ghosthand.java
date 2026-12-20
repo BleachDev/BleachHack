@@ -36,7 +36,7 @@ public class Ghosthand extends Module {
 			return;
 
 		// Return if we are looking at any block entities
-		BlockPos lookingPos = BlockPos.ofFloored(mc.player.raycast(4.25, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), false).getPos());
+		BlockPos lookingPos = BlockPos.containing(mc.player.pick(4.25, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), false).getLocation());
 		for (BlockEntity b : WorldUtils.getBlockEntities()) {
 			if (lookingPos.equals(b.getBlockPos())) {
 				return;
@@ -50,14 +50,14 @@ public class Ghosthand extends Module {
 				.yRot(-(float) Math.toRadians(mc.player.getYRot()));
 
 		for (int i = 1; i < 50; i++) {
-			BlockPos curPos = BlockPos.ofFloored(mc.player.getCameraPosVec(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)).add(nextPos.multiply(i)));
+			BlockPos curPos = BlockPos.containing(mc.player.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)).add(nextPos.scale(i)));
 			if (!posList.contains(curPos)) {
 				posList.add(curPos);
 	
 				for (BlockEntity b : WorldUtils.getBlockEntities()) {
 					if (b.getBlockPos().equals(curPos)) {
 						mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
-								new BlockHitResult(Vec3.atCenterOf(curPos, 1), Direction.UP, curPos, true));
+								new BlockHitResult(Vec3.upFromBottomCenterOf(curPos, 1), Direction.UP, curPos, true));
 						return;
 					}
 				}

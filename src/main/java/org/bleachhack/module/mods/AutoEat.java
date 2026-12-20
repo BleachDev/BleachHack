@@ -8,6 +8,11 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -18,7 +23,6 @@ import org.bleachhack.util.InventoryUtils;
 
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.food.Foods;
 import net.minecraft.world.InteractionHand;
 
 public class AutoEat extends Module {
@@ -67,18 +71,20 @@ public class AutoEat extends Module {
 		int slot = -1;
 		int hunger = -1;
 		for (int s: InventoryUtils.getInventorySlots(true)) {
-			FoodProperties food = mc.player.getInventory().getItem(s).getItem().getFoodProperties();
+			// 26.3: food is an item component; golden apples and chorus fruit are told apart by item.
+			ItemStack stack = mc.player.getInventory().getItem(s);
+			FoodProperties food = stack.get(DataComponents.FOOD);
 
 			if (food == null)
 				continue;
 
-			int h = preferGapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE)
-					? Integer.MAX_VALUE : food.getNutrition();
+			boolean gapple = stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
+			int h = preferGapples && gapple ? Integer.MAX_VALUE : food.nutrition();
 
 			if (h <= hunger
-					|| (!gapples && (food == Foods.GOLDEN_APPLE || food == Foods.ENCHANTED_GOLDEN_APPLE))
-					|| (!chorus && food == Foods.CHORUS_FRUIT)
-					|| (!poison && isPoisonous(food)))
+					|| (!gapples && gapple)
+					|| (!chorus && stack.is(Items.CHORUS_FRUIT))
+					|| (!poison && isPoisonous(stack)))
 				continue;
 
 			slot = s;
@@ -96,7 +102,10 @@ public class AutoEat extends Module {
 		}
 	}
 
-	private boolean isPoisonous(FoodProperties food) {
-		return food.getSpecialEffects().stream().anyMatch(e -> e.getFirst().getEffectType().getCategory() == MobEffectCategory.HARMFUL);
+	private boolean isPoisonous(ItemStack stack) {
+		Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+		return consumable != null && consumable.onConsumeEffects().stream()
+				.anyMatch(e -> e instanceof ApplyStatusEffectsConsumeEffect apply
+						&& apply.effects().stream().anyMatch(i -> i.getEffect().value().getCategory() == MobEffectCategory.HARMFUL));
 	}
 }

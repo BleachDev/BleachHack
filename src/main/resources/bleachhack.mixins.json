@@ -3,8 +3,10 @@
   "package": "org.bleachhack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AccessorHeldItemRenderer",
     "MixinCamera",
     "MixinClientConnection",
+    "MixinClientPlayerEntity",
     "MixinClientPlayerInteractionManager",
     "MixinClientWorld",
     "MixinEntity",
