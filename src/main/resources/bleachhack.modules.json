@@ -77,6 +77,10 @@
 		"ClickTp",
 		"Nuker",
 		"Scaffold",
-		"LiquidFiller"
+		"LiquidFiller",
+		"AutoParkour",
+		"AutoBedrockBreak",
+		"AirPlace",
+		"CrystalAura"
 	]
 }

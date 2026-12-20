@@ -77,13 +77,13 @@ public class AutoParkour extends Module {
 					Vec3 lookVec = mc.player.position().add(new Vec3(0, 0, 3.5).yRot(-(float) Math.toRadians(mc.player.getYRot())));
 
 					BlockPos nearestPos = StreamSupport.stream(BlockPos.withinClippedManhattan(mc.player.blockPosition().below(), 4, 1, 4).spliterator(), false)
-							.map(BlockPos::toImmutable)
-							.filter(pos -> (mc.level.isTopSolid(pos, mc.player) && !mc.level.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
+							.map(BlockPos::immutable)
+							.filter(pos -> (mc.level.loadedAndEntityCanStandOn(pos, mc.player) && !mc.level.getBlockCollisions(mc.player, new AABB(new Vec3(pos.getX(), pos.getY(), pos.getZ()), new Vec3(1, 3, 1))).iterator().hasNext())
 									|| mc.level.getBlockState(pos).getBlock() instanceof LadderBlock
-									|| mc.level.getBlockState(pos.up()).getBlock() instanceof LadderBlock)
-							.filter(pos -> mc.player.position().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) >= 1)
-							.filter(pos -> mc.player.position().distanceTo(Vec3.of(pos).add(0.5, 1, 0.5)) <= 4.5 /* ? */)
-							.sorted(Comparator.comparing(pos -> pos.getSquaredDistance(lookVec)))
+									|| mc.level.getBlockState(pos.above()).getBlock() instanceof LadderBlock)
+							.filter(pos -> mc.player.position().distanceTo(Vec3.atLowerCornerOf(pos).add(0.5, 1, 0.5)) >= 1)
+							.filter(pos -> mc.player.position().distanceTo(Vec3.atLowerCornerOf(pos).add(0.5, 1, 0.5)) <= 4.5 /* ? */)
+							.sorted(Comparator.comparing(pos -> lookVec.distanceToSqr(Vec3.atCenterOf(pos))))
 							.findFirst().orElse(null);
 
 					if (nearestPos != null) {

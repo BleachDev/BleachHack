@@ -211,3 +211,8 @@ org/bleachhack/util/render/Renderer.java
 org/bleachhack/util/render/color/LineColor.java
 org/bleachhack/util/render/color/QuadColor.java
 org/bleachhack/util/render/color/RenderColor.java
+org/bleachhack/mixin/AccessorMinecraftClient.java
+org/bleachhack/module/mods/AirPlace.java
+org/bleachhack/module/mods/AutoBedrockBreak.java
+org/bleachhack/module/mods/AutoParkour.java
+org/bleachhack/module/mods/CrystalAura.java

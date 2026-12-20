@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.SwingAnimation;
 import com.google.common.collect.Streams;
 import net.minecraft.world.level.block.state.BlockState;
@@ -90,7 +91,7 @@ public class CrystalAura extends Module {
 			}
 		}
 
-		if (mc.player.isUsingItem() && mc.player.getMainHandItem().isEdible()) {
+		if (mc.player.isUsingItem() && mc.player.getMainHandItem().getUseAnimation() == ItemUseAnimation.EAT) {
 			return;
 		}
 
@@ -119,7 +120,7 @@ public class CrystalAura extends Module {
 			boolean end = false;
 			for (EndCrystal c : nearestCrystals) {
 				if (mc.player.distanceTo(c) > getSetting(7).asSlider().getValue()
-						|| mc.level.getEntities(null, new AABB(c.position(), c.position()).inflate(7), targets::contains).isEmpty())
+						|| mc.level.getEntities((net.minecraft.world.entity.Entity) null, new AABB(c.position(), c.position()).inflate(7), targets::contains).isEmpty())
 					continue;
 
 				float damage = DamageUtils.getExplosionDamage(c.position(), 6f, mc.player);
@@ -312,6 +313,6 @@ public class CrystalAura extends Module {
 		if (!mc.level.isEmptyBlock(placePos) || (oldPlace && !mc.level.isEmptyBlock(placePos.above())))
 			return false;
 
-		return mc.level.getEntities(null, new AABB(placePos.getCenter(), placePos.above(oldPlace ? 2 : 1).getCenter())).isEmpty();
+		return mc.level.getEntities(null, new AABB(Vec3.atCenterOf(placePos), Vec3.atCenterOf(placePos.above(oldPlace ? 2 : 1)))).isEmpty();
 	}
 }

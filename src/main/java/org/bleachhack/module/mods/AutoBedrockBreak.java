@@ -51,7 +51,7 @@ public class AutoBedrockBreak extends Module {
 		if (pos != null) {
 			switch (step) {
 				case 0:
-					if (!mc.level.noCollision(new AABB(pos.above().getCenter(), pos.offset(1, 8, 1).getCenter()))) {
+					if (!mc.level.noCollision(new AABB(Vec3.atCenterOf(pos.above()), Vec3.atCenterOf(pos.offset(1, 8, 1))))) {
 						reset();
 						BleachLogger.info("Not enough empty space to break this block!");
 					} else if (InventoryUtils.getSlot(true, i -> mc.player.getInventory().getItem(i).getItem() == Items.PISTON) == -1) {
