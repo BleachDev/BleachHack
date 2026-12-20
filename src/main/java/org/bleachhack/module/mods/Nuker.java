@@ -226,7 +226,7 @@ public class Nuker extends Module {
 
 	private Pair<Vec3, Direction> getBlockAngle(BlockPos pos) {
 		for (Direction d: Direction.values()) {
-			if (!mc.level.getBlockState(pos.relative(d)).isFullCube(mc.level, pos.relative(d))) {
+			if (!mc.level.getBlockState(pos.relative(d)).isCollisionShapeFullBlock(mc.level, pos.relative(d))) {
 				Vec3 vec = WorldUtils.getLegitLookPos(pos, d, true, 5);
 
 				if (vec != null) {

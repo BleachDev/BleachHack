@@ -8,21 +8,40 @@
  */
 package org.bleachhack.util.render;
 
-import net.minecraft.client.Camera;
-import net.minecraft.util.Mth;
+import org.joml.Matrix4fStack;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.*;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.core.*;
-import net.minecraft.world.phys.*;
-import org.bleachhack.util.Boxes;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.bleachhack.util.render.color.LineColor;
 import org.bleachhack.util.render.color.QuadColor;
 
+/*
+ * 26.3: the immediate-mode Tesselator/BufferBuilder path is gone. World-space
+ * shapes now go through the Gizmos API, which the vanilla debug renderers use.
+ * BleachHack's world-render events fire inside the frame's gizmo collector
+ * scope, so a Gizmos call made here is drawn on the current frame.
+ *
+ * A gizmo cuboid/line takes a single ARGB colour, so the per-face and per-vertex
+ * gradients the old renderer supported collapse to the colour's first vertex.
+ * Face exclusion (excludeDirs) is no longer honoured; the whole box is drawn.
+ */
 public class Renderer {
+
+	private static int argb(int[] c) {
+		return (c[3] & 0xff) << 24 | (c[0] & 0xff) << 16 | (c[1] & 0xff) << 8 | (c[2] & 0xff);
+	}
+
+	private static int quadArgb(QuadColor color) {
+		return argb(color.getColor(0));
+	}
 
 	// -------------------- Fill + Outline Boxes --------------------
 
@@ -42,8 +61,10 @@ public class Renderer {
 	}
 
 	public static void drawBoxBoth(AABB box, QuadColor fillColor, QuadColor outlineColor, float lineWidth, Direction... excludeDirs) {
-		drawBoxFill(box, fillColor, excludeDirs);
-		drawBoxOutline(box, outlineColor, lineWidth, excludeDirs);
+		if (!FrustumUtils.isBoxVisible(box))
+			return;
+
+		Gizmos.cuboid(box, GizmoStyle.strokeAndFill(quadArgb(outlineColor), lineWidth, quadArgb(fillColor)));
 	}
 
 	// -------------------- Fill Boxes --------------------
@@ -53,25 +74,10 @@ public class Renderer {
 	}
 
 	public static void drawBoxFill(AABB box, QuadColor color, Direction... excludeDirs) {
-		if (!FrustumUtils.isBoxVisible(box)) {
+		if (!FrustumUtils.isBoxVisible(box))
 			return;
-		}
 
-		setup();
-
-		PoseStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
-
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
-
-		// Fill
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-
-		buffer.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		Vertexer.vertexBoxQuads(matrices, buffer, Boxes.moveToZero(box), color, excludeDirs);
-		tessellator.draw();
-
-		cleanup();
+		Gizmos.cuboid(box, GizmoStyle.fill(quadArgb(color)));
 	}
 
 	// -------------------- Outline Boxes --------------------
@@ -81,29 +87,10 @@ public class Renderer {
 	}
 
 	public static void drawBoxOutline(AABB box, QuadColor color, float lineWidth, Direction... excludeDirs) {
-		if (!FrustumUtils.isBoxVisible(box)) {
+		if (!FrustumUtils.isBoxVisible(box))
 			return;
-		}
 
-		setup();
-
-		PoseStack matrices = matrixFrom(box.minX, box.minY, box.minZ);
-
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
-
-		// Outline
-		RenderSystem.disableCull();
-		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.setLineState(lineWidth);
-
-		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
-		Vertexer.vertexBoxLines(matrices, buffer, Boxes.moveToZero(box), color, excludeDirs);
-		tessellator.draw();
-
-		RenderSystem.enableCull();
-
-		cleanup();
+		Gizmos.cuboid(box, GizmoStyle.stroke(quadArgb(color), lineWidth));
 	}
 
 	// -------------------- Quads --------------------
@@ -114,26 +101,8 @@ public class Renderer {
 			return;
 		}
 
-		setup();
-
-		PoseStack matrices = matrixFrom(x1, y1, z1);
-
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
-
-		// Fill
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-
-		buffer.begin(VertexFormat.DrawMode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-		Vertexer.vertexQuad(matrices, buffer,
-				0f, 0f, 0f,
-				(float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1),
-				(float) (x3 - x1), (float) (y3 - y1), (float) (z3 - z1),
-				(float) (x4 - x1), (float) (y4 - y1), (float) (z4 - z1),
-				cullMode, color);
-		tessellator.draw();
-
-		cleanup();
+		Gizmos.rect(new Vec3(x1, y1, z1), new Vec3(x2, y2, z2), new Vec3(x3, y3, z3), new Vec3(x4, y4, z4),
+				GizmoStyle.fill(quadArgb(color)));
 	}
 
 	public static void drawQuadOutline(double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, double x4, double y4, double z4, float lineWidth, QuadColor color) {
@@ -142,29 +111,8 @@ public class Renderer {
 			return;
 		}
 
-		setup();
-
-		PoseStack matrices = matrixFrom(x1, y1, z1);
-
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
-
-		int[] colors = color.getAllColors();
-
-		// Outline
-		RenderSystem.disableCull();
-		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.setLineState(lineWidth);
-
-		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
-		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), LineColor.gradient(colors[0], colors[1]));
-		Vertexer.vertexLine(matrices, buffer, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), (float) (x3 - x1), (float) (y3 - y1), (float) (z3 - z1), LineColor.gradient(colors[1], colors[2]));
-		Vertexer.vertexLine(matrices, buffer, (float) (x3 - x1), (float) (y3 - y1), (float) (z3 - z1), (float) (x4 - x1), (float) (y4 - y1), (float) (z4 - z1), LineColor.gradient(colors[2], colors[3]));
-		Vertexer.vertexLine(matrices, buffer, (float) (x4 - x1), (float) (y4 - y1), (float) (z4 - z1), 0f, 0f, 0f, LineColor.gradient(colors[3], colors[0]));
-		tessellator.draw();
-
-		RenderSystem.enableCull();
-		cleanup();
+		Gizmos.rect(new Vec3(x1, y1, z1), new Vec3(x2, y2, z2), new Vec3(x3, y3, z3), new Vec3(x4, y4, z4),
+				GizmoStyle.stroke(quadArgb(color), lineWidth));
 	}
 
 	// -------------------- Lines --------------------
@@ -174,38 +122,27 @@ public class Renderer {
 			return;
 		}
 
-		setup();
-
-		PoseStack matrices = matrixFrom(x1, y1, z1);
-
-		Tesselator tessellator = Tesselator.getInstance();
-		BufferBuilder buffer = tessellator.getBuffer();
-
-		// Line
-		RenderSystem.disableDepthTest();
-		RenderSystem.disableCull();
-		RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram);
-		RenderSystem.setLineState(width);
-
-		buffer.begin(VertexFormat.DrawMode.LINES, DefaultVertexFormat.LINES);
-		Vertexer.vertexLine(matrices, buffer, 0f, 0f, 0f, (float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1), color);
-		tessellator.draw();
-
-		RenderSystem.enableCull();
-		RenderSystem.enableDepthTest();
-		cleanup();
+		int c = argb(color.getColor((float) x1, (float) y1, (float) z1, 0));
+		Gizmos.line(new Vec3(x1, y1, z1), new Vec3(x2, y2, z2), c, width);
 	}
 
 	// -------------------- Utils --------------------
 
-	public static PoseStack matrixFrom(double x, double y, double z) {
-		PoseStack matrices = new PoseStack();
+	/*
+	 * 26.3: kept for the few callers that still build a camera-relative matrix to
+	 * draw their own geometry. The gizmo helpers above take world coordinates, so
+	 * new code should prefer them.
+	 */
+	public static Matrix4fStack matrixFrom(double x, double y, double z) {
+		Matrix4fStack matrices = new Matrix4fStack(16);
 
-		Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-		matrices.multiply(Axis.POSITIVE_X.rotationDegrees(camera.xRot()));
-		matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(camera.yRot() + 180.0F));
-
-		matrices.translate(x - camera.getPosition().x, y - camera.getPosition().y, z - camera.getPosition().z);
+		Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+		matrices.rotateX((float) Math.toRadians(camera.xRot()));
+		matrices.rotateY((float) Math.toRadians(camera.yRot() + 180.0F));
+		matrices.translate(
+				(float) (x - camera.position().x),
+				(float) (y - camera.position().y),
+				(float) (z - camera.position().z));
 
 		return matrices;
 	}
@@ -222,12 +159,10 @@ public class Renderer {
 				e.getZ() - Mth.lerp(tickDelta, e.zOld, e.getZ()));
 	}
 
+	// Kept as no-ops: the Gizmos pipeline manages its own GL state.
 	public static void setup() {
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
 	}
 
 	public static void cleanup() {
-		RenderSystem.disableBlend();
 	}
 }

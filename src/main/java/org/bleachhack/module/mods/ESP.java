@@ -10,7 +10,6 @@ package org.bleachhack.module.mods;
 
 
 import org.bleachhack.BleachHack;
-import org.bleachhack.event.events.EventEntityRender;
 import org.bleachhack.event.events.EventWorldRender;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -21,7 +20,6 @@ import org.bleachhack.setting.module.SettingSlider;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.bleachhack.util.shader.ColorVertexConsumerProvider;
 import org.bleachhack.util.world.EntityUtils;
 
 
@@ -35,8 +33,6 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 
 public class ESP extends Module {
-
-	private ColorVertexConsumerProvider colorVertexer;
 
 	public ESP() {
 		super("ESP", KEY_UNBOUND, ModuleCategory.RENDER, "Highlights Entities in the world.",
@@ -66,26 +62,12 @@ public class ESP extends Module {
 
 				new SettingToggle("Armorstands", false).withDesc("Highlights armor stands.").withChildren(
 						new SettingColor("Color", 160, 150, 50).withDesc("Outline color for armor stands.")));
-		
-		colorVertexer = new ColorVertexConsumerProvider();
-	}
-
-	@BleachSubscribe
-	public void onEntityRender(EventEntityRender.Single.Pre event) {
-		if (getSetting(0).asMode().getMode() != 0)
-			return;
-
-		int[] color = getColor(event.getEntity());
-
-		if (color != null) {
-			event.setCollector(colorVertexer.wrap(event.getCollector(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
-		}
 	}
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		if (getSetting(0).asMode().getMode() == 0) {
-		} else {
+		{
+			// 26.3: the model-glow shader isn't ported; both modes draw boxes.
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 

@@ -117,3 +117,7 @@ mutable       field    net/minecraft/network/protocol/game/ServerboundMoveVehicl
 # - For ColorSigns to rewrite the outgoing sign lines
 accessible    field    net/minecraft/network/protocol/game/ServerboundSignUpdatePacket    lines    Ljava/util/List;
 mutable       field    net/minecraft/network/protocol/game/ServerboundSignUpdatePacket    lines    Ljava/util/List;
+
+# MultiPlayerGameMode
+# - For Nuker to read the current break progress
+accessible    field    net/minecraft/client/multiplayer/MultiPlayerGameMode    destroyProgress    F

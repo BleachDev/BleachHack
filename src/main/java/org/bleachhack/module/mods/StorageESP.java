@@ -29,7 +29,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
 
-import org.bleachhack.event.events.EventEntityRender;
 import org.bleachhack.event.events.EventWorldRender;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.module.Module;
@@ -41,7 +40,6 @@ import org.bleachhack.util.BleachLogger;
 import org.bleachhack.util.Boxes;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.bleachhack.util.shader.ColorVertexConsumerProvider;
 import org.bleachhack.util.world.WorldUtils;
 
 import java.util.HashSet;
@@ -49,7 +47,6 @@ import java.util.Set;
 
 public class StorageESP extends Module {
 
-	private ColorVertexConsumerProvider colorVertexer;
 
 	public StorageESP() {
 		super("StorageESP", KEY_UNBOUND, ModuleCategory.RENDER, "Highlights storage containers in the world.",
@@ -70,53 +67,12 @@ public class StorageESP extends Module {
 				new SettingToggle("HopperCarts", true).withDesc("Highlights hoppers in minecarts."),
 				new SettingToggle("Itemframes", true).withDesc("Highlights item frames."));
 		
-		colorVertexer = new ColorVertexConsumerProvider();
-	}
-
-	@BleachSubscribe
-	public void onEntityRender(EventEntityRender.Single.Pre event) {
-		if (getSetting(0).asMode().getMode() != 0)
-			return;
-
-		int[] color = getColorForEntity(event.getEntity());
-
-		if (color != null) {
-			event.setCollector(colorVertexer.wrap(event.getCollector(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()));
-		}
 	}
 
 	@BleachSubscribe
 	public void onWorldRender(EventWorldRender.Post event) {
-		if (getSetting(0).asMode().getMode() == 0) {
-			// Manually render blockentities because of culling
-			for (BlockEntity be: WorldUtils.getBlockEntities()) {
-				int[] color = getColorForBlock(be);
-
-				if (color != null) {
-					BlockEntityRenderer<BlockEntity> renderer = mc.getBlockEntityRenderDispatcher().getRenderer(be);
-					PoseStack matrices = Renderer.matrixFrom(be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ());
-					try {
-						if (renderer != null) {
-							renderer.render(be, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), matrices,
-									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
-									0xF000F0, OverlayTexture.NO_OVERLAY);
-						} else {
-							BlockState state = be.getBlockState();
-							mc.getBlockRenderer().getModelRenderer().renderFlat(mc.level,
-									mc.getBlockRenderer().getModel(state), state, be.getBlockPos(), matrices,
-									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()).getBuffer(RenderType.getMovingBlockRenderType(state)),
-									false, Random.create(0L), 0L, OverlayTexture.NO_OVERLAY);
-						}
-					} catch (Exception e) {
-						BleachLogger.error("Disabling StorageESP, another mod conflicting with shader mode?");
-						e.printStackTrace();
-						setEnabled(false);
-						return;
-					}
-				}
-			}
-
-		} else {
+		{
+			// 26.3: the model-glow shader isn't ported; both modes draw boxes.
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 

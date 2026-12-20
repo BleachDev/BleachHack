@@ -71,7 +71,7 @@ public class ClickTp extends Module {
 			return;
 		}
 
-		BlockHitResult hit = (BlockHitResult) mc.player.raycast(100, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), getSetting(1).asToggle().getState());
+		BlockHitResult hit = (BlockHitResult) mc.player.pick(100, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), getSetting(1).asToggle().getState());
 
 		boolean miss = hit.getType() == Type.MISS && !getSetting(0).asToggle().getState();
 
@@ -82,7 +82,7 @@ public class ClickTp extends Module {
 			if (Minecraft.getInstance().mouseHandler.isRightPressed() && mc.gui.screen() == null && !antiSpamClick) {
 				antiSpamClick = true;
 
-				Vec3 tpPos = Vec3.ofBottomCenter(pos.offset(dir, dir == Direction.DOWN ? 2 : 1));
+				Vec3 tpPos = Vec3.atBottomCenterOf(pos.relative(dir, dir == Direction.DOWN ? 2 : 1));
 
 				if (getSetting(2).asToggle().getState()) {
 					mc.player.absSnapTo(mc.player.getX(), tpPos.y, mc.player.getZ());

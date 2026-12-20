@@ -18,7 +18,8 @@
     "MixinMinecraftClient",
     "MixinPlayerEntity",
     "MixinRenderTickCounter",
-    "MixinSharedConstants"
+    "MixinSharedConstants",
+    "MixinWorldRenderer"
   ],
   "mixinPriority": 899,
   "injectors": {

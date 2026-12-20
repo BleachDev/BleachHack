@@ -68,6 +68,15 @@
 		"AutoArmor",
 		"EntityControl",
 		"AutoFarm",
-		"NoSlow"
+		"NoSlow",
+		"HoleESP",
+		"ESP",
+		"Tracers",
+		"Trail",
+		"StorageESP",
+		"ClickTp",
+		"Nuker",
+		"Scaffold",
+		"LiquidFiller"
 	]
 }
