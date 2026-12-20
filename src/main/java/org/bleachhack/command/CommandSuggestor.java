@@ -1,5 +1,6 @@
 package org.bleachhack.command;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -11,7 +12,6 @@ import org.bleachhack.event.events.EventRenderInGameHud;
 import org.bleachhack.eventbus.BleachSubscribe;
 import org.bleachhack.mixin.AccessorChatScreen;
 import org.bleachhack.setting.option.Option;
-import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -49,7 +49,7 @@ public class CommandSuggestor {
 		if (!Option.CHAT_SHOW_SUGGESTIONS.getValue())
 			return;
 
-		Screen screen = Minecraft.getInstance().this$0;
+		Screen screen = Minecraft.getInstance().gui.screen();
 
 		if (screen instanceof ChatScreen) {
 			EditBox field = ((AccessorChatScreen) screen).getChatField();
@@ -107,15 +107,15 @@ public class CommandSuggestor {
 	@BleachSubscribe
 	public void onKeyPressGlobal(EventKeyPress.Global event) {
 		if (event.getAction() != 0 && !suggestions.isEmpty() && !curText.isEmpty()) {
-			if (event.getKey() == GLFW.GLFW_KEY_DOWN) {
+			if (event.getKey() == InputConstants.KEY_DOWN) {
 				selected = selected >= suggestions.size() - 1 ? 0 : selected + 1;
 				updateScroll();
-			} else if (event.getKey() == GLFW.GLFW_KEY_UP) {
+			} else if (event.getKey() == InputConstants.KEY_UP) {
 				selected = selected <= 0 ? suggestions.size() - 1 : selected - 1;
 				updateScroll();
-			} else if (event.getKey() == GLFW.GLFW_KEY_SPACE || event.getKey() == GLFW.GLFW_KEY_TAB) {
+			} else if (event.getKey() == InputConstants.KEY_SPACE || event.getKey() == InputConstants.KEY_TAB) {
 				if (selected >= 0 && selected < suggestions.size()) {
-					EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
+					EditBox field = ((AccessorChatScreen) Minecraft.getInstance().gui.screen()).getChatField();
 					String[] split = field.getValue().split(" ", -1);
 					int offset = split[split.length - 1].length() - (split.length == 1 ? Command.getPrefix().length() : 0);
 
@@ -129,9 +129,9 @@ public class CommandSuggestor {
 
 	@BleachSubscribe
 	public void onKeyPressChat(EventKeyPress.InChat event) {
-		EditBox field = ((AccessorChatScreen) Minecraft.getInstance().this$0).getChatField();
+		EditBox field = ((AccessorChatScreen) Minecraft.getInstance().gui.screen()).getChatField();
 		if (field.getValue().startsWith(Command.getPrefix())
-				&& (event.getKey() == GLFW.GLFW_KEY_TAB || event.getKey() == GLFW.GLFW_KEY_UP || event.getKey() == GLFW.GLFW_KEY_DOWN)) {
+				&& (event.getKey() == InputConstants.KEY_TAB || event.getKey() == InputConstants.KEY_UP || event.getKey() == InputConstants.KEY_DOWN)) {
 			event.setCancelled(true);
 		}
 	}
@@ -146,7 +146,7 @@ public class CommandSuggestor {
 
 	@BleachSubscribe
 	public void onOpenScreen(EventOpenScreen event) {
-		if (Minecraft.getInstance().this$0 instanceof ChatScreen) {
+		if (Minecraft.getInstance().gui.screen() instanceof ChatScreen) {
 			reset();
 		}
 	}

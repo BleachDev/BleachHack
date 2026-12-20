@@ -78,8 +78,8 @@ public class Ambience extends Module {
 	public void onTick(EventTick event) {
 		if (getSetting(0).asToggle().getState()) {
 			if (!weatherManager.isActive()) {
-				weatherManager.setRain(mc.level.getRainGradient(mc.getFrameTime()));
-				weatherManager.setThunder(mc.level.getThunderGradient(mc.getFrameTime()));
+				weatherManager.setRain(mc.level.getRainGradient(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
+				weatherManager.setThunder(mc.level.getThunderGradient(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
 			}
 
 			if (getSetting(0).asToggle().getChild(0).asMode().getMode() == 0) {

@@ -125,14 +125,14 @@ public class AccountManagerScreen extends WindowScreen {
 				width / 2 - 96,
 				height / 2 - 17,
 				width / 2 + 96,
-				height / 2 + 17, "Add Account..", new ItemStack(Items.LIME_GLAZED_TERRACOTTA), true));
+				height / 2 + 17, "Add Account..", new ItemStack(Items.GLAZED_TERRACOTTA.lime()), true));
 
 		typeWindow.addWidget(new WindowButtonWidget(3, 15, 189, 31, "No Auth",
-				() -> openAddAccWindow(AccountType.NO_AUTH, "No Auth", new ItemStack(Items.LIGHT_BLUE_GLAZED_TERRACOTTA))));
+				() -> openAddAccWindow(AccountType.NO_AUTH, "No Auth", new ItemStack(Items.GLAZED_TERRACOTTA.lightBlue()))));
 		/*typeWindow.addWidget(new WindowButtonWidget(66, 15, 126, 31, "Mojang",
-				() -> openAddAccWindow(AccountType.MOJANG, "Mojang", new ItemStack(Items.GREEN_GLAZED_TERRACOTTA))));
+				() -> openAddAccWindow(AccountType.MOJANG, "Mojang", new ItemStack(Items.GLAZED_TERRACOTTA.green()))));
 		typeWindow.addWidget(new WindowButtonWidget(129, 15, 189, 31, "Microsoft",
-				() -> openAddAccWindow(AccountType.MICROSOFT, "Microsoft", new ItemStack(Items.PURPLE_GLAZED_TERRACOTTA))));*/
+				() -> openAddAccWindow(AccountType.MICROSOFT, "Microsoft", new ItemStack(Items.GLAZED_TERRACOTTA.purple()))));*/
 	}
 
 	public void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {

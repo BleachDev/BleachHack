@@ -55,9 +55,9 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 
 		if (window.mouseOver(x, y, x + len, y + 12) && window.lmDown) {
 			window.mouseReleased(window.mouseX, window.mouseY, 1);
-			Minecraft.getInstance().this$0.mouseReleased(window.mouseX, window.mouseY, 0);
+			Minecraft.getInstance().gui.screen().mouseReleased(window.mouseX, window.mouseY, 0);
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
-			Minecraft.getInstance().closeAndSetScreen(new ListWidowScreen(Minecraft.getInstance().this$0));
+			Minecraft.getInstance().gui.setScreen(new ListWidowScreen(Minecraft.getInstance().gui.screen()));
 		}
 		*/
 	}
@@ -258,7 +258,7 @@ public abstract class SettingList<T> extends ModuleSetting<LinkedHashSet<T>> {
 		public void close() {
 			/* PARKED(26.3): original body, port it back
 
-			this.client.setScreen(parent);
+			this.client.gui.setScreen(parent);
 			*/
 		}
 

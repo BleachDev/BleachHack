@@ -66,8 +66,7 @@ public class EntityMenuScreen extends Screen {
 	}
 
 	public void tick() {
-		if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(),
-				GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_RELEASE) {
+		if (!Minecraft.getInstance().mouseHandler.isMiddlePressed()) {
 			close();
 		}
 	}
@@ -89,7 +88,7 @@ public class EntityMenuScreen extends Screen {
 					.replaceAll("%z%", coordFormat.format(entity.getZ()));
 
 			if (message.startsWith(">suggest ")) {
-				minecraft.setScreen(new ChatScreen(message.substring(9)));
+				minecraft.gui.setScreen(new ChatScreen(message.substring(9)));
 			} else if (message.startsWith(">url ")) {
 				try {
 					Util.getPlatform().openUrl(new URI(message.substring(5)));
@@ -97,13 +96,13 @@ public class EntityMenuScreen extends Screen {
 					BleachLogger.error("Invalid url \"" + message.substring(5) + "\"");
 				}
 
-				minecraft.closeAndSetScreen(null);
+				minecraft.gui.setScreen(null);
 			} else {
 				client.player.networkHandler.sendChatMessage(message);
-				minecraft.closeAndSetScreen(null);
+				minecraft.gui.setScreen(null);
 			}
 		} else {
-			minecraft.closeAndSetScreen(null);
+			minecraft.gui.setScreen(null);
 		}
 	}
 

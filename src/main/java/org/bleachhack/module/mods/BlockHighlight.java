@@ -93,7 +93,7 @@ public class BlockHighlight extends Module {
 			BlockEntityRenderer<BlockEntity> renderer = be != null ? mc.getBlockEntityRenderDispatcher().getRenderer(be) : null;
 			try {
 				if (renderer != null) {
-					renderer.render(be, mc.getFrameTime(), matrices,
+					renderer.render(be, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), matrices,
 							colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
 							0xF000F0, OverlayTexture.NO_OVERLAY);
 				} else {

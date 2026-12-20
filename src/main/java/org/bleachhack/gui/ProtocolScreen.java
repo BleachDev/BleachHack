@@ -91,7 +91,7 @@ public class ProtocolScreen extends Screen {
 	}
 
 	public void close() {
-		client.setScreen(parent);
+		client.gui.setScreen(parent);
 	}
 
 	public void tick() {

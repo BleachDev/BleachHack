@@ -28,7 +28,7 @@ public class MixinServerScreen extends Screen {
 	@Inject(method = "init()V", at = @At("HEAD"))
 	private void init(CallbackInfo info) {
 		addRenderableWidget(Button.builder(Component.literal("Protocol"), button -> {
-			minecraft.closeAndSetScreen(new ProtocolScreen((JoinMultiplayerScreen) minecraft.this$0));
+			minecraft.gui.setScreen(new ProtocolScreen((JoinMultiplayerScreen) minecraft.gui.screen()));
 		}).pos(5, 7).size(50, 20).build());
 	}
 }

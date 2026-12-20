@@ -215,7 +215,7 @@ public class Renderer {
 			return Vec3.ZERO;
 		}
 
-		double tickDelta = Minecraft.getInstance().getFrameTime();
+		double tickDelta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		return new Vec3(
 				e.getX() - Mth.lerp(tickDelta, e.xOld, e.getX()),
 				e.getY() - Mth.lerp(tickDelta, e.yOld, e.getY()),

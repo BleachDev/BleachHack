@@ -26,7 +26,7 @@ public class ShaderEffectWrapper {
 	}
 
 	public void render() {
-		shader.render(mc.getFrameTime());
+		shader.render(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		mc.getMainRenderTarget().beginWrite(false);
 	}
 	

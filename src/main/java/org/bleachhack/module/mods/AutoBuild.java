@@ -162,10 +162,10 @@ public class AutoBuild extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick event) {
 		if (!active) {
-			ray = (BlockHitResult) mc.player.raycast(40, mc.getFrameTime(), false);
+			ray = (BlockHitResult) mc.player.raycast(40, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), false);
 			Direction dir = ray.getDirection().getAxis() == Axis.Y ? Direction.fromYRot(mc.player.getYRot()) : ray.getDirection();
 
-			current = OperationList.create(BLUEPRINTS.get(getSetting(0).asMode().getMode()), ray.getBlockPos().offset(ray.getDirection()), dir);
+			current = OperationList.create(BLUEPRINTS.get(getSetting(0).asMode().getMode()), ray.getBlockPos().relative(ray.getDirection()), dir);
 
 			if (mc.mouseHandler.isLeftPressed() || mc.mouseHandler.isRightPressed()) {
 				active = true;

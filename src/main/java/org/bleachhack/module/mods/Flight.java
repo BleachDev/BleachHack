@@ -45,8 +45,8 @@ public class Flight extends Module {
 		float speed = getSetting(1).asSlider().getValueFloat();
 
 		if (mc.player.tickCount % 20 == 0 && getSetting(2).asMode().getMode() == 3 && !(getSetting(0).asMode().getMode() == 1)) {
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() - 0.069, mc.player.getZ(), false));
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getZ() + 0.069, mc.player.getZ(), true));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() - 0.069, mc.player.getZ(), false, mc.player.horizontalCollision));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getZ() + 0.069, mc.player.getZ(), true, mc.player.horizontalCollision));
 		}
 
 		if (getSetting(0).asMode().getMode() == 0) {

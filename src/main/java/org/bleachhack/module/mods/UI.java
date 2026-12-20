@@ -270,7 +270,7 @@ public class UI extends Module {
 	public void onDrawOverlay(EventRenderInGameHud event) {
 		/* PARKED(26.3): original body, port it back
 
-		if (mc.this$0 instanceof UIClickGuiScreen) {
+		if (mc.gui.screen() instanceof UIClickGuiScreen) {
 			return;
 		}
 

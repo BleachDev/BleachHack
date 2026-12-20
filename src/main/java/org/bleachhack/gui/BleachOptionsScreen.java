@@ -118,6 +118,6 @@ public class BleachOptionsScreen extends WindowScreen {
 
 	@Override
 	public void close() {
-		minecraft.closeAndSetScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 }

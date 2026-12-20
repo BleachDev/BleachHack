@@ -67,7 +67,7 @@ public class BowBot extends Module {
 		// Credit: https://github.com/Wurst-Imperium/Wurst7/blob/master/src/main/java/net/wurstclient/hacks/BowAimbotHack.java
 		SettingToggle aimToggle = getSetting(1).asToggle();
 		if (aimToggle.getState()) {
-			LivingEntity target = Streams.stream(mc.level.getEntities())
+			LivingEntity target = Streams.stream(mc.level.entitiesForRendering())
 					.filter(e -> EntityUtils.isAttackable(e, true)
 							&& (!aimToggle.getChild(3).asToggle().getState() || mc.player.canSee(e)))
 					.filter(e -> (aimToggle.getChild(0).asToggle().getState() && EntityUtils.isPlayer(e))

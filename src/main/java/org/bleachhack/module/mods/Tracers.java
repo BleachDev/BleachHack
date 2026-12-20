@@ -65,7 +65,7 @@ public class Tracers extends Module {
 		float width = getSetting(7).asSlider().getValueFloat();
 		int opacity = (int) (getSetting(8).asSlider().getValueFloat() * 255);
 
-		for (Entity e : mc.level.getEntities()) {
+		for (Entity e : mc.level.entitiesForRendering()) {
 			int[] col = getColor(e);
 
 			if (col != null) {

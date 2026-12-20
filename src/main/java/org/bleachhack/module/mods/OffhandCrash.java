@@ -34,7 +34,7 @@ public class OffhandCrash extends Module {
 		for (int i = 0; i < getSetting(0).asSlider().getValue(); i++) {
 			mc.player.connection.send(new ServerboundPlayerActionPacket(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
 			if (getSetting(1).asToggle().getState())
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.StatusOnly(true));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, mc.player.horizontalCollision));
 		}
 	}
 }

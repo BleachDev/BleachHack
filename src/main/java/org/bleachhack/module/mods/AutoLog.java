@@ -110,7 +110,7 @@ public class AutoLog extends Module {
 		}
 
 		if (getSetting(2).asToggle().getState()) {
-			for (Entity e: mc.level.getEntities()) {
+			for (Entity e: mc.level.entitiesForRendering()) {
 				if (e instanceof EndCrystal && mc.player.distanceTo(e) <= getSetting(2).asToggle().getChild(0).asSlider().getValue()) {
 					return Component.literal("[AutoLog] End crystal appeared within range.");
 				}

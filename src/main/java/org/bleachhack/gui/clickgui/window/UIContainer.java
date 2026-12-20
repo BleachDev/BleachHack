@@ -101,7 +101,7 @@ public class UIContainer {
 	public int getScreenBottom(int height) {
 		/* PARKED(26.3): original body, port it back
 
-		return height - (Minecraft.getInstance().this$0 instanceof ChatScreen ? 14 : 0);
+		return height - (Minecraft.getInstance().gui.screen() instanceof ChatScreen ? 14 : 0);
 		*/
 		return 0;
 	}

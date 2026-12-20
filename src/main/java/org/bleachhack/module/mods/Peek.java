@@ -259,10 +259,10 @@ public class Peek extends Module {
 		int xStart = x1 + 12;
 		int yStart = y1 - 12;
 		if (wrap) {
-			if (xStart + x2 > mc.this$0.width)
+			if (xStart + x2 > mc.gui.screen().width)
 				xStart -= 28 + x2;
-			if (yStart + y2 + 6 > mc.this$0.height)
-				yStart = mc.this$0.height - y2 - 6;
+			if (yStart + y2 + 6 > mc.gui.screen().height)
+				yStart = mc.gui.screen().height - y2 - 6;
 		}
 
 		Tesselator tessellator = Tesselator.getInstance();

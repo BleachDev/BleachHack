@@ -58,7 +58,7 @@ public class UpdateScreen extends WindowScreen {
 		addWindow(new Window(width / 2 - wd,
 				height / 16,
 				width / 2 + wd,
-				height - height / 16, String.format("BleachHack Update [%s -> %s]", BleachHack.VERSION, updateJson.get("name").getAsString()), new ItemStack(Items.MAGENTA_GLAZED_TERRACOTTA)));
+				height - height / 16, String.format("BleachHack Update [%s -> %s]", BleachHack.VERSION, updateJson.get("name").getAsString()), new ItemStack(Items.GLAZED_TERRACOTTA.magenta())));
 
 		int w = getWindow(0).x2 - getWindow(0).x1;
 		int h = getWindow(0).y2 - getWindow(0).y1;
@@ -161,7 +161,7 @@ public class UpdateScreen extends WindowScreen {
 		addWindow(new Window(width / 2 - wd,
 				height / 2 - 15,
 				width / 2 + wd,
-				height / 2 + 15, "Error updating!", new ItemStack(Items.RED_BANNER), true));
+				height / 2 + 15, "Error updating!", new ItemStack(Items.BANNER.red()), true));
 
 		getWindow(1).addWidget(new WindowTextWidget("", true, WindowTextWidget.TextAlign.MIDDLE, wd, 16, 0xc05050)
 				.withRenderEvent((wg, ms, wx, wy)
@@ -185,6 +185,6 @@ public class UpdateScreen extends WindowScreen {
 
 	@Override
 	public void close() {
-		minecraft.closeAndSetScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 }

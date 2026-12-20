@@ -54,7 +54,7 @@ public class CmdPeek extends Command {
 		SimpleContainer inv = new SimpleContainer(items.toArray(new ItemStack[27]));
 
 		BleachQueue.add(() ->
-				mc.closeAndSetScreen(new PeekShulkerScreen(
+				mc.gui.setScreen(new PeekShulkerScreen(
 						new ShulkerBoxMenu(420, mc.player.getInventory(), inv),
 						mc.player.getInventory(),
 						item.getHoverName())));

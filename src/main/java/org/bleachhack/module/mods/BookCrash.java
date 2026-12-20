@@ -82,7 +82,7 @@ public class BookCrash extends Module {
 			String text = "bh ontop";
 			Random rand = new Random();
 			for (int i = 0; i < getSetting(1).asSlider().getValue(); i++) {
-				mc.player.connection.sendPacket(new ServerboundSignUpdatePacket(
+				mc.player.connection.send(new ServerboundSignUpdatePacket(
 						new BlockPos(rand.nextInt(29999999), rand.nextInt(29999999), rand.nextInt(29999999)),true, text, text, text, text));
 			}
 		} else {
@@ -103,7 +103,7 @@ public class BookCrash extends Module {
 					Int2ObjectMap<ItemStack> map = new Int2ObjectOpenHashMap<>(1);
 					map.put(0, bookObj);
 
-					mc.player.connection.sendPacket(new ServerboundContainerClickPacket(0, 0, 0, 0, ContainerInput.PICKUP, bookObj, map));
+					mc.player.connection.send(new ServerboundContainerClickPacket(0, 0, 0, 0, ContainerInput.PICKUP, bookObj, map));
 				} else {
 					mc.player.connection.send(new ServerboundSetCreativeModeSlotPacket(0, bookObj));
 				}

@@ -72,7 +72,7 @@ public class AutoBedrockBreak extends Module {
 
 					break;
 				case 1:
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), 90, mc.player.onGround()));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), 90, mc.player.onGround(), mc.player.horizontalCollision));
 					// mc.player.setPitch(90) "its jank either way"
 					step++;
 
@@ -115,7 +115,7 @@ public class AutoBedrockBreak extends Module {
 					}
 
 					if (step >= 82) {
-						mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), -90, mc.player.onGround()));
+						mc.player.connection.send(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), -90, mc.player.onGround(), mc.player.horizontalCollision));
 						// mc.player.setPitch(-90) "its jank either way"
 					}
 

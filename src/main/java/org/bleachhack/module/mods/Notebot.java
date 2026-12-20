@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.InteractionHand;
@@ -228,7 +229,7 @@ public class Notebot extends Module {
 			return;
 
 		mc.gameMode.startDestroyBlock(pos, Direction.UP);
-		mc.player.swing(InteractionHand.MAIN_HAND);
+		mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 	}
 
 	public static class Song {

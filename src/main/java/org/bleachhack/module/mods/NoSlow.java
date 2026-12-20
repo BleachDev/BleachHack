@@ -17,7 +17,6 @@ import org.bleachhack.module.Module;
 import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.world.WorldUtils;
-import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -109,7 +108,7 @@ public class NoSlow extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick event) {
 		/* Inventory */
-		if (getSetting(6).asToggle().getState() && shouldInvMove(mc.this$0)) {
+		if (getSetting(6).asToggle().getState() && shouldInvMove(mc.gui.screen())) {
 
 			for (KeyMapping k : new KeyMapping[] { mc.options.keyUp, mc.options.keyDown,
 					mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keySprint }) {
@@ -132,7 +131,7 @@ public class NoSlow extends Module {
 		/* Inventory */
 		if (getSetting(6).asToggle().getState()
 				&& getSetting(6).asToggle().asToggle().getChild(2).asToggle().getState()
-				&& shouldInvMove(mc.this$0)) {
+				&& shouldInvMove(mc.gui.screen())) {
 
 			float yaw = 0f;
 			float pitch = 0f;
@@ -142,13 +141,13 @@ public class NoSlow extends Module {
 			float amount = (System.currentTimeMillis() - lastTime) / 10f;
 			lastTime = System.currentTimeMillis();
 
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LEFT))
 				yaw -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_RIGHT))
 				yaw += amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_UP))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_UP))
 				pitch -= amount;
-			if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_DOWN))
+			if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_DOWN))
 				pitch += amount;
 
 			if (getSetting(6).asToggle().asToggle().getChild(2).asToggle().asToggle().getChild(1).asToggle().getState()) {

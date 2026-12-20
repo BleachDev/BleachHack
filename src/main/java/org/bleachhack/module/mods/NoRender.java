@@ -206,7 +206,7 @@ public class NoRender extends Module {
 				Window.verticalGradient(
 						event.context,
 						0, 0,
-						mc.this$0.width, mc.this$0.height,
+						mc.gui.screen().width, mc.gui.screen().height,
 						(opacity2 << 24) | 0x101010,
 						(opacity  << 24) | 0x101010);
 			}

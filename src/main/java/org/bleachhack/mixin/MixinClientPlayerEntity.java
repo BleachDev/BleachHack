@@ -114,7 +114,7 @@ public class MixinClientPlayerEntity extends AbstractClientPlayer {
 	private void updateNausea_setScreen(Minecraft client, Screen screen) {
 		if (!ModuleManager.getModule(BetterPortal.class).isEnabled()
 				|| !ModuleManager.getModule(BetterPortal.class).getSetting(0).asToggle().getState()) {
-			client.closeAndSetScreen(screen);
+			client.gui.setScreen(screen);
 		}
 	}
 

@@ -46,7 +46,7 @@ public class UIClickGuiScreen extends ClickGuiScreen {
 		uiContainer.windows.values().forEach(this::addWindow);
 
 		addWindow(new ModuleWindow(List.of(ModuleManager.getModule(UI.class)),
-				200, 200, 75, "Render", new ItemStack(Items.YELLOW_STAINED_GLASS)));
+				200, 200, 75, "Render", new ItemStack(Items.STAINED_GLASS.yellow())));
 		*/
 	}
 

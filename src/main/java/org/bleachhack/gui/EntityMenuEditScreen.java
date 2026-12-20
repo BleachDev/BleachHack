@@ -166,14 +166,14 @@ public class EntityMenuEditScreen extends WindowScreen {
 				editNameField.setX(seperator + 8);
 				editNameField.setY(y + 18);
 				editNameField.setWidth(w - (seperator - x) - 16);
-				editNameField.render(drawContext, mouseX, mouseY, minecraft.getFrameTime());
+				editNameField.render(drawContext, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 
 				drawContext.text(font, "Value:", seperator + 8, y + 45, 0xffffff);
 
 				editValueField.setX(seperator + 8);
 				editValueField.setY(y + 57);
 				editValueField.setWidth(w - (seperator - x) - 16);
-				editValueField.render(drawContext, mouseX, mouseY, minecraft.getFrameTime());
+				editValueField.render(drawContext, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 
 				if (!selectedEntry.equals(editNameField.getValue()) && !interactions.containsKey(editNameField.getValue())) {
 					MutablePair<String, String> pair = interactions.getPair(selectedEntry);

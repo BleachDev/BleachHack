@@ -65,7 +65,7 @@ public class WindowTextWidget extends WindowWidget {
 		mc.font.draw(text, 0, 0, color, shadow, drawContext.pose().last().getPositionMatrix(), immediate, Font.TextLayerType.NORMAL, 0, 0xf000f0);
 		immediate.draw();
 
-		if (text.getStyle() != null && mc.this$0 != null
+		if (text.getStyle() != null && mc.gui.screen() != null
 				&& mouseX >= windowX + x1 - offset && mouseX <= windowX + x2 - offset && mouseY >= windowY + y1 && mouseY <= windowY + y2) {
 			drawContext.pose().pushMatrix();
 			drawContext.pose().translate(0, 0);

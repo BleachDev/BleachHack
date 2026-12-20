@@ -8,6 +8,7 @@
  */
 package org.bleachhack.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.bleachhack.BleachHack;
 import org.bleachhack.event.events.EventKeyPress;
 import org.bleachhack.module.ModuleManager;
@@ -79,7 +80,7 @@ public class MixinKeyboard {
 
 		if (Option.CHAT_QUICK_PREFIX.getValue() && Command.getPrefix().length() == 1 && key == Command.getPrefix().charAt(0)) {
 			// PARKED(26.3): quick chat prefix. ChatScreen's constructor changed.
-			// Minecraft.getInstance().setScreen(new ChatScreen(Command.getPrefix()));
+			// Minecraft.getInstance().gui.setScreen(new ChatScreen(Command.getPrefix()));
 		}
 
 		ModuleManager.handleKey(key);

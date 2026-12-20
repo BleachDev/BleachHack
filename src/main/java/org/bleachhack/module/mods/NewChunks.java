@@ -57,7 +57,7 @@ public class NewChunks extends Module {
 				if (!state.getFluidState().isEmpty() && !state.getFluidState().isSource()) {
 					ChunkPos cpos = new ChunkPos(pos);
 					for (Direction dir: SEARCH_DIRS) {
-						if (mc.level.getBlockState(pos.offset(dir)).getFluidState().isStill() && !oldChunks.contains(cpos)) {
+						if (mc.level.getBlockState(pos.relative(dir)).getFluidState().isStill() && !oldChunks.contains(cpos)) {
 							newChunks.add(cpos);
 							return;
 						}

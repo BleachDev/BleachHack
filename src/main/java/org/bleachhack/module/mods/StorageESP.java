@@ -97,7 +97,7 @@ public class StorageESP extends Module {
 					PoseStack matrices = Renderer.matrixFrom(be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ());
 					try {
 						if (renderer != null) {
-							renderer.render(be, mc.getFrameTime(), matrices,
+							renderer.render(be, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), matrices,
 									colorVertexer.createSingleProvider(mc.renderBuffers().getEntityVertexConsumers(), color[0], color[1], color[2], getSetting(1).asSlider().getValueInt()),
 									0xF000F0, OverlayTexture.NO_OVERLAY);
 						} else {
@@ -120,7 +120,7 @@ public class StorageESP extends Module {
 			float width = getSetting(2).asSlider().getValueFloat();
 			int fill = getSetting(3).asSlider().getValueInt();
 
-			for (Entity e: mc.level.getEntities()) {
+			for (Entity e: mc.level.entitiesForRendering()) {
 				int[] color = getColorForEntity(e);
 				AABB box = e.getBoundingBox();
 
@@ -149,7 +149,7 @@ public class StorageESP extends Module {
 				Direction dir = getChestDirection(be);
 				if (dir != null) {
 					box = Boxes.stretch(box, dir, 0.94);
-					skip.add(be.getBlockPos().offset(dir));
+					skip.add(be.getBlockPos().relative(dir));
 				}
 
 				if (color != null) {

@@ -51,7 +51,7 @@ public class NotebotUtils {
 		it.put(NoteBlockInstrument.BASS, new ItemStack(Items.OAK_WOOD));
 		it.put(NoteBlockInstrument.FLUTE, new ItemStack(Items.CLAY));
 		it.put(NoteBlockInstrument.BELL, new ItemStack(Items.GOLD_BLOCK));
-		it.put(NoteBlockInstrument.GUITAR, new ItemStack(Items.WHITE_WOOL));
+		it.put(NoteBlockInstrument.GUITAR, new ItemStack(Items.WOOL.white()));
 		it.put(NoteBlockInstrument.CHIME, new ItemStack(Items.PACKED_ICE));
 		it.put(NoteBlockInstrument.XYLOPHONE, new ItemStack(Items.BONE_BLOCK));
 		it.put(NoteBlockInstrument.IRON_XYLOPHONE, new ItemStack(Items.IRON_BLOCK));

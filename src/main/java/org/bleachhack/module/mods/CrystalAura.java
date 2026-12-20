@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import com.google.common.collect.Streams;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
@@ -93,7 +94,7 @@ public class CrystalAura extends Module {
 			return;
 		}
 
-		List<LivingEntity> targets = Streams.stream(mc.level.getEntities())
+		List<LivingEntity> targets = Streams.stream(mc.level.entitiesForRendering())
 				.filter(e -> EntityUtils.isAttackable(e, true))
 				.filter(e -> (getSetting(0).asToggle().getState() && EntityUtils.isPlayer(e))
 						|| (getSetting(1).asToggle().getState() && EntityUtils.isMob(e))
@@ -107,7 +108,7 @@ public class CrystalAura extends Module {
 
 		// Explode
 		SettingToggle explodeToggle = getSetting(3).asToggle();
-		List<EndCrystal> nearestCrystals = Streams.stream(mc.level.getEntities())
+		List<EndCrystal> nearestCrystals = Streams.stream(mc.level.entitiesForRendering())
 				.filter(e -> e instanceof EndCrystal)
 				.map(e -> (EndCrystal) e)
 				.sorted(Comparator.comparing(mc.player::distanceTo))
@@ -144,7 +145,7 @@ public class CrystalAura extends Module {
 				}
 
 				mc.gameMode.attack(mc.player, c);
-				mc.player.swing(InteractionHand.MAIN_HAND);
+				mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 				blacklist.remove(c.blockPosition().below());
 
 				InventoryUtils.selectSlot(oldSlot);

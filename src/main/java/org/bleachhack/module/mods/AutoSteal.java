@@ -129,7 +129,7 @@ public class AutoSteal extends Module {
 				}
 
 				if (getSetting(0).asMode().getMode() >= 1 || getSetting(3).asToggle().getState()) {
-					mc.closeAndSetScreen(null);
+					mc.gui.setScreen(null);
 					mc.player.connection.send(new ServerboundContainerClosePacket(currentSyncId));
 				}
 			}

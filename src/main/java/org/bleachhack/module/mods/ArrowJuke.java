@@ -40,7 +40,7 @@ public class ArrowJuke extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick envent) {
-		for (Entity e : mc.level.getEntities()) {
+		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e.tickCount > 75 || !(e instanceof Arrow) || ((Arrow) e).getOwner() == mc.player)
 				continue;
 
@@ -73,8 +73,8 @@ public class ArrowJuke extends Module {
 								mc.player.setDeltaMovement(vel);
 							} else {
 								mc.player.absSnapTo(mc.player.getX() + vel.x, mc.player.getY() + vel.y, mc.player.getZ() + vel.z);
-								mc.player.connection.sendPacket(
-										new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY(), mc.player.getZ(), false));
+								mc.player.connection.send(
+										new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY(), mc.player.getZ(), false, mc.player.horizontalCollision));
 							}
 
 							return;

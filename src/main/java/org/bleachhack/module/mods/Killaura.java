@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -72,7 +73,7 @@ public class Killaura extends Module {
 		int reqDelay = (int) Math.rint(20 / getSetting(12).asSlider().getValue());
 
 		boolean cooldownDone = getSetting(10).asToggle().getState()
-				? mc.player.getAttackCooldownProgress(mc.getFrameTime()) == 1.0f
+				? mc.player.getAttackCooldownProgress(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)) == 1.0f
 				: (delay > reqDelay || reqDelay == 0);
 
 		if (cooldownDone) {
@@ -89,7 +90,7 @@ public class Killaura extends Module {
 					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.STOP_SPRINTING));
 
 				mc.gameMode.attack(mc.player, e);
-				mc.player.swing(InteractionHand.MAIN_HAND);
+				mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
 				if (wasSprinting)
 					mc.player.connection.send(new ServerboundPlayerCommandPacket(mc.player, Mode.START_SPRINTING));
@@ -111,7 +112,7 @@ public class Killaura extends Module {
 
 			targets = Stream.of(entity.get());
 		} else {
-			targets = Streams.stream(mc.level.getEntities());
+			targets = Streams.stream(mc.level.entitiesForRendering());
 		}
 
 		Comparator<Entity> comparator;

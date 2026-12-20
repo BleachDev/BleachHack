@@ -75,7 +75,7 @@ public class Trajectories extends Module {
 		}
 
 		if (getSetting(4).asToggle().getState()) {
-			for (Entity e : mc.level.getEntities()) {
+			for (Entity e : mc.level.entitiesForRendering()) {
 				if (e instanceof ThrowableItemProjectile || e instanceof AbstractArrow) {
 					if (!getSetting(4).asToggle().getChild(0).asToggle().getState()
 							&& (e instanceof Snowball || e instanceof ThrownEgg || e instanceof ThrownEnderpearl)) {

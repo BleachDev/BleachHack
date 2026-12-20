@@ -138,11 +138,11 @@ public class AutoEXP extends Module {
 				int toThrow = Math.min(getSetting(5).asSlider().getValueInt(), xpNeeded);
 
 				if (toThrow != 0) {
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Rot(mc.player.getYRot(), 90, mc.player.onGround()));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Rot(mc.player.getYRot(), 90, mc.player.onGround(), mc.player.horizontalCollision));
 					for (int t = 0; t < toThrow; t++) {
 						if (InventoryUtils.selectSlot(false, i -> mc.player.getInventory().getItem(i).getItem() == Items.EXPERIENCE_BOTTLE) == InteractionHand.MAIN_HAND) {
 							// Trying to use without bruh
-							mc.player.connection.sendPacket(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
+							mc.player.connection.send(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 0));
 							ItemStack itemStack2 = mc.player.getMainHandItem().use(mc.level, mc.player, InteractionHand.MAIN_HAND).getValue();
 							if (itemStack2 != mc.player.getMainHandItem()) {
 								mc.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);

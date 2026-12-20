@@ -42,7 +42,7 @@ public class AutoReconnect extends Module {
 	public void onOpenScreen(EventOpenScreen event) {
 		if (event.getScreen() instanceof DisconnectedScreen
 				&& !(event.getScreen() instanceof NewDisconnectScreen)) {
-			mc.closeAndSetScreen(new NewDisconnectScreen((DisconnectedScreen) event.getScreen()));
+			mc.gui.setScreen(new NewDisconnectScreen((DisconnectedScreen) event.getScreen()));
 			event.setCancelled(true);
 		}
 	}

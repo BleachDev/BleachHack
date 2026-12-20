@@ -121,8 +121,8 @@ public class ProjectileSimulator {
 				return Triple.of(vecs, entities.get(0), null);
 			}
 
-			BlockHitResult blockHit = mc.level.traverseBlocks(
-					new ClipContext(spoofE.getPos(), newVec, ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, e));
+			BlockHitResult blockHit = mc.level.clip(
+					new ClipContext(spoofE.getPos(), newVec, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
 			if (blockHit.getType() != HitResult.Type.MISS) {
 				vecs.add(blockHit.getLocation());
 				return Triple.of(vecs, null, blockHit.getBlockPos());

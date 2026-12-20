@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.util.Mth;
 
 import net.minecraft.world.level.block.Block;
@@ -147,7 +148,7 @@ public class Nuker extends Module {
 			mc.gameMode.continueDestroyBlock(pos.getKey(), pos.getValue().getRight());
 			renderBlocks.add(pos.getKey());
 
-			mc.player.swing(InteractionHand.MAIN_HAND);
+			mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 
 			broken++;
 			if (getSetting(0).asMode().getMode() == 0

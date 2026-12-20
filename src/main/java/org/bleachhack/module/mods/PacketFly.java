@@ -85,7 +85,7 @@ public class PacketFly extends Module {
 		if (event.getPacket() instanceof ServerboundMovePlayerPacket.PosRot) {
 			event.setCancelled(true);
 			ServerboundMovePlayerPacket p = (ServerboundMovePlayerPacket) event.getPacket();
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround()));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(0), p.getY(0), p.getZ(0), p.isOnGround(), mc.player.horizontalCollision));
 		}
 	}
 
@@ -132,10 +132,10 @@ public class PacketFly extends Module {
 			//target.noClip = true;
 			target.absSnapTo(cachedPos.x, cachedPos.y, cachedPos.z, mc.player.getYRot(), mc.player.getXRot());
 			if (target != mc.player) {
-				mc.player.connection.sendPacket(new ServerboundMoveVehiclePacket(target));
+				mc.player.connection.send(new ServerboundMoveVehiclePacket(target));
 			} else {
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y, cachedPos.z, false));
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y, cachedPos.z, false, mc.player.horizontalCollision));
+				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(cachedPos.x, cachedPos.y - 0.01, cachedPos.z, true, mc.player.horizontalCollision));
 			}
 		} else if (getSetting(0).asMode().getMode() == 1) {
 			//moveVec = Vec3.ZERO;
@@ -155,11 +155,11 @@ public class PacketFly extends Module {
 				timer = 0;
 			}
 
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
-					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(
+					mc.player.getX() + moveVec.x, mc.player.getY() + moveVec.y, mc.player.getZ() + moveVec.z, false, mc.player.horizontalCollision));
 
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(
-					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(
+					mc.player.getX() + moveVec.x, mc.player.getY() - 420.69, mc.player.getZ() + moveVec.z, true, mc.player.horizontalCollision));
 		}
 	}
 

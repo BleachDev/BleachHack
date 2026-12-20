@@ -75,25 +75,25 @@ public class BleachTitleScreen extends WindowScreen {
 		int maxY = Mth.clamp(h / 4 + 119, 0, h - 22);
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, h / 4 + 38, w / 2 + 100, h / 4 + 58, I18n.get("menu.singleplayer"), () ->
-			minecraft.setScreen(new SelectWorldScreen(minecraft.this$0))
+			minecraft.gui.setScreen(new SelectWorldScreen(minecraft.gui.screen()))
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, h / 4 + 62, w / 2 + 100, h / 4 + 82, I18n.get("menu.multiplayer"), () ->
-			minecraft.closeAndSetScreen(new JoinMultiplayerScreen(minecraft.this$0))
+			minecraft.gui.setScreen(new JoinMultiplayerScreen(minecraft.gui.screen()))
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, h / 4 + 86, w / 2 + 100, h / 4 + 106, I18n.get("menu.online"), () ->
-			minecraft.setScreen(new RealmsMainScreen(this))
+			minecraft.gui.setScreen(new RealmsMainScreen(this))
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 124, h / 4 + 86, w / 2 - 104, h / 4 + 106, "MC", () -> {
 			customTitleScreen = !customTitleScreen;
 			BleachFileHelper.saveMiscSetting("customTitleScreen", new JsonPrimitive(false));
-			minecraft.closeAndSetScreen(new TitleScreen(false));
+			minecraft.gui.setScreen(new TitleScreen(false));
 		}));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 - 100, maxY, w / 2 - 2, maxY + 20, I18n.get("menu.options"), () ->
-			minecraft.setScreen(new OptionsScreen(minecraft.this$0, minecraft.options))
+			minecraft.gui.setScreen(new OptionsScreen(minecraft.gui.screen(), minecraft.options))
 		));
 
 		getWindow(0).addWidget(new WindowButtonWidget(w / 2 + 2, maxY, w / 2 + 100, maxY + 20, I18n.get("menu.quit"), () ->
@@ -137,7 +137,7 @@ public class BleachTitleScreen extends WindowScreen {
 		if (updateJson != null && updateJson.has("version") && updateJson.get("version").getAsInt() > BleachHack.INTVERSION) {
 			getWindow(0).addWidget(new WindowTextWidget("§6§nUpdate§6", true, 4, h - 12, 0xffffff)
 					.withClickEvent((widget, mx, my, wx, wy) ->
-						minecraft.closeAndSetScreen(new UpdateScreen(minecraft.this$0, updateJson))
+						minecraft.gui.setScreen(new UpdateScreen(minecraft.gui.screen(), updateJson))
 					));
 		}
 	}

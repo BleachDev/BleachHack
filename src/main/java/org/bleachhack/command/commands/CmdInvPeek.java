@@ -39,7 +39,7 @@ public class CmdInvPeek extends Command {
 				BleachQueue.add(() -> {
 					BleachLogger.info("Opened inventory for " + e.getDisplayName().getString());
 
-					mc.setScreen(new InventoryScreen(e) {
+					mc.gui.setScreen(new InventoryScreen(e) {
 						public boolean mouseClicked(double mouseX, double mouseY, int button) {
 							return false;
 						}

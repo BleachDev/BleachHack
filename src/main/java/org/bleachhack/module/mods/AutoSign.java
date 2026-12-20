@@ -67,7 +67,7 @@ public class AutoSign extends Module {
 			}
 
 			SignBlockEntity sign = ((SignEditScreen) event.getScreen()).sign;
-			mc.player.connection.sendPacket(new ServerboundSignUpdatePacket(sign.getBlockPos(), true, text[0], text[1], text[2], text[3]));
+			mc.player.connection.send(new ServerboundSignUpdatePacket(sign.getBlockPos(), true, text[0], text[1], text[2], text[3]));
 		}
 	}
 }

@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.client.Minecraft;
 import org.bleachhack.event.events.EventTick;
 import org.bleachhack.event.events.EventWorldRender;
 import org.bleachhack.eventbus.BleachSubscribe;
@@ -17,7 +18,6 @@ import org.bleachhack.setting.module.SettingColor;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.render.Renderer;
 import org.bleachhack.util.render.color.QuadColor;
-import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -65,13 +65,13 @@ public class ClickTp extends Module {
 
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (InputConstants.isKeyPressed(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
+		if (InputConstants.isKeyPressed(mc.getWindow().handle(), InputConstants.KEY_LSHIFT)) {
 			pos = null;
 			dir = null;
 			return;
 		}
 
-		BlockHitResult hit = (BlockHitResult) mc.player.raycast(100, mc.getFrameTime(), getSetting(1).asToggle().getState());
+		BlockHitResult hit = (BlockHitResult) mc.player.raycast(100, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true), getSetting(1).asToggle().getState());
 
 		boolean miss = hit.getType() == Type.MISS && !getSetting(0).asToggle().getState();
 
@@ -79,19 +79,19 @@ public class ClickTp extends Module {
 		dir = miss ? null : getSetting(3).asToggle().getState() ? Direction.UP : hit.getDirection();
 
 		if (pos != null && dir != null) {
-			if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 1 && mc.this$0 == null && !antiSpamClick) {
+			if (Minecraft.getInstance().mouseHandler.isRightPressed() && mc.gui.screen() == null && !antiSpamClick) {
 				antiSpamClick = true;
 
 				Vec3 tpPos = Vec3.ofBottomCenter(pos.offset(dir, dir == Direction.DOWN ? 2 : 1));
 
 				if (getSetting(2).asToggle().getState()) {
 					mc.player.absSnapTo(mc.player.getX(), tpPos.y, mc.player.getZ());
-					mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), tpPos.y, mc.player.getZ(), false));
+					mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), tpPos.y, mc.player.getZ(), false, mc.player.horizontalCollision));
 				}
 
 				mc.player.absSnapTo(tpPos.x, tpPos.y, tpPos.z);
-				mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.Pos(tpPos.x, tpPos.y, tpPos.z, false));
-			} else if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_RIGHT) == 0) {
+				mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(tpPos.x, tpPos.y, tpPos.z, false, mc.player.horizontalCollision));
+			} else if (!Minecraft.getInstance().mouseHandler.isRightPressed()) {
 				antiSpamClick = false;
 			}
 		}

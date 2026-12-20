@@ -27,7 +27,7 @@ public class PlayerCrash extends Module {
 	@BleachSubscribe
 	public void onTick(EventTick event) {
 		for (int i = 0; i < getSetting(0).asSlider().getValue(); i++) {
-			mc.player.connection.sendPacket(new ServerboundMovePlayerPacket.StatusOnly(Math.random() >= 0.5));
+			mc.player.connection.send(new ServerboundMovePlayerPacket.StatusOnly(Math.random() >= 0.5, mc.player.horizontalCollision));
 			mc.player.connection.send(new ServerboundKeepAlivePacket((int) (Math.random() * 8)));
 		}
 	}

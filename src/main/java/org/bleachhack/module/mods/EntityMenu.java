@@ -8,6 +8,7 @@
  */
 package org.bleachhack.module.mods;
 
+import net.minecraft.client.Minecraft;
 import java.util.Map.Entry;
 import java.util.Optional;
 
@@ -21,7 +22,6 @@ import org.bleachhack.module.ModuleCategory;
 import org.bleachhack.setting.module.SettingToggle;
 import org.bleachhack.util.collections.MutablePairList;
 import org.bleachhack.util.io.BleachFileHelper;
-import org.lwjgl.glfw.GLFW;
 
 import com.google.gson.JsonElement;
 
@@ -57,7 +57,7 @@ public class EntityMenu extends Module {
 	
 	@BleachSubscribe
 	public void onTick(EventTick event) {
-		if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS && !buttonHeld) {
+		if (Minecraft.getInstance().mouseHandler.isMiddlePressed() && !buttonHeld) {
 			buttonHeld = true;
 			
 			Optional<Entity> lookingAt = DebugRenderer.getTargetedEntity(mc.player, 20);
@@ -66,17 +66,17 @@ public class EntityMenu extends Module {
 				Entity e = lookingAt.get();
 
 				if (e instanceof LivingEntity && (e instanceof Player || !getSetting(0).asToggle().getState())) {
-					mc.closeAndSetScreen(new EntityMenuScreen((LivingEntity) e));
+					mc.gui.setScreen(new EntityMenuScreen((LivingEntity) e));
 				}
 			}
-		} else if (GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_RELEASE) {
+		} else if (!Minecraft.getInstance().mouseHandler.isMiddlePressed()) {
 			buttonHeld = false;
 		}
 	}
 	
 	@BleachSubscribe
 	public void onRenderCrosshair(EventRenderCrosshair event) {
-		if (mc.this$0 instanceof EntityMenuScreen) {
+		if (mc.gui.screen() instanceof EntityMenuScreen) {
 			event.setCancelled(true);
 		}
 	}

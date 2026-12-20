@@ -8,6 +8,7 @@
  */
 package org.bleachhack.util.world;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -43,22 +44,22 @@ public class WorldUtils {
 
 	public static final Set<Block> RIGHTCLICKABLE_BLOCKS = Sets.newHashSet(
 			Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.ENDER_CHEST,
-			Blocks.WHITE_SHULKER_BOX, Blocks.ORANGE_SHULKER_BOX, Blocks.MAGENTA_SHULKER_BOX,
-			Blocks.LIGHT_BLUE_SHULKER_BOX, Blocks.YELLOW_SHULKER_BOX, Blocks.LIME_SHULKER_BOX,
-			Blocks.PINK_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX, Blocks.LIGHT_GRAY_SHULKER_BOX,
-			Blocks.CYAN_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX,
-			Blocks.BROWN_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.RED_SHULKER_BOX,
-			Blocks.BLACK_SHULKER_BOX, Blocks.ANVIL, Blocks.BELL,
+			Blocks.DYED_SHULKER_BOX.white(), Blocks.DYED_SHULKER_BOX.orange(), Blocks.DYED_SHULKER_BOX.magenta(),
+			Blocks.DYED_SHULKER_BOX.lightBlue(), Blocks.DYED_SHULKER_BOX.yellow(), Blocks.DYED_SHULKER_BOX.lime(),
+			Blocks.DYED_SHULKER_BOX.pink(), Blocks.DYED_SHULKER_BOX.gray(), Blocks.DYED_SHULKER_BOX.lightGray(),
+			Blocks.DYED_SHULKER_BOX.cyan(), Blocks.DYED_SHULKER_BOX.purple(), Blocks.DYED_SHULKER_BOX.blue(),
+			Blocks.DYED_SHULKER_BOX.brown(), Blocks.DYED_SHULKER_BOX.green(), Blocks.DYED_SHULKER_BOX.red(),
+			Blocks.DYED_SHULKER_BOX.black(), Blocks.ANVIL, Blocks.BELL,
 			Blocks.OAK_BUTTON, Blocks.ACACIA_BUTTON, Blocks.BIRCH_BUTTON, Blocks.DARK_OAK_BUTTON,
 			Blocks.JUNGLE_BUTTON, Blocks.SPRUCE_BUTTON, Blocks.STONE_BUTTON, Blocks.COMPARATOR,
 			Blocks.REPEATER, Blocks.OAK_FENCE_GATE, Blocks.SPRUCE_FENCE_GATE, Blocks.BIRCH_FENCE_GATE,
 			Blocks.JUNGLE_FENCE_GATE, Blocks.DARK_OAK_FENCE_GATE, Blocks.ACACIA_FENCE_GATE,
 			Blocks.BREWING_STAND, Blocks.DISPENSER, Blocks.DROPPER,
 			Blocks.LEVER, Blocks.NOTE_BLOCK, Blocks.JUKEBOX,
-			Blocks.BEACON, Blocks.BLACK_BED, Blocks.BLUE_BED, Blocks.BROWN_BED, Blocks.CYAN_BED, Blocks.GRAY_BED,
-			Blocks.GREEN_BED, Blocks.LIGHT_BLUE_BED, Blocks.LIGHT_GRAY_BED, Blocks.LIME_BED, Blocks.MAGENTA_BED,
-			Blocks.ORANGE_BED, Blocks.PINK_BED, Blocks.PURPLE_BED, Blocks.RED_BED, Blocks.WHITE_BED,
-			Blocks.YELLOW_BED, Blocks.FURNACE, Blocks.OAK_DOOR, Blocks.SPRUCE_DOOR,
+			Blocks.BEACON, Blocks.BED.black(), Blocks.BED.blue(), Blocks.BED.brown(), Blocks.BED.cyan(), Blocks.BED.gray(),
+			Blocks.BED.green(), Blocks.BED.lightBlue(), Blocks.BED.lightGray(), Blocks.BED.lime(), Blocks.BED.magenta(),
+			Blocks.BED.orange(), Blocks.BED.pink(), Blocks.BED.purple(), Blocks.BED.red(), Blocks.BED.white(),
+			Blocks.BED.yellow(), Blocks.FURNACE, Blocks.OAK_DOOR, Blocks.SPRUCE_DOOR,
 			Blocks.BIRCH_DOOR, Blocks.JUNGLE_DOOR, Blocks.ACACIA_DOOR,
 			Blocks.DARK_OAK_DOOR, Blocks.CAKE, Blocks.ENCHANTING_TABLE,
 			Blocks.DRAGON_EGG, Blocks.HOPPER, Blocks.REPEATING_COMMAND_BLOCK,
@@ -179,7 +180,7 @@ public class WorldUtils {
 			}
 
 			if (swingHand) {
-				mc.player.swing(hand);
+				mc.player.swing(hand, SwingAnimation.DEFAULT, false);
 			} else {
 				mc.player.connection.send(ServerboundPunchPacket.INSTANCE);
 			}
@@ -220,8 +221,8 @@ public class WorldUtils {
 					continue;
 
 				if (raycast) {
-					if (mc.level.traverseBlocks(new ClipContext(eyePos, lookPos,
-							ClipContext.ShapeType.COLLIDER, ClipContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS) {
+					if (mc.level.clip(new ClipContext(eyePos, lookPos,
+							ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.MISS) {
 						return lookPos;
 					}
 				} else {
@@ -239,7 +240,7 @@ public class WorldUtils {
 		}
 
 		AABB box = new AABB(pos);
-		for (Entity e : mc.level.getEntities()) {
+		for (Entity e : mc.level.entitiesForRendering()) {
 			if (e instanceof LivingEntity && box.intersects(e.getBoundingBox())) {
 				return false;
 			}
@@ -272,10 +273,10 @@ public class WorldUtils {
 			mc.player.xBob = mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot());
 		}
 
-		mc.player.connection.sendPacket(
+		mc.player.connection.send(
 				new ServerboundMovePlayerPacket.Rot(
 						mc.player.getYRot() + Mth.wrapDegrees(rot[0] - mc.player.getYRot()),
-						mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()), mc.player.onGround()));
+						mc.player.getXRot() + Mth.wrapDegrees(rot[1] - mc.player.getXRot()), mc.player.onGround(), mc.player.horizontalCollision));
 	}
 	
 	public static float[] getViewingRotation(Entity entity, double x, double y, double z) {
@@ -291,7 +292,7 @@ public class WorldUtils {
 	}
 
 	public static int getTopBlockIgnoreLeaves(int x, int z) {
-		int top = mc.level.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+		int top = mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
 
 		while (top > mc.level.getMinY()) {
 			BlockState state = mc.level.getBlockState(new BlockPos(x, top, z));
