@@ -25,7 +25,7 @@ public class CmdSpammer extends Command {
 	@Override
 	public void onCommand(String alias, String[] args) throws Exception {
 		BleachFileMang.createFile("spammer.txt");
-		Util.getPlatform().openUrl(BleachFileMang.getDir().resolve("spammer.txt").toUri());
+		com.mojang.blaze3d.Blaze3D.openUri(BleachFileMang.getDir().resolve("spammer.txt").toUri());
 
 		BleachLogger.info("Opened spammer file.");
 	}

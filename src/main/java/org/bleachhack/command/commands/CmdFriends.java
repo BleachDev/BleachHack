@@ -71,12 +71,12 @@ public class CmdFriends extends Command {
 					.append(Component.literal("§c[Del]")
 							.withStyle(style -> style
 									.withHoverEvent(new HoverEvent.ShowText(Component.literal("Remove " + f + " from your friendlist")))
-									.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, getPrefix() + "friends remove " + f))))
+									.withClickEvent(new ClickEvent.RunCommand(getPrefix() + "friends remove " + f))))
 					.append("   ")
 					.append(Component.literal("§3[NameMC]")
 							.withStyle(style -> style
 									.withHoverEvent(new HoverEvent.ShowText(Component.literal("Open NameMC page of " + f)))
-									.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://namemc.com/profile/" + f))));
+									.withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create("https://namemc.com/profile/" + f)))));
 				}
 
 				BleachLogger.info(text);

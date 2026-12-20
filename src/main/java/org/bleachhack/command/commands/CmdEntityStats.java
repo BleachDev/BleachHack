@@ -68,6 +68,6 @@ public class CmdEntityStats extends Command {
 	}
 
 	public static double getJumpHeight(AbstractHorse horse) {
-		return round(-0.1817584952 * Math.pow(horse.getCustomJump(), 3) + 3.689713992 * Math.pow(horse.getCustomJump(), 2) + 2.128599134 * horse.getCustomJump() - 0.343930367, 3);
+		return round(-0.1817584952 * Math.pow(horse.getAttributeValue(Attributes.JUMP_STRENGTH), 3) + 3.689713992 * Math.pow(horse.getAttributeValue(Attributes.JUMP_STRENGTH), 2) + 2.128599134 * horse.getAttributeValue(Attributes.JUMP_STRENGTH) - 0.343930367, 3);
 	}
 }

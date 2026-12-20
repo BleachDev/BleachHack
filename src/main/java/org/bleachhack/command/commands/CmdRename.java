@@ -8,6 +8,7 @@
  */
 package org.bleachhack.command.commands;
 
+import net.minecraft.core.component.DataComponents;
 import org.apache.commons.lang3.StringUtils;
 import org.bleachhack.command.Command;
 import org.bleachhack.command.CommandCategory;
@@ -32,7 +33,7 @@ public class CmdRename extends Command {
 
 		ItemStack i = mc.player.getInventory().getSelectedItem();
 
-		i.setHoverName(Component.literal(StringUtils.join(args, ' ').replace("&", "§").replace("§§", "&")));
+		i.set(DataComponents.CUSTOM_NAME, Component.literal(StringUtils.join(args, ' ').replace("&", "§").replace("§§", "&")));
 		BleachLogger.info("Renamed Item");
 	}
 

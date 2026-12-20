@@ -8,13 +8,16 @@
  */
 package org.bleachhack.command.commands;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.bleachhack.command.Command;
 import org.bleachhack.command.CommandCategory;
 import org.bleachhack.command.exception.CmdSyntaxException;
@@ -23,8 +26,6 @@ import org.bleachhack.util.BleachLogger;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -33,7 +34,7 @@ import net.minecraft.ChatFormatting;
 
 public class CmdEnchant extends Command {
 
-	private static final Map<String[], Enchantment> enchantments = new LinkedHashMap<>();
+	private static final Map<String[], ResourceKey<Enchantment>> enchantments = new LinkedHashMap<>();
 
 	static {
 		enchantments.put(new String[] { "aqua_affinity", "aqua" }, Enchantments.AQUA_AFFINITY);
@@ -95,7 +96,7 @@ public class CmdEnchant extends Command {
 			MutableComponent text = Component.literal("");
 			int i = 0;
 			for (String[] s: enchantments.keySet()) {
-				int color = i % 2 == 0 ? BleachLogger.INFO_COLOR : ChatFormatting.AQUA.getColor();
+				int color = i % 2 == 0 ? BleachLogger.INFO_COLOR : 0x55FFFF;
 				text.append(Component.literal("§7[§r" + String.join("§7/§r", s) + "§7] ").setStyle(Style.EMPTY.withColor(color)));
 				i++;
 			}
@@ -107,42 +108,36 @@ public class CmdEnchant extends Command {
 		int level = args.length == 1 ? 1 : Integer.parseInt(args[1]);
 		ItemStack item = mc.player.getInventory().getSelectedItem();
 
+		Registry<Enchantment> registry = mc.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+
 		if (args[0].equalsIgnoreCase("all")) {
-			for (Enchantment e : BuiltInRegistries.ENCHANTMENT) {
+			for (Holder<Enchantment> e : registry.listElements().toList()) {
 				enchant(item, e, level);
 			}
 
 			return;
 		}
 
-		int i = NumberUtils.toInt(args[0], -1);
+		ResourceKey<Enchantment> key = enchantments.entrySet().stream()
+				.filter(e -> ArrayUtils.contains(e.getKey(), args[0]))
+				.map(Entry::getValue)
+				.findFirst().orElse(null);
 
-		if (i != -1) {
-			enchant(item, Enchantment.byId(i), level);
-		} else {
-			enchant(item, enchantments.entrySet().stream()
-					.filter(e -> ArrayUtils.contains(e.getKey(), args[0]))
-					.map(Entry::getValue)
-					.findFirst().orElse(null), level);
+		if (key == null) {
+			// Fall back to a raw id, e.g. "enchant minecraft:sharpness".
+			key = ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(args[0]));
 		}
+
+		enchant(item, registry.get(key).orElse(null), level);
 	}
 
-	public void enchant(ItemStack item, Enchantment e, int level) throws CmdSyntaxException {
+	// 26.3: enchantments are an item component applied through ItemStack.enchant.
+	public void enchant(ItemStack item, Holder<Enchantment> e, int level) throws CmdSyntaxException {
 		if (e == null) {
 			throw new CmdSyntaxException("Invalid enchantment!");
 		}
 
-		if (item.getTag() == null)
-			item.setTag(new CompoundTag());
-		if (!item.getTag().contains("Enchantments", 9)) {
-			item.getTag().put("Enchantments", new ListTag());
-		}
-
-		ListTag listnbt = item.getTag().getList("Enchantments", 10);
-		CompoundTag compoundnbt = new CompoundTag();
-		compoundnbt.putString("id", String.valueOf(BuiltInRegistries.ENCHANTMENT.getId(e)));
-		compoundnbt.putInt("lvl", level);
-		listnbt.add(compoundnbt);
+		item.enchant(e, level);
 	}
 
 }

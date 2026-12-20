@@ -112,7 +112,7 @@ public class DiscordRPC extends Module {
 
 		if (tick % 40 == 0) {
 			RichPresence.Builder builder = new RichPresence.Builder()
-					.setLargeImage(silent ? "mc" : "bh", silent ? "Minecraft " + SharedConstants.getCurrentVersion().getName() : "BleachHack " + BleachHack.VERSION);
+					.setLargeImage(silent ? "mc" : "bh", silent ? "Minecraft " + SharedConstants.getCurrentVersion().name() : "BleachHack " + BleachHack.VERSION);
 
 			// Top text
 			builder.setDetails(switch (getSetting(0).asMode().getMode()) {
@@ -120,7 +120,7 @@ public class DiscordRPC extends Module {
 				case 1 -> mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
 				case 2 -> mc.getCurrentServer() == null ? "Singleplayer" : "Multiplayer";
 				case 3 -> mc.player.getName() + " Ontop!";
-				case 4 -> "Minecraft " + SharedConstants.getCurrentVersion().getName();
+				case 4 -> "Minecraft " + SharedConstants.getCurrentVersion().name();
 				case 5 -> mc.player.getDisplayName().toString();
 				case 6 -> "<- bad client";
 				default -> customText1;
@@ -134,10 +134,10 @@ public class DiscordRPC extends Module {
 				customName = customName.substring(0, 23) + "..";
 			}
 
-			String name = currentItem.getItem().getName().getString();
+			String name = currentItem.getItemName().getString();
 			String itemName = currentItem.isEmpty() ? "Nothing"
 					: (currentItem.getCount() > 1 ? currentItem.getCount() + " " : "")
-					+ (currentItem.hasCustomHoverName() ? customName : name);
+					+ (currentItem.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) ? customName : name);
 
 			builder.setState(switch (getSetting(1).asMode().getMode()) {
 				case 0 -> (int) mc.player.getHealth() + " hp - Holding " + itemName;

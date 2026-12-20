@@ -140,7 +140,7 @@ public class AccountManagerScreen extends WindowScreen {
 
 		drawContext.drawTextWithShadow(textRenderer, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);
-		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().getName(), 4, height - 20, -1);
+		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().name(), 4, height - 20, -1);
 		drawContext.text(font, "Logged in as: §a" + minecraft.getUser().getName(), 4, height - 10, -1);
 
 		hovered = -1;

@@ -57,7 +57,7 @@ public class ProtocolScreen extends Screen {
 				button -> close()).pos(width / 2 - 100, height / 2 + 73).size(196, 20).build());
 
 		versionField = addRenderableWidget(new EditBox(font, width / 2 - 98, height / 2 - 60, 196, 18, Component.empty()));
-		versionField.setText(SharedConstants.getCurrentVersion().getName());
+		versionField.setText(SharedConstants.getCurrentVersion().name());
 
 		protocolField = addRenderableWidget(new EditBox(font, width / 2 - 98, height / 2 - 35, 196, 18, Component.empty()));
 		protocolField.setValue(Integer.toString(SharedConstants.getProtocolVersion()));

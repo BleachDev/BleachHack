@@ -150,7 +150,7 @@ public class BleachTitleScreen extends WindowScreen {
 		drawContext.drawTextWithShadow(textRenderer, "Copyright Mojang AB. Do not distribute!", width - copyWidth, height - 10, -1);
 		drawContext.text(font, "Fabric: " + FabricLoader.getInstance().getModContainer("fabricloader").get().getMetadata().getVersion().getFriendlyString(),
 				4, height - 30, -1);
-		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().getName(), 4, height - 20, -1);
+		drawContext.drawTextWithShadow(font, "Minecraft: " + SharedConstants.getCurrentVersion().name(), 4, height - 20, -1);
 		drawContext.text(font, "Logged in as: §a" + minecraft.getUser().getName(), 4, height - 10, -1);
 
 		super.render(drawContext, mouseX, mouseY, delta);

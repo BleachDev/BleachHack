@@ -203,8 +203,8 @@ public class CmdServer extends Command {
 
 	public String getVersion(boolean singleplayer) {
 		if (singleplayer)
-			return SharedConstants.getCurrentVersion().getName();
+			return SharedConstants.getCurrentVersion().name();
 
-		return mc.getCurrentServer().version != null ? mc.getCurrentServer().version.getString() : "Unknown (" + SharedConstants.getCurrentVersion().getName() + ")";
+		return mc.getCurrentServer().version != null ? mc.getCurrentServer().version.getString() : "Unknown (" + SharedConstants.getCurrentVersion().name() + ")";
 	}
 }

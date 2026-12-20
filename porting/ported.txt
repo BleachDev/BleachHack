@@ -1,6 +1,5 @@
 # Files compiled for 26.3, relative to src/main/java. Everything else is parked.
 # To bring a feature back: add its .java files here, and its name to the JSON lists (see README.md).
-
 org/bleachhack/BleachHack.java
 org/bleachhack/command/Command.java
 org/bleachhack/command/CommandCategory.java
@@ -167,3 +166,29 @@ org/bleachhack/util/world/PlayerCopyEntity.java
 org/bleachhack/util/world/WorldUtils.java
 org/bleachhack/util/world/EnchantUtils.java
 org/bleachhack/util/world/ItemTypes.java
+org/bleachhack/command/CommandManager.java
+org/bleachhack/command/CommandSuggestionProvider.java
+org/bleachhack/command/commands/CmdBind.java
+org/bleachhack/command/commands/CmdCI.java
+org/bleachhack/command/commands/CmdClickGui.java
+org/bleachhack/command/commands/CmdClip.java
+org/bleachhack/command/commands/CmdCustomSign.java
+org/bleachhack/command/commands/CmdEnchant.java
+org/bleachhack/command/commands/CmdEntityStats.java
+org/bleachhack/command/commands/CmdFriends.java
+org/bleachhack/command/commands/CmdGamemode.java
+org/bleachhack/command/commands/CmdHelp.java
+org/bleachhack/command/commands/CmdPeek.java
+org/bleachhack/command/commands/CmdPrefix.java
+org/bleachhack/command/commands/CmdRbook.java
+org/bleachhack/command/commands/CmdRename.java
+org/bleachhack/command/commands/CmdRpc.java
+org/bleachhack/command/commands/CmdSay.java
+org/bleachhack/command/commands/CmdSetting.java
+org/bleachhack/command/commands/CmdSpammer.java
+org/bleachhack/command/commands/CmdTerrain.java
+org/bleachhack/command/commands/CmdToggle.java
+org/bleachhack/command/commands/CmdWatermark.java
+org/bleachhack/command/exception/CmdSyntaxException.java
+org/bleachhack/module/mods/DiscordRPC.java
+org/bleachhack/util/ItemContentUtils.java
